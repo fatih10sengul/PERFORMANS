@@ -132,8 +132,11 @@ var M = {
   agR:['5-0-5 sağ','s','low',2], agL:['5-0-5 sol','s','low',2], agDiff:['5-0-5 sağ/sol farkı','%','low',1],
   slR:['Tek bacak hop sağ','cm','high',0], slL:['Tek bacak hop sol','cm','high',0], slLsi:['Bacak simetrisi (LSI)','%','high',1],
   hopH:['Hop sıçrama','cm','high',1], hopGct:['Hop yer temas','ms','low',0], hopRsi:['Hop RSI','','high',2],
-  vmax:['Maksimum sprint hızı','km/sa','high',1], ift:['30-15 IFT (VIFT)','km/sa','high',1]
+  vmax:['Maksimum sprint hızı','km/sa','high',1], ift:['30-15 IFT (VIFT)','km/sa','high',1],
+  rsaBest:['RSA en iyi sprint','s','low',2], rsaMean:['RSA ortalama','s','low',2], rsaTot:['RSA toplam süre','s','low',2], rsaFI:['RSA düşüş yüzdesi','%','low',1],
+  rsaWorst:['RSA en yavaş sprint','s','low',2], rsaF6:['RSA ilk 6 ortalama','s','low',2], rsaL6:['RSA son 6 ortalama','s','low',2]
 };
+(function(){for(var i=1;i<=12;i++)M['rsa'+i]=[i+'. sprint','s','low',2];})();
 // Test grupları: f = giriş alanları [anahtar, ad, birim], m = gösterilen ölçümler
 var T = [
   {n:'Sprint 10-20-30 m', f:[['s10','10 m','s'],['s20','20 m','s'],['s30','30 m','s']], m:['s10','s20','s30']},
@@ -144,7 +147,8 @@ var T = [
   {n:'Tek bacak hop', f:[['slR','Sağ bacak','cm'],['slL','Sol bacak','cm']], m:['slR','slL','slLsi']},
   {n:'Hop test', f:[['hopH','Sıçrama yüksekliği','cm'],['hopGct','Yer temas süresi','ms']], m:['hopH','hopGct','hopRsi']},
   {n:'Maksimum sprint hızı', f:[['vmax','Hız','km/sa']], m:['vmax']},
-  {n:'30-15 IFT', f:[['ift','Son tamamlanan hız (VIFT)','km/sa']], m:['ift']}
+  {n:'30-15 IFT', f:[['ift','Son tamamlanan hız (VIFT)','km/sa']], m:['ift']},
+  {n:'Tekrarlı sprint 12×20 m', f:(function(){var r=[];for(var i=1;i<=12;i++)r.push(['rsa'+i,i+'. sprint','s']);return r;})(), m:['rsaBest','rsaWorst','rsaMean','rsaF6','rsaL6','rsaTot','rsaFI']}
 ];
 
 function derive(v){
@@ -154,6 +158,13 @@ function derive(v){
   if (v.djH && v.djGct) o.djRsi = (v.djH/100)/(v.djGct/1000);
   if (v.hopH && v.hopGct) o.hopRsi = (v.hopH/100)/(v.hopGct/1000);
   if (v.agR && v.agL) o.agDiff = Math.abs(v.agR - v.agL)/Math.min(v.agR, v.agL)*100;
+  (function(){var xs=[];for(var i=1;i<=12;i++){var x=v['rsa'+i];if(x!=null&&x>0)xs.push(x);}
+    var h1=[],h2=[];for(var j=1;j<=6;j++){var p1=v['rsa'+j],p2=v['rsa'+(j+6)];if(p1!=null&&p1>0)h1.push(p1);if(p2!=null&&p2>0)h2.push(p2);}
+    if(h1.length===6)o.rsaF6=h1.reduce(function(p,q){return p+q},0)/6;
+    if(h2.length===6)o.rsaL6=h2.reduce(function(p,q){return p+q},0)/6;
+    if(xs.length)o.rsaWorst=Math.max.apply(null,xs);
+    if(xs.length){var b=Math.min.apply(null,xs);o.rsaBest=b;
+      if(xs.length===12){var t=xs.reduce(function(p,q){return p+q},0);o.rsaTot=t;o.rsaMean=t/12;o.rsaFI=(t/12/b-1)*100;}}})();
   if (v.slR && v.slL) o.slLsi = Math.min(v.slR, v.slL)/Math.max(v.slR, v.slL)*100;
   return o;
 }
@@ -2247,6 +2258,7 @@ function txBirth(v){
   return {y:y,bd:d};
 }
 var TPL={s10:'10 m sprint (s)',s20:'20 m sprint (s)',s30:'30 m sprint (s)',cmjH:'CMJ yükseklik (cm)',cmjT:'CMJ süre (ms)',sjH:'SJ yükseklik (cm)',djD:'DJ düşüş yüksekliği (cm)',djH:'DJ sıçrama yüksekliği (cm)',djGct:'DJ yer temas (ms)',boy:'Boy (cm)',kilo:'Kilo (kg)',agR:'5-0-5 sağ (s)',agL:'5-0-5 sol (s)',slR:'Tek bacak hop sağ (cm)',slL:'Tek bacak hop sol (cm)',hopH:'Hop yükseklik (cm)',hopGct:'Hop yer temas (ms)',vmax:'Maks hız (km/sa)',ift:'30-15 IFT (km/sa)'};
+(function(){for(var i=1;i<=12;i++)TPL['rsa'+i]='RSA '+i+'. sprint (s)';})();
 var TALT={s10:['10m','s10','sprint10','10msprint'],s20:['20m','s20','sprint20'],s30:['30m','s30','sprint30'],cmjH:['cmj','cmjh','cmjyukseklik','cmjsicrama','cmjsicramayuksekligi'],cmjT:['cmjt','cmjsure','cmjkalkis'],sjH:['sj','sjh','sjyukseklik','sjsicrama'],djD:['djdusus','djdrop','djd','djdropyuksekligi'],djH:['dj','djh','djyukseklik','djsicrama'],djGct:['djgct','djtemas','djyertemas','djyertemassuresi'],agR:['505sag','505r','ag505sag','505sagbacak'],agL:['505sol','505l','ag505sol','505solbacak'],slR:['tekbacaksag','slsag','slr','singlelegsag','tekbacakhopsag'],slL:['tekbacaksol','slsol','sll','singlelegsol','tekbacakhopsol'],hopH:['hop','hopyukseklik','hopyuksekligi','hopsicrama'],hopGct:['hopgct','hoptemas','hopyertemas'],boy:['boycm','height','boyu'],kilo:['kilokg','kg','agirlik','vucutagirligi','weight','vucutagirligikg'],vmax:['vmax','maxhiz','maxspeed','maksimumhiz','maksimumsprinthizi','maxsprinthizi','maksimumhiz'],ift:['ift','vift','3015','3015ift']};
 function trAscii(t){return String(t==null?'':t).replace(/\([^)]*\)/g,' ').toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]/g,'');}
 var SVK={sv_rpe:['RPE (0-10)','Anket · RPE (0-10)',0,10,['rpe','borg','algilananzorluk','rpe010','seansrpe']],sv_dur:['Antrenman süresi (dk)','Anket · Antrenman süresi (dk)',1,600,['sure','antrenmansuresi','dk','dakika','suredk','seanssuresi']],sv_sleep:['Uyku (saat)','Anket · Uyku (saat)',0,24,['uyku','uykusaat','uykusuresi','uykusaati']],sv_fat:['Yorgunluk (1-10)','Anket · Yorgunluk (1-10)',1,10,['yorgunluk','fatigue','yorgunluk15']],sv_sore:['Kas ağrısı (1-10)','Anket · Kas ağrısı (1-10)',1,10,['kasagrisi','sore','doms','kasagrisi15','agri']]};
@@ -2454,7 +2466,24 @@ function rcRoster(rows){
   return {kind:'roster',label:'Oyuncu listesi (pozisyon, doğum)',recs:recs,own:true};
 }
 function SVK_has(f){return Object.keys(SVK).some(function(k){return SVK[k][4].indexOf(f)>-1});}
-function txDetect(rows,fn){return rcRoster(rows)||rcMas(rows)||rcWeight(rows)||rcWeekly(rows,fn)||rcTrials(rows)||rcNamed(rows);}
+function rcRsa(rows,fn){
+  var f=fold(fn);if(!/rsa|tekrarlisprint|12x20/.test(f))return null;
+  var hk=-1,cols=[];
+  for(var i=0;i<Math.min(rows.length,12)&&hk<0;i++){
+    var c=[];rows[i].forEach(function(x,j){var n=typeof x==='number'?x:parseInt(String(x==null?'':x).trim(),10);if(n>=1&&n<=12&&String(x).trim().replace(/\.0$/,'')===String(n))c[n]=j;});
+    var got=c.filter(function(x){return x!=null}).length;if(got>=8){hk=i;cols=c;}
+  }
+  if(hk<0)return null;
+  var recs=[];
+  rows.slice(hk+1).forEach(function(r){
+    var nm=String(cel(r,0)).trim();if(!nm||/^s[uü]tun|^oyuncu/i.test(nm))return;
+    var v={};for(var n=1;n<=12;n++){if(cols[n]==null)continue;var x=txNum(r[cols[n]]);if(x!=null)v['rsa'+n]=x;}
+    if(Object.keys(v).length)recs.push({nm:nm,v:v});
+  });
+  if(!recs.length)return null;
+  return {kind:'rsa',label:'Tekrarlı sprint 12×20 m · '+recs.length+' sporcu',recs:recs};
+}
+function txDetect(rows,fn){return rcRoster(rows)||rcMas(rows)||rcWeight(rows)||rcRsa(rows,fn)||rcWeekly(rows,fn)||rcTrials(rows)||rcNamed(rows);}
 
 // ---- Çözümleme ve önizleme
 function cid(c){return c.id||c.nk;}
@@ -2631,7 +2660,7 @@ function txSample(){
   dlFile('sporcu-test-sablonu.csv','Ad Soyad;Pozisyon;Doğum tarihi;Tarih;'+ks.map(function(k){return TPL[k]||SVK[k][0]}).join(';')+'\r\n'+rows.join('\r\n')+'\r\n');
 }
 function txPanel(){
-  var h='<div class="form"><b>Excel aktar</b><p class="dim" style="margin:6px 0">Testlerini olduğu gibi seçebilirsin: SJ/CMJ/DJ, hop, sprint 10-20-30, 5-0-5, MSS, haftalık CMJ ve kilo-boy dosyaları tanınır. Birden fazla dosyayı aynı anda seçebilirsin. Sporcu adları dosyalar arasında farklı yazılsa da (yalnız soyad, yalnız ad) otomatik eşleşir. Pozisyon, doğum tarihi ve anket içeren basit bir tablo da yükleyebilirsin (ilk satır başlık).</p>'+
+  var h='<div class="form"><b>Excel aktar</b><p class="dim" style="margin:6px 0">Testlerini olduğu gibi seçebilirsin: SJ/CMJ/DJ, hop, sprint 10-20-30, 5-0-5, MSS, haftalık CMJ, tekrarlı sprint (12×20 RSA) ve kilo-boy dosyaları tanınır. Birden fazla dosyayı aynı anda seçebilirsin. Sporcu adları dosyalar arasında farklı yazılsa da (yalnız soyad, yalnız ad) otomatik eşleşir. Pozisyon, doğum tarihi ve anket içeren basit bir tablo da yükleyebilirsin (ilk satır başlık).</p>'+
     '<label for="tx-f">Dosya seç (.xlsx, .xls, .csv)</label><input id="tx-f" type="file" multiple accept=".xlsx,.xls,.csv,text/csv" onchange="txRead(this)">'+
     '<div class="row" style="margin-top:8px"><button class="btn small ghost" onclick="txSample()">Boş şablon indir</button></div>';
   if(!txFiles.length&&!txRows)return h+'</div>';
