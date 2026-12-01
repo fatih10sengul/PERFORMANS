@@ -2889,112 +2889,187 @@ render=function(){
   if(ROLE==='coach'&&view==='hiit'){document.getElementById('app').innerHTML=vHiit();if(typeof setNav==='function')setNav();return;}
   _rdH();
 };
-// ---- Saha ölçüsü hesaplama (SSG / MSG / LSG): oyuncu başına alan (ApP, m²) üzerinden boy ve en
-// Sınıflama: oyuncu sayısı Owen ve ark. 2014; ApP eşikleri <100 / 100-200 / >200 m² (Frontiers in Sports 2023).
-// Hedef değerler: Riboli ve ark. 2020 (PLoS One, elit yetişkin), 2022 (Biol Sport, elit genç U15-U19), 2023 (Biol Sport, teknik).
+// ---- Saha ölçüsü ve oyun yükü (SSG / MSG / LSG)
+// Sınıflama: oyuncu sayısı Owen ve ark. 2014; oyuncu başına alan (ApP) <100 / 100-200 / >200 m² (Front Sports Act Living 2023).
+// Hedef ApP değerleri: Riboli ve ark. 2020 (PLoS One), 2022 (Biol Sport, U15-U19), 2023 (Biol Sport, teknik).
+// Yük tahmini: takımın kendi GPS "Küçük oyunlar" kayıtlarından dakika başı değer ~ oyuncu başına alan doğrusal regresyonu.
 var SAHAF={
   SSG:{n:'Küçük alan oyunu',ex:'2v2 – 4v4',min:2,max:4,def:4,ar:'100 m² altı',lv:[[50,'Çok dar'],[75,'Dar'],[90,'4v4 tipik (Lacome 2018)'],[100,'SSG üst sınırı']]},
   MSG:{n:'Orta alan oyunu',ex:'5v5 – 8v8',min:5,max:8,def:7,ar:'100 – 200 m²',lv:[[125,'Alt'],[150,'Orta'],[175,'Üst-orta'],[200,'MSG üst sınırı']]},
   LSG:{n:'Büyük alan oyunu',ex:'9v9 – 11v11',min:9,max:11,def:10,ar:'200 m² üstü',lv:[[225,'Alt'],[250,'Orta'],[300,'Geniş'],[320,'Tam saha 11v11 ≈ 320 m²']]}
 };
-// [anahtar, grup, hedef, m², ±SS, not]
+// [anahtar, seviye y/a, tür G/P/'' , metrik, m², ±SS, kaynak]
 var SAHAL=[
-  ['yTD','Elit genç (U15–U19) · Riboli 2022','Toplam mesafe',158,18,''],
-  ['yAcc','Elit genç (U15–U19) · Riboli 2022','İvmelenme / yavaşlama',156,25,''],
-  ['yHSR','Elit genç (U15–U19) · Riboli 2022','Yüksek hızlı koşu',182,32,''],
-  ['yVH','Elit genç (U15–U19) · Riboli 2022','Çok yüksek hızlı koşu',197,37,''],
-  ['ySp','Elit genç (U15–U19) · Riboli 2022','Sprint',212,42,''],
-  ['gTD','Elit yetişkin, kaleli oyun · Riboli 2020','Toplam mesafe',187,53,''],
-  ['gPm','Elit yetişkin, kaleli oyun · Riboli 2020','Metabolik güç',177,42,''],
-  ['gHI','Elit yetişkin, kaleli oyun · Riboli 2020','Yüksek şiddetli koşu',262,72,''],
-  ['gSp','Elit yetişkin, kaleli oyun · Riboli 2020','Sprint',316,75,''],
-  ['pTD','Elit yetişkin, top saklama (kalesiz) · Riboli 2020','Toplam mesafe',115,35,'kalesiz'],
-  ['pPm','Elit yetişkin, top saklama (kalesiz) · Riboli 2020','Metabolik güç',94,40,'kalesiz'],
-  ['pHI','Elit yetişkin, top saklama (kalesiz) · Riboli 2020','Yüksek şiddetli koşu',166,39,'kalesiz'],
-  ['pSp','Elit yetişkin, top saklama (kalesiz) · Riboli 2020','Sprint',295,99,'kalesiz'],
-  ['tTec','Elit yetişkin · Riboli 2023','Maçtaki teknik aksiyon sayısı',243,0,'']
+  ['yTD','y','','td',158,18,'Riboli 2022'],['yAcc','y','','acc',156,25,'Riboli 2022'],['yHSR','y','','hsr',182,32,'Riboli 2022'],['yVH','y','','vhs',197,37,'Riboli 2022'],['ySp','y','','spr',212,42,'Riboli 2022'],
+  ['gTD','a','G','td',187,53,'Riboli 2020'],['gPm','a','G','pm',177,42,'Riboli 2020'],['gHI','a','G','hsr',262,72,'Riboli 2020'],['gSp','a','G','spr',316,75,'Riboli 2020'],
+  ['pTD','a','P','td',115,35,'Riboli 2020'],['pPm','a','P','pm',94,40,'Riboli 2020'],['pHI','a','P','hsr',166,39,'Riboli 2020'],['pSp','a','P','spr',295,99,'Riboli 2020'],
+  ['tTec','a','','tec',243,0,'Riboli 2023']
 ];
-var sahaC=(function(){var d={f:'SSG',p:4,gk:true,j:0,app:90,r:1.5,lit:''};try{var s=JSON.parse(localStorage.getItem('pp_saha')||'null');if(s&&SAHAF[s.f])return Object.assign(d,s);}catch(e){}return d;})();
-function sahaSave(){try{localStorage.setItem('pp_saha',JSON.stringify(sahaC));}catch(e){}}
+var SAHAM={td:'Toplam mesafe',acc:'İvmelenme / yavaşlama',hsr:'Yüksek hızlı koşu',vhs:'Çok yüksek hızlı koşu',spr:'Sprint',pm:'Metabolik güç',tec:'Teknik aksiyon sayısı'};
+var SAHALV={y:'Elit genç (U15–U19)',a:'Elit yetişkin'},SAHAT={G:'Kaleli oyun (SSG-G)',P:'Top saklama, kalesiz (SSG-P)'};
+var SAHAX={
+  SSG:'Dar alan: ivmelenme-yavaşlama ve top teması maçın üstünde; yüksek hızlı koşu ve sprint maçın belirgin altında. Teknik-taktik yoğunluk ve kısa mesafeli patlayıcı yük için uygun.',
+  MSG:'Orta alan: toplam mesafe ve ivmelenme-yavaşlama maç seviyesinde ya da üstünde; yüksek hızlı koşu özellikle kanat ve forvetlerde hâlâ maçın altında kalabilir.',
+  LSG:'Büyük alan: yüksek hızlı koşu ve sprint maça en çok yaklaşır; ivmelenme-yavaşlama maç seviyesine iner. Sprinte yaklaşmak için 250–320 m² gerekir.'
+};
+var sahaC=(function(){var d={tab:'calc',a:5,b:5,gk:true,j:0,mode:'auto',w:37,l:48,f:'MSG',app:150,r:1.5,sets:4,mins:3,lv:'y',tt:'G',mt:'td',tp:10,own:false,ow:'',ol:''};
+  try{var s=JSON.parse(localStorage.getItem('pp_saha2')||'null');if(s&&typeof s==='object')return Object.assign(d,s);}catch(e){}return d;})();
+function sahaSave(){try{localStorage.setItem('pp_saha2',JSON.stringify(sahaC));}catch(e){}}
+function sahaSet(k,v){sahaC[k]=v;sahaSave();render();}
 function sahaCat(a){return a<100?'SSG':a<=200?'MSG':'LSG';}
 function sahaCatP(p){return p<=SAHAF.SSG.max?'SSG':p<=SAHAF.MSG.max?'MSG':'LSG';}
-function sahaFmt(f){sahaC.f=f;var F=SAHAF[f];sahaC.p=F.def;sahaC.app=F.lv[2][0];sahaC.lit='';sahaSave();render();}
-function sahaLv(v){sahaC.app=v;sahaC.lit='';sahaSave();render();}
-function sahaLit(k){
-  sahaC.lit=k;var L=SAHAL.find(function(x){return x[0]===k;});
-  if(L){sahaC.app=L[3];if(L[5]==='kalesiz')sahaC.gk=false;else if(k.charAt(0)==='g')sahaC.gk=true;sahaC.f=sahaCat(L[3]);}
-  sahaSave();render();
-}
-function sahaNum(id){var v=document.getElementById(id);if(!v)return null;var n=parseFloat(String(v.value).replace(',','.'));return isFinite(n)?n:null;}
-function sahaRead(){
-  var p=sahaNum('sa-p'),j=sahaNum('sa-j'),a=sahaNum('sa-a'),r=sahaNum('sa-r'),g=document.getElementById('sa-gk');
-  if(p!=null)sahaC.p=Math.max(1,Math.round(p));if(j!=null)sahaC.j=Math.max(0,Math.round(j));
-  if(a!=null&&a>0&&a!==sahaC.app){sahaC.app=a;sahaC.lit='';var s=document.getElementById('sa-lit');if(s)s.value='';}
-  if(r!=null&&r>=1)sahaC.r=r;if(g)sahaC.gk=g.checked;
-  sahaSave();
-  var o=document.getElementById('sa-out');if(o)o.innerHTML=sahaOut();
-  document.querySelectorAll('[data-salv]').forEach(function(b){var on=+b.getAttribute('data-salv')===sahaC.app;b.className='btn small'+(on?'':' ghost');b.setAttribute('aria-pressed',on?'true':'false');});
-  sahaChk();
-}
-function sahaN(c){return c.p*2+c.j+(c.gk?2:0);}
-function sahaDim(area,r){var L=Math.sqrt(area*r);return {L:L,W:area/L};}
-function sahaR5(x){return Math.round(x*2)/2;}
 function sahaD(x){return String(x).replace('.',',');}
-function sahaPitch(L,W){
-  var s=300/Math.max(L,W*1.2),w=L*s,h=W*s,pad=24,gw=Math.min(h*0.3,7.32*s*1.4),gd=6,cx=pad+gd+w/2,cy=pad+h/2;
-  return '<svg viewBox="0 0 '+(w+pad*2+gd*2)+' '+(h+pad*2)+'" role="img" aria-label="Saha çizimi: '+sahaD(L)+' metre boy, '+sahaD(W)+' metre en" style="width:100%;max-width:420px;display:block;margin:6px auto">'+
-    '<rect x="'+(pad+gd)+'" y="'+pad+'" width="'+w+'" height="'+h+'" rx="3" fill="#2f8a4a" stroke="#fff" stroke-width="2"/>'+
-    '<line x1="'+cx+'" y1="'+pad+'" x2="'+cx+'" y2="'+(pad+h)+'" stroke="#fff" stroke-width="1.5"/>'+
-    '<circle cx="'+cx+'" cy="'+cy+'" r="'+Math.min(h,w)*0.12+'" fill="none" stroke="#fff" stroke-width="1.5"/>'+
-    (sahaC.gk?'<rect x="'+pad+'" y="'+(cy-gw/2)+'" width="'+gd+'" height="'+gw+'" fill="none" stroke="#fff" stroke-width="2"/><rect x="'+(pad+gd+w)+'" y="'+(cy-gw/2)+'" width="'+gd+'" height="'+gw+'" fill="none" stroke="#fff" stroke-width="2"/>':'')+
-    '<text x="'+cx+'" y="'+(pad-7)+'" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Boy '+sahaD(L)+' m</text>'+
-    '<text x="'+(pad+gd+w+gd+4)+'" y="'+cy+'" font-size="13" font-weight="700" fill="currentColor" transform="rotate(90 '+(pad+gd+w+gd+4)+' '+cy+')" text-anchor="middle" dy="-2">En '+sahaD(W)+' m</text></svg>';
+function sahaR5(x){return Math.round(x*2)/2;}
+function sahaDim(area,r){var L=Math.sqrt(area*r);return {L:L,W:area/L};}
+function sahaNum(id){var v=document.getElementById(id);if(!v)return null;var n=parseFloat(String(v.value).replace(',','.'));return isFinite(n)?n:null;}
+function sahaN(){var c=sahaC;return c.a+c.b+c.j+(c.gk?2:0);}
+// Seçili moda göre saha: {L: boy, W: en}
+function sahaGeo(){
+  var c=sahaC,N=sahaN();
+  if(c.mode==='half')return {L:52.5,W:68};
+  if(c.mode==='full')return {L:105,W:68};
+  if(c.mode==='man'){var d=sahaDim(c.app*N,c.r);return {L:sahaR5(d.L),W:sahaR5(d.W)};}
+  return {L:c.l,W:c.w};
 }
-var SAHAX={
-  SSG:'Dar alan (100 m² altı): ivmelenme-yavaşlama ve top teması maçın üstünde; yüksek hızlı koşu ve sprint maçın belirgin altında kalır. Teknik-taktik yoğunluk ve kısa mesafeli patlayıcı yük için uygun.',
-  MSG:'Orta alan (100–200 m²): toplam mesafe ve ivmelenme-yavaşlama maç seviyesinde ya da üstünde; yüksek hızlı koşu özellikle kanat ve forvetlerde hâlâ maçın altında kalabilir.',
-  LSG:'Büyük alan (200 m² üstü): yüksek hızlı koşu ve sprint maça en çok yaklaşır; ivmelenme-yavaşlama maç seviyesine iner. Maç benzeri koşu yükü için uygun; sprinte yaklaşmak için 250–320 m² gerekir.'
-};
-function sahaNear(a){
-  var b=SAHAL.filter(function(x){return Math.abs(x[3]-a)<=(x[4]||15);}).sort(function(x,y){return Math.abs(x[3]-a)-Math.abs(y[3]-a);});
-  return b.slice(0,3).map(function(x){return x[2]+' ('+x[1].split(' · ')[0]+', '+x[3]+' m²)';}).join('; ');
+// ---- Kendi GPS kayıtlarından yük modeli
+var SAHAK=[['td','Toplam mesafe','m'],['hsr','Yüksek hızlı koşu (HSR)','m'],['spr','Sprint','m'],['hml','Yüksek metabolik güç (HML)','m'],['acc','İvmelenme (>3 m/s²)','adet'],['dec','Yavaşlama (>3 m/s²)','adet']];
+function sahaPts(){
+  var D=(typeof db!=='undefined'&&db&&db.drills)||[],o=[];
+  D.forEach(function(d){if(!d||!d.p||!d.p.length)return;try{var c=drillCalc(d);if(c.apo&&c.min)o.push({apo:c.apo,gk:!!d.gk,s:c.sums});}catch(e){}});
+  return o;
+}
+function sahaFit(P,k,f){
+  var q=P.filter(function(p){return p.s[k]&&p.s[k][f]!=null&&isFinite(p.s[k][f]);});
+  if(q.length<3)return null;
+  var n=q.length,mx=0,my=0;q.forEach(function(p){mx+=p.apo;my+=p.s[k][f];});mx/=n;my/=n;
+  var sxx=0,sxy=0,syy=0;q.forEach(function(p){var dx=p.apo-mx,dy=p.s[k][f]-my;sxx+=dx*dx;sxy+=dx*dy;syy+=dy*dy;});
+  if(sxx<1)return null;
+  var b=sxy/sxx,a=my-b*mx;
+  return {a:a,b:b,n:n,r2:syy>0?sxy*sxy/(sxx*syy):0,lo:Math.min.apply(null,q.map(function(p){return p.apo})),hi:Math.max.apply(null,q.map(function(p){return p.apo}))};
+}
+function sahaEst(apo,min){
+  var P=sahaPts(),g=P.filter(function(p){return p.gk===sahaC.gk;}),use=g.length>=3?g:P,res=[];
+  if(use.length<3)return {n:P.length,rows:null};
+  SAHAK.forEach(function(t){
+    var m=sahaFit(use,t[0],'pm');if(!m)return;var d=sahaFit(use,t[0],'den');
+    var pm=Math.max(0,m.a+m.b*apo),den=d?Math.max(0,d.a+d.b*apo):null;
+    res.push({k:t[0],n:t[1],u:t[2],tot:pm*min,pm:pm,den:den,r2:m.r2,lo:m.lo,hi:m.hi,cnt:m.n});
+  });
+  return {n:use.length,same:use===g,rows:res};
+}
+// ---- Saha çizimi (yatay): oyuncu noktalarıyla
+function sahaDots(n,x0,x1,y0,y1){
+  if(n<=0)return [];var cols=Math.max(1,Math.round(Math.sqrt(n*(x1-x0)/(y1-y0)))),rows=Math.ceil(n/cols),o=[];
+  for(var i=0;i<n;i++){var r=Math.floor(i/cols),c=i%cols,inRow=Math.min(cols,n-r*cols);o.push([x0+(x1-x0)*(c+.5)/inRow,y0+(y1-y0)*(r+.5)/rows]);}
+  return o;
+}
+function sahaPitch(L,W,o){
+  o=o||{};var ink=o.ink||'currentColor',s=320/Math.max(L,W*1.25),w=L*s,h=W*s,pad=26,gd=6,X=pad+gd,cx=X+w/2,cy=pad+h/2,gw=Math.min(h*0.32,7.32*s*1.3);
+  var st='',ns=Math.max(4,Math.round(L/9));for(var i=0;i<ns;i+=2)st+='<rect x="'+(X+w*i/ns)+'" y="'+pad+'" width="'+(w/ns)+'" height="'+h+'" fill="#47653f"/>';
+  var c=sahaC,dt='',pr=Math.max(3.2,Math.min(6,h/22));
+  sahaDots(c.a,X+w*0.08,X+w*0.46,pad+h*0.1,pad+h*0.9).forEach(function(p){dt+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+pr+'" fill="#c9d88e" stroke="#1c2214" stroke-width="1"/>';});
+  sahaDots(c.b,X+w*0.54,X+w*0.92,pad+h*0.1,pad+h*0.9).forEach(function(p){dt+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+pr+'" fill="#f1f2ee" stroke="#1c2214" stroke-width="1"/>';});
+  for(var j=0;j<c.j;j++)dt+='<circle cx="'+(X+w*(j+1)/(c.j+1))+'" cy="'+(j%2?pad+h-pr-2:pad+pr+2)+'" r="'+pr+'" fill="#f2b84b" stroke="#1c2214" stroke-width="1"/>';
+  if(c.gk)dt+='<circle cx="'+(X+pr+3)+'" cy="'+cy+'" r="'+pr+'" fill="#c9d88e" stroke="#1c2214" stroke-width="2"/><circle cx="'+(X+w-pr-3)+'" cy="'+cy+'" r="'+pr+'" fill="#f1f2ee" stroke="#1c2214" stroke-width="2"/>';
+  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+(w+pad*2+gd*2)+' '+(h+pad*2)+'" role="img" aria-label="Saha çizimi: boy '+sahaD(L)+' m, en '+sahaD(W)+' m" style="width:100%;max-width:440px;display:block;margin:6px auto;color:var(--ink)">'+
+    '<rect x="'+X+'" y="'+pad+'" width="'+w+'" height="'+h+'" rx="3" fill="#3f5b39"/>'+st+
+    '<rect x="'+X+'" y="'+pad+'" width="'+w+'" height="'+h+'" rx="3" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="2"/>'+
+    '<line x1="'+cx+'" y1="'+pad+'" x2="'+cx+'" y2="'+(pad+h)+'" stroke="rgba(255,255,255,.8)" stroke-width="1.5"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="'+Math.min(h,w)*0.12+'" fill="none" stroke="rgba(255,255,255,.8)" stroke-width="1.5"/>'+
+    (c.gk?'<rect x="'+(X-gd)+'" y="'+(cy-gw/2)+'" width="'+gd+'" height="'+gw+'" fill="none" stroke="#fff" stroke-width="2"/><rect x="'+(X+w)+'" y="'+(cy-gw/2)+'" width="'+gd+'" height="'+gw+'" fill="none" stroke="#fff" stroke-width="2"/>':'')+dt+
+    '<text x="'+cx+'" y="'+(pad-8)+'" text-anchor="middle" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="'+ink+'">Boy '+sahaD(L)+' m</text>'+
+    '<text x="'+(X+w+gd+6)+'" y="'+cy+'" font-family="IBM Plex Sans,Arial,sans-serif" font-size="13" font-weight="700" fill="'+ink+'" transform="rotate(90 '+(X+w+gd+6)+' '+cy+')" text-anchor="middle" dy="-2">En '+sahaD(W)+' m</text></svg>';
+}
+// ---- Hesaplama sekmesi
+function sahaRead(){
+  var c=sahaC,v;
+  [['sa-a','a',0],['sa-b','b',0],['sa-j','j',0],['sa-s','sets',1],['sa-m','mins',0]].forEach(function(x){v=sahaNum(x[0]);if(v!=null&&v>=x[2])c[x[1]]=x[1]==='mins'?v:Math.round(v);});
+  v=sahaNum('sa-w');if(v!=null&&v>0)c.w=v;v=sahaNum('sa-l');if(v!=null&&v>0)c.l=v;
+  v=sahaNum('sa-ap');if(v!=null&&v>0)c.app=v;v=sahaNum('sa-r');if(v!=null&&v>=1)c.r=v;
+  var g=document.getElementById('sa-gk');if(g)c.gk=g.checked;
+  sahaSave();var o=document.getElementById('sa-out');if(o)o.innerHTML=sahaOut();
 }
 function sahaOut(){
-  var c=sahaC,N=sahaN(c),A=c.app*N;
-  if(!(N>0)||!(c.app>0))return '<p class="dim">Oyuncu sayısını ve oyuncu başına alanı gir.</p>';
-  var d=sahaDim(A,c.r),L=sahaR5(d.L),W=sahaR5(d.W),ca=sahaCat(c.app),cp=sahaCatP(c.p),nr=sahaNear(c.app),h='';
-  h+='<div class="hgrid" style="margin:10px 0"><div class="hcard"><span>Saha ölçüsü (boy × en)</span><b>'+sahaD(L)+' × '+sahaD(W)+' m</b></div>'+
-     '<div class="hcard"><span>Toplam alan</span><b>'+Math.round(A).toLocaleString('tr')+' m²</b></div>'+
-     '<div class="hcard"><span>Alana giren oyuncu</span><b>'+N+'</b></div></div>';
-  h+=sahaPitch(L,W);
-  h+='<p class="dim" style="margin:6px 0 0">'+c.p+'v'+c.p+(c.j?' + '+c.j+' joker':'')+(c.gk?' + 2 kaleci':'')+' = '+N+' oyuncu × '+sahaD(c.app)+' m² = '+Math.round(A)+' m² · boy/en oranı '+sahaD(c.r)+'</p>';
-  h+='<div class="form"><b>Literatüre göre değerlendirme</b>'+
-    '<p style="margin:8px 0 0"><span class="chip">'+ca+'</span> alana göre ('+sahaD(c.app)+' m²/oyuncu) · <span class="chip">'+cp+'</span> oyuncu sayısına göre ('+c.p+'v'+c.p+')</p>'+
-    (ca!==cp?'<p class="dim" style="margin:6px 0 0;color:var(--accent)">Oyuncu sayısı '+cp+', alan ise '+ca+' düzeyinde. Yük, oyuncu sayısından çok oyuncu başına alana göre değişir; bu oyun yük açısından '+ca+' gibi davranır.</p>':'')+
-    '<p style="margin:8px 0 0">'+SAHAX[ca]+'</p>'+
-    (nr?'<p class="dim" style="margin:6px 0 0">Bu değere yakın literatür hedefi: '+esc(nr)+'.</p>':'')+'</div>';
-  if(L>105||W>68)h+='<p class="dim" style="margin:6px 0 0;color:var(--accent)">Bu ölçü standart sahayı (105 × 68 m) aşıyor. Oyuncu başına alanı ya da oyuncu sayısını düşür.</p>';
-  h+='<h3 class="ct" style="margin-top:16px">Farklı oranlarla aynı alan</h3><div class="tw"><table class="tb"><thead><tr><th>Boy/en oranı</th><th>Boy (m)</th><th>En (m)</th></tr></thead><tbody>'+
-    [1,1.2,1.4,1.5,1.6,1.8,2].map(function(r){var x=sahaDim(A,r);return '<tr'+(r===c.r?' style="font-weight:700"':'')+'><td>'+sahaD(r)+(r===1?' (kare)':'')+'</td><td>'+sahaD(sahaR5(x.L))+'</td><td>'+sahaD(sahaR5(x.W))+'</td></tr>';}).join('')+'</tbody></table></div>';
-  h+='<h3 class="ct" style="margin-top:16px">Bu oyuncu sayısıyla literatür hedefleri</h3><div class="tw"><table class="tb"><thead><tr><th>Hedef</th><th>m²/oyuncu</th><th>Tür</th><th>Ölçü (m)</th></tr></thead><tbody>'+
-    SAHAL.map(function(x){var y=sahaDim(x[3]*N,c.r);return '<tr'+(x[0]===c.lit?' style="font-weight:700"':'')+'><td>'+esc(x[2])+'<br><span class="dim" style="font-size:12px">'+esc(x[1])+'</span></td><td>'+x[3]+(x[4]?' ±'+x[4]:'')+'</td><td>'+sahaCat(x[3])+'</td><td>'+sahaD(sahaR5(y.L))+' × '+sahaD(sahaR5(y.W))+'</td></tr>';}).join('')+'</tbody></table></div>';
+  var c=sahaC,N=sahaN(),G=sahaGeo(),A=G.L*G.W;
+  if(!(N>0)||!(A>0))return '<p class="dim">Oyuncu sayısını ve saha ölçüsünü gir.</p>';
+  var app=A/N,apo=c.a+c.b>0?A/(c.a+c.b):app,min=c.sets*c.mins,ca=sahaCat(app),cp=sahaCatP(Math.max(c.a,c.b)),fm=c.a+'v'+c.b,h='';
+  h+='<div class="sl-card sl-hero"><div class="sl-big">'+Math.round(app)+'<small> m² / oyuncu</small></div><div class="dim">Boy '+sahaD(G.L)+' × en '+sahaD(G.W)+' m · '+fm+(c.j?' +'+c.j+' joker':'')+(c.gk?' + kaleci':'')+' · '+c.sets+' × '+sahaD(c.mins)+' = '+sahaD(Math.round(min*10)/10)+' dk</div>'+
+    '<p style="margin:10px 0 0"><span class="chip">'+ca+'</span> alana göre · <span class="chip">'+cp+'</span> oyuncu sayısına göre · toplam '+Math.round(A).toLocaleString('tr')+' m², '+N+' oyuncu</p>'+
+    (ca!==cp?'<p class="dim" style="margin:6px 0 0;color:var(--warn)">Oyuncu sayısı '+cp+', alan ise '+ca+' düzeyinde. Yük, oyuncu sayısından çok oyuncu başına alana göre değişir; bu oyun yük açısından '+ca+' gibi davranır.</p>':'')+
+    '<p style="margin:8px 0 0;font-size:14px">'+SAHAX[ca]+'</p></div>';
+  h+=sahaLoad(apo,min);
+  h+='<div class="sl-card">'+sahaPitch(G.L,G.W)+'<div class="row" style="justify-content:center;margin-top:8px"><button class="btn small" onclick="sahaPng()">PNG indir</button><button class="btn small ghost" onclick="sahaPdf()">PDF rapor</button></div></div>';
+  if(c.mode==='man')h+='<h3 class="ct" style="margin-top:16px">Farklı oranlarla aynı alan</h3><div class="tw"><table class="tb"><thead><tr><th>Boy/en oranı</th><th>Boy (m)</th><th>En (m)</th></tr></thead><tbody>'+
+    [1,1.2,1.4,1.5,1.6,1.8,2].map(function(r){var x=sahaDim(c.app*N,r);return '<tr'+(r===c.r?' style="font-weight:700"':'')+'><td>'+sahaD(r)+(r===1?' (kare)':'')+'</td><td>'+sahaD(sahaR5(x.L))+'</td><td>'+sahaD(sahaR5(x.W))+'</td></tr>';}).join('')+'</tbody></table></div>';
+  if(G.L>105||G.W>68)h+='<p class="dim" style="color:var(--warn)">Bu ölçü standart sahayı (105 × 68 m) aşıyor.</p>';
   return h;
 }
-function sahaChk(){
-  var L=sahaNum('sk-l'),W=sahaNum('sk-w'),o=document.getElementById('sk-out');if(!o)return;
-  if(!(L>0&&W>0)){o.innerHTML='';return;}
-  var N=sahaN(sahaC),a=L*W/N,nr=sahaNear(a);
-  o.innerHTML='<p style="margin:8px 0 0"><b>'+Math.round(L*W)+' m²</b> · '+N+' oyuncu ile oyuncu başına <b>'+sahaD(a.toFixed(1))+' m²</b> · <span class="chip">'+sahaCat(a)+'</span></p>'+(nr?'<p class="dim" style="margin:4px 0 0">Yakın literatür hedefi: '+esc(nr)+'.</p>':'');
+function sahaLoad(apo,min){
+  var E=sahaEst(apo,min),h='<div class="sl-card"><div class="sl-cap" style="margin-top:0">Tahmini yük · oyuncu başına, '+sahaD(Math.round(min*10)/10)+' dk</div>';
+  if(!E.rows||!E.rows.length)return h+'<p class="dim" style="margin:4px 0 0">Tahmin için GPS bölümünde en az 3 küçük oyun kaydı gerekiyor (şu an '+E.n+'). Kayıtlar arttıkça tahmin kendi takımının verisinden hesaplanır.</p><div class="row" style="margin-top:8px"><button class="btn small ghost" onclick="mnGo(\'gpsssg\')">Küçük oyun kaydı ekle</button></div></div>';
+  h+='<div class="sl-grid">'+E.rows.map(function(r){
+    var v=r.u==='adet'?Math.round(r.tot):r.tot<100?Math.round(r.tot):Math.round(r.tot/5)*5;
+    return '<div class="sl-m"><span>'+r.n+'</span><b>'+v.toLocaleString('tr')+'</b><i> '+r.u+'</i>'+(r.den!=null?'<em>Maç yoğunluğu %'+Math.round(r.den)+'</em>':'')+'</div>';}).join('')+'</div>';
+  var r0=E.rows[0],out=apo<r0.lo*0.9||apo>r0.hi*1.1;
+  h+='<p class="dim" style="margin:8px 0 0;font-size:13px">Takımının '+E.n+' küçük oyun kaydından ('+(E.same?(sahaC.gk?'kaleli':'kalesiz')+' oyunlar':'kaleli ve kalesiz birlikte')+') saha oyuncusu başına alan ile dakika başı değerler arasındaki doğrusal ilişkiyle tahmin edildi. Kayıtlardaki alan aralığı '+Math.round(r0.lo)+'–'+Math.round(r0.hi)+' m², bu oyunda saha oyuncusu başına '+Math.round(apo)+' m² (kaleci ve joker hariç, kayıtlarla aynı yöntem).'+(out?' <b style="color:var(--warn)">Bu değer kayıt aralığının dışında, tahmin daha az güvenilir.</b>':'')+' Maç yoğunluğu yüzdesi, sporcuların maç referansına (dakika başı) göre ortalamadır.</p></div>';
+  return h;
+}
+function sahaCalcTab(){
+  var c=sahaC,h='<div class="sl-card"><b>Oyun kurulumu</b><p class="dim" style="margin:4px 0 0;font-size:13px">Takımlar, saha ölçüsü, set ve süre.</p>'+
+    '<div class="two"><div><label for="sa-a">A takımı</label><input id="sa-a" type="number" min="1" inputmode="numeric" value="'+c.a+'" oninput="sahaRead()"></div><div><label for="sa-b">B takımı</label><input id="sa-b" type="number" min="1" inputmode="numeric" value="'+c.b+'" oninput="sahaRead()"></div></div>'+
+    '<div class="two"><div><label for="sa-j">Joker</label><input id="sa-j" type="number" min="0" inputmode="numeric" value="'+c.j+'" oninput="sahaRead()"></div><div style="display:flex;align-items:flex-end"><label class="chk" style="margin:0 0 10px"><input id="sa-gk" type="checkbox"'+(c.gk?' checked':'')+' onchange="sahaRead();render()"> Kaleciler var</label></div></div>'+
+    '<label>Saha</label><div class="sl-seg" role="group" aria-label="Saha seçimi">'+[['auto','Ölçü gir'],['half','Yarım saha'],['full','Tam saha'],['man','m² ile']].map(function(x){var on=c.mode===x[0];return '<button type="button" aria-pressed="'+on+'" onclick="sahaSet(\'mode\',\''+x[0]+'\')">'+x[1]+'</button>';}).join('')+'</div>';
+  if(c.mode==='auto')h+='<div class="two"><div><label for="sa-w">En (m)</label><input id="sa-w" inputmode="decimal" value="'+sahaD(c.w)+'" oninput="sahaRead()"></div><div><label for="sa-l">Boy (m)</label><input id="sa-l" inputmode="decimal" value="'+sahaD(c.l)+'" oninput="sahaRead()"></div></div>'+
+    '<div class="row" style="margin-top:10px"><button type="button" class="btn small ghost sl-draw" onclick="sahaDrawOpen()">Sahada çiz</button></div>';
+  else if(c.mode==='man'){var F=SAHAF[c.f];
+    h+='<label>Format</label><div class="sl-seg" role="group" aria-label="Format">'+['SSG','MSG','LSG'].map(function(k){var on=k===c.f;return '<button type="button" aria-pressed="'+on+'" onclick="sahaC.f=\''+k+'\';sahaC.app=SAHAF.'+k+'.lv[1][0];sahaSave();render()">'+k+'</button>';}).join('')+'</div>'+
+      '<p class="dim" style="margin:6px 0 0;font-size:13px">'+c.f+' · '+F.n+' · oyuncu '+F.ex+' · alan '+F.ar+' / oyuncu</p>'+
+      '<div class="sl-seg" style="margin-top:8px" role="group" aria-label="Hazır m² değerleri">'+F.lv.map(function(x){var on=x[0]===c.app;return '<button type="button" aria-pressed="'+on+'" title="'+esc(x[1])+'" onclick="sahaSet(\'app\','+x[0]+')">'+x[0]+' m²</button>';}).join('')+'</div>'+
+      '<div class="two"><div><label for="sa-ap">Oyuncu başına alan (m²)</label><input id="sa-ap" inputmode="decimal" value="'+sahaD(c.app)+'" oninput="sahaRead()"></div><div><label for="sa-r">Boy / en oranı</label><input id="sa-r" inputmode="decimal" value="'+sahaD(c.r)+'" oninput="sahaRead()"></div></div>';}
+  else h+='<p class="dim" style="margin:8px 0 0;font-size:13px">'+(c.mode==='half'?'Yarım saha: boy 52,5 × en 68 m':'Tam saha: boy 105 × en 68 m')+'</p>';
+  h+='<div class="two"><div><label for="sa-s">Set sayısı</label><input id="sa-s" type="number" min="1" inputmode="numeric" value="'+c.sets+'" oninput="sahaRead()"></div><div><label for="sa-m">Set süresi (dk)</label><input id="sa-m" inputmode="decimal" value="'+sahaD(c.mins)+'" oninput="sahaRead()"></div></div></div>';
+  return h+'<div id="sa-out">'+sahaOut()+'</div>';
+}
+// ---- Hedef sekmesi
+function sahaTgtRow(){var c=sahaC;return SAHAL.find(function(x){return x[3]===c.mt&&x[1]===c.lv&&(x[2]===''||x[2]===c.tt);})||null;}
+function sahaTgtRead(){
+  var c=sahaC,v=sahaNum('st-n');if(v!=null&&v>0)c.tp=Math.round(v);v=sahaNum('st-r');if(v!=null&&v>=1)c.r=v;
+  var e=document.getElementById('st-ow'),f=document.getElementById('st-ol');if(e)c.ow=e.value;if(f)c.ol=f.value;
+  sahaSave();var o=document.getElementById('st-out');if(o)o.innerHTML=sahaTgtOut();
+}
+function sahaTgtOut(){
+  var c=sahaC,T=sahaTgtRow(),h='';
+  if(!T){var av=SAHAL.filter(function(x){return x[1]===c.lv;}).map(function(x){return SAHAM[x[3]];}).filter(function(x,i,a){return a.indexOf(x)===i;});
+    return '<div class="sl-card"><p style="margin:0">Bu seçim için literatürde değer yok. '+SAHALV[c.lv]+' için olanlar: '+esc(av.join(', '))+'.</p></div>';}
+  var A=T[4]*c.tp,d=sahaDim(A,c.r),L=sahaR5(d.L),W=sahaR5(d.W);
+  h+='<div class="sl-card sl-hero"><div class="sl-big">'+T[4]+'<small> m² / oyuncu</small></div><div class="dim">'+SAHAM[T[3]]+' · '+SAHALV[T[1]]+(T[2]?' · '+SAHAT[T[2]]:'')+(T[5]?' · ±'+T[5]+' m²':'')+' · '+T[6]+' · <span class="chip">'+sahaCat(T[4])+'</span></div></div>';
+  h+='<div class="sl-card"><div class="sl-cap" style="margin-top:0">Önerilen saha ölçüsü</div><div class="sl-mid">Boy '+sahaD(L)+' × en '+sahaD(W)+' m</div><p class="dim" style="margin:4px 0 0;font-size:13px">'+c.tp+' oyuncu × '+T[4]+' m² = '+Math.round(A).toLocaleString('tr')+' m² · boy/en oranı '+sahaD(c.r)+(T[5]?' · aralık (±SS): '+Math.round((T[4]-T[5])*c.tp).toLocaleString('tr')+'–'+Math.round((T[4]+T[5])*c.tp).toLocaleString('tr')+' m²':'')+'</p>';
+  if(c.own){var ow=parseFloat(String(c.ow).replace(',','.')),ol=parseFloat(String(c.ol).replace(',','.'));
+    if(ow>0&&ol>0){var ap=ow*ol/c.tp,pc=ap/T[4]*100;h+='<p style="margin:10px 0 0">Senin sahan: <b>'+Math.round(ap)+' m² / oyuncu</b> · hedefin <b>%'+Math.round(pc)+'</b>\'i · <span class="chip">'+sahaCat(ap)+'</span>'+(pc<90?' · hedefe ulaşmak için alanı büyüt':pc>110?' · hedefin üstünde, alan küçültülebilir':' · hedefe uygun')+'</p>';}}
+  h+='<div class="row" style="margin-top:10px"><button class="btn small" onclick="sahaUse('+L+','+W+')">Bu ölçüyle oyun kur</button></div></div>';
+  return h;
+}
+function sahaUse(L,W){var c=sahaC,o=c.tp-(c.gk?2:0);c.a=Math.max(1,Math.ceil(o/2));c.b=Math.max(1,Math.floor(o/2));c.j=0;c.mode='auto';c.l=L;c.w=W;c.tab='calc';sahaSave();render();window.scrollTo(0,0);}
+function sahaTgtTab(){
+  var c=sahaC,sel=function(id,k,opts){return '<select id="'+id+'" onchange="sahaSet(\''+k+'\',this.value)">'+opts.map(function(o){return '<option value="'+o[0]+'"'+(o[0]===c[k]?' selected':'')+'>'+esc(o[1])+'</option>';}).join('')+'</select>';};
+  var mets=SAHAL.filter(function(x){return x[1]===c.lv;}).map(function(x){return x[3];}).filter(function(x,i,a){return a.indexOf(x)===i;});
+  var h='<div class="sl-card"><b>Hedef belirleme</b><p class="dim" style="margin:4px 0 0;font-size:13px">Seçilen ölçütte maç yoğunluğunu kopyalamak için gereken oyuncu başına alan.</p>'+
+    '<label for="st-lv">Oyuncu seviyesi</label>'+sel('st-lv','lv',[['y',SAHALV.y+' · Riboli 2022'],['a',SAHALV.a+' · Riboli 2020/2023']])+
+    '<label for="st-mt">Hedef ölçüt</label>'+sel('st-mt','mt',mets.map(function(m){return [m,SAHAM[m]];}))+
+    (c.lv==='a'&&c.mt!=='tec'?'<label for="st-tt">Oyun türü</label>'+sel('st-tt','tt',[['G',SAHAT.G],['P',SAHAT.P]]):'')+
+    '<div class="two"><div><label for="st-n">Toplam oyuncu</label><input id="st-n" type="number" min="2" inputmode="numeric" value="'+c.tp+'" oninput="sahaTgtRead()"></div><div><label for="st-r">Boy / en oranı</label><input id="st-r" inputmode="decimal" value="'+sahaD(c.r)+'" oninput="sahaTgtRead()"></div></div>'+
+    '<label class="chk"><input type="checkbox"'+(c.own?' checked':'')+' onchange="sahaSet(\'own\',this.checked)"> Kendi saha ölçümü gir (isteğe bağlı)</label>'+
+    (c.own?'<div class="two"><div><label for="st-ol">Boy (m)</label><input id="st-ol" inputmode="decimal" value="'+esc(c.ol)+'" oninput="sahaTgtRead()"></div><div><label for="st-ow">En (m)</label><input id="st-ow" inputmode="decimal" value="'+esc(c.ow)+'" oninput="sahaTgtRead()"></div></div>':'')+
+    '<p class="dim" style="margin:10px 0 0;font-size:13px">Değerler tüm mevkilerin ortalamasıdır. Literatürde merkez orta sahalar daha fazla, stoperler daha az alanla maç yüküne ulaşır.</p></div>';
+  return h+'<div id="st-out">'+sahaTgtOut()+'</div>';
 }
 function sahaRefs(){
-  var g={};SAHAL.forEach(function(x){(g[x[1]]=g[x[1]]||[]).push(x);});
-  return '<details class="pk-t" style="margin-top:14px"><summary>Literatür özeti ve kaynaklar</summary>'+
-    '<p style="margin:6px 0"><b>Oyuncu sayısına göre</b> (Owen ve ark. 2014): SSG 2v2–4v4 · MSG 5v5–8v8 · LSG 9v9–11v11. Bazı çalışmalar sınırları bir oyuncu kaydırır (ör. MSG 5v5–7v7).</p>'+
-    '<p style="margin:6px 0"><b>Oyuncu başına alana göre</b> (profesyonel futbol, Frontiers in Sports 2023): SSG &lt; 100 m² · MSG 100–200 m² · LSG &gt; 200 m². Bu sınırlar fizyolojik eşik değil, ortak kullanılan kabullerdir.</p>'+
-    '<p style="margin:6px 0"><b>Maç yükünü kopyalamak için gereken alan</b> (ortalama ± standart sapma):</p>'+
-    Object.keys(g).map(function(k){return '<p class="dim" style="margin:4px 0"><b>'+esc(k)+'</b>: '+g[k].map(function(x){return esc(x[2])+' '+x[3]+(x[4]?' ±'+x[4]:'');}).join(' · ')+'</p>';}).join('')+
-    '<p style="margin:8px 0 0">Genel eğilim: sprint &gt; yüksek hızlı koşu &gt; toplam mesafe ≈ metabolik güç sırasıyla daha büyük alan gerekir. Kaleli oyunlar top saklama oyunlarından daha fazla alan ister (sprint hariç). Teknik aksiyon sayısı alan büyüdükçe azalır. Merkez orta sahalar daha fazla, stoperler daha az alanla maç yüküne ulaşır.</p>'+
-    '<p class="dim" style="margin:6px 0">Not: Çalışmalar kalecileri alan hesabına katıp katmama konusunda farklıdır; kendi değerlerini karşılaştırırken hep aynı yöntemi kullan.</p>'+
+  var lv={y:[],a:[]};SAHAL.forEach(function(x){lv[x[1]].push(SAHAM[x[3]]+(x[2]?' ('+(x[2]==='G'?'kaleli':'kalesiz')+')':'')+' '+x[4]+(x[5]?' ±'+x[5]:''));});
+  return '<details class="pk-t sl-ref"><summary>Literatür özeti ve kaynaklar</summary>'+
+    '<p style="margin:6px 0"><b>Oyuncu sayısına göre</b> (Owen ve ark. 2014): SSG 2v2–4v4 · MSG 5v5–8v8 · LSG 9v9–11v11.</p>'+
+    '<p style="margin:6px 0"><b>Oyuncu başına alana göre</b> (Front Sports Act Living 2023): SSG &lt; 100 m² · MSG 100–200 m² · LSG &gt; 200 m². Fizyolojik eşik değil, ortak kabuldür.</p>'+
+    '<p style="margin:6px 0"><b>Maç yükünü kopyalamak için gereken alan</b> (m²/oyuncu, ort. ±SS)</p><p class="dim" style="margin:4px 0"><b>'+SAHALV.y+'</b>: '+esc(lv.y.join(' · '))+'</p><p class="dim" style="margin:4px 0"><b>'+SAHALV.a+'</b>: '+esc(lv.a.join(' · '))+'</p>'+
+    '<p style="margin:8px 0 0">Sprint &gt; yüksek hızlı koşu &gt; toplam mesafe ≈ metabolik güç sırasıyla daha büyük alan gerekir. Kaleli oyunlar top saklamadan daha fazla alan ister (sprint hariç). Teknik aksiyon sayısı alan büyüdükçe azalır. Çalışmalar kalecileri alan hesabına katıp katmamada farklıdır; karşılaştırırken aynı yöntemi kullan.</p>'+
     '<ul class="dim" style="font-size:13px;padding-left:18px;margin:6px 0 10px">'+
     '<li>Owen AL ve ark. (2014). Physical and technical comparisons between various-sided games within professional soccer. Int J Sports Med.</li>'+
     '<li>Lacome M ve ark. (2018). Small-sided games in elite soccer: does one size fit all? Int J Sports Physiol Perform.</li>'+
@@ -3005,29 +3080,123 @@ function sahaRefs(){
     '<li>Position-specific external load between official matches and small-, medium- and large-sided games in professional football (2026). J Funct Morphol Kinesiol 11(3).</li></ul></details>';
 }
 function vSaha(){
-  var c=sahaC,F=SAHAF[c.f],grp='';
-  var h='<button class="back" onclick="go(\'prog\')">Programa dön</button><h1>Saha ölçüsü hesaplama</h1><p class="sub">Oyun formatını ve oyuncu sayısını seç, oyuncu başına alanı (m²) literatür hedefinden ya da elle gir; saha boyu, eni ve literatüre göre değerlendirmesi çıkar.</p>';
-  h+='<div class="form"><b>Oyun formatı</b><div class="row" style="margin-top:8px;flex-wrap:wrap" role="group" aria-label="Oyun formatı">'+['SSG','MSG','LSG'].map(function(k){var on=k===c.f;return '<button class="btn small'+(on?'':' ghost')+'" aria-pressed="'+on+'" onclick="sahaFmt(\''+k+'\')">'+k+'</button>';}).join('')+'</div>'+
-    '<p class="dim" style="margin:8px 0 0">'+c.f+' · '+F.n+' · oyuncu: '+F.ex+' · alan: '+F.ar+' / oyuncu</p>'+
-    '<div class="two" style="margin-top:6px"><div><label for="sa-p">Takım başı oyuncu (kalecisiz)</label><input id="sa-p" type="number" min="1" max="11" inputmode="numeric" value="'+c.p+'" oninput="sahaRead()"></div>'+
-    '<div><label for="sa-j">Joker sayısı</label><input id="sa-j" type="number" min="0" max="6" inputmode="numeric" value="'+c.j+'" oninput="sahaRead()"></div></div>'+
-    '<label class="chk"><input id="sa-gk" type="checkbox"'+(c.gk?' checked':'')+' onchange="sahaRead()"> Kaleciler var (alan hesabına 2 kaleci katılır)</label>'+
-    '<label for="sa-lit" style="margin-top:12px">Literatür hedefi (maç yükünü kopyalamak için)</label><select id="sa-lit" onchange="sahaLit(this.value)"><option value="">Seçme, kendim gireceğim</option>'+
-    SAHAL.map(function(x){var o='';if(x[1]!==grp){o+=(grp?'</optgroup>':'')+'<optgroup label="'+esc(x[1])+'">';grp=x[1];}return o+'<option value="'+x[0]+'"'+(x[0]===c.lit?' selected':'')+'>'+esc(x[2])+' · '+x[3]+' m² ('+sahaCat(x[3])+')</option>';}).join('')+'</optgroup></select>'+
-    '<label style="margin-top:12px">'+c.f+' için hazır değerler</label><div class="row" style="flex-wrap:wrap" role="group" aria-label="Hazır m² değerleri">'+F.lv.map(function(x){var on=x[0]===c.app;return '<button class="btn small'+(on?'':' ghost')+'" data-salv="'+x[0]+'" aria-pressed="'+on+'" title="'+esc(x[1])+'" onclick="sahaLv('+x[0]+')">'+x[0]+' m²</button>';}).join('')+'</div>'+
-    '<p class="dim" style="margin:6px 0 0">'+F.lv.map(function(x){return x[0]+': '+x[1];}).join(' · ')+'</p>'+
-    '<div class="two" style="margin-top:6px"><div><label for="sa-a">Oyuncu başına alan (m²)</label><input id="sa-a" inputmode="decimal" value="'+sahaD(c.app)+'" oninput="sahaRead()"></div>'+
-    '<div><label for="sa-r">Boy / en oranı</label><input id="sa-r" inputmode="decimal" value="'+sahaD(c.r)+'" oninput="sahaRead()"></div></div>'+
-    '<p class="dim" style="margin:6px 0 0">Oran 1 kare saha verir; standart saha oranı yaklaşık 1,5 (105 × 68).</p></div>';
-  h+='<div id="sa-out">'+sahaOut()+'</div>';
-  h+='<div class="form"><b>Elimdeki sahayı kontrol et</b><p class="dim" style="margin:6px 0">Ölçüsünü bildiğin bir alanın, yukarıdaki oyuncu sayısıyla oyuncu başına kaç m² verdiğini ve hangi türe girdiğini görürsün.</p>'+
-    '<div class="two"><div><label for="sk-l">Boy (m)</label><input id="sk-l" inputmode="decimal" oninput="sahaChk()"></div><div><label for="sk-w">En (m)</label><input id="sk-w" inputmode="decimal" oninput="sahaChk()"></div></div><div id="sk-out" aria-live="polite"></div></div>';
-  h+=sahaRefs();
-  return h;
+  var c=sahaC;
+  var h='<div class="sl"><button class="back" onclick="go(\'prog\')">Programa dön</button><div class="sl-head"><small>TRAIN · MONITOR · PERFORM</small><h1>Saha ve oyun yükü</h1><p class="sub">SSG · MSG · LSG planlama</p></div>'+
+    '<div class="sl-tabs" role="group" aria-label="Bölüm">'+[['calc','Oyun hesapla','Saha, alan ve tahmini yük'],['tgt','Hedef belirle','Literatüre göre gereken alan']].map(function(x){var on=c.tab===x[0];return '<button type="button" class="sl-tab" aria-pressed="'+on+'" onclick="sahaSet(\'tab\',\''+x[0]+'\')">'+x[1]+'<small>'+x[2]+'</small></button>';}).join('')+'</div>';
+  h+=c.tab==='tgt'?sahaTgtTab():sahaCalcTab();
+  return h+sahaRefs()+'</div>';
 }
+// ---- Sahada çiz (dikey saha üzerinde dikdörtgen)
+var sahaDw=null;
+function sahaDrawOpen(){
+  var c=sahaC,full=c.dwFull!==false,PL=full?105:52.5;
+  var w=Math.min(68,c.w||30),l=Math.min(PL,c.l||40);
+  sahaDw={full:full,PL:PL,x:(68-w)/2,y:full?(PL-l)/2:PL-l-4,w:w,h:l,drag:null};
+  if(sahaDw.y<0)sahaDw.y=0;
+  var el=document.getElementById('sl-dw');if(!el){el=document.createElement('div');el.id='sl-dw';document.body.appendChild(el);}
+  el.className='on';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Alanı sahada çiz');
+  sahaDrawRender(true);
+}
+function sahaDrawClose(){var el=document.getElementById('sl-dw');if(el){el.className='';el.innerHTML='';}sahaDw=null;var b=document.querySelector('.sl-draw');if(b)b.focus();}
+function sahaDrawMode(full){sahaC.dwFull=full;sahaSave();var d=sahaDw;d.full=full;d.PL=full?105:52.5;d.h=Math.min(d.h,d.PL);d.y=Math.min(Math.max(0,d.y),d.PL-d.h);sahaDrawRender(true);}
+function sahaDrawSvg(){
+  var d=sahaDw,PL=d.PL,pb=16.5,pw=40.3,gb=5.5,gw=18.3,s='';
+  s+='<rect x="0" y="0" width="68" height="'+PL+'" fill="#3f5b39"/>';
+  for(var i=0;i<PL;i+=10.5)if((i/10.5)%2===0)s+='<rect x="0" y="'+i+'" width="68" height="'+Math.min(5.25,PL-i)+'" fill="#47653f"/>';
+  var ln='fill="none" stroke="rgba(255,255,255,.85)" stroke-width=".35"';
+  s+='<rect x="0" y="0" width="68" height="'+PL+'" '+ln+'/>';
+  s+='<rect x="'+(34-pw/2)+'" y="'+(PL-pb)+'" width="'+pw+'" height="'+pb+'" '+ln+'/><rect x="'+(34-gw/2)+'" y="'+(PL-gb)+'" width="'+gw+'" height="'+gb+'" '+ln+'/><circle cx="34" cy="'+(PL-11)+'" r=".4" fill="#fff"/>';
+  if(d.full)s+='<line x1="0" y1="52.5" x2="68" y2="52.5" stroke="rgba(255,255,255,.85)" stroke-width=".35"/><circle cx="34" cy="52.5" r="9.15" '+ln+'/><rect x="'+(34-pw/2)+'" y="0" width="'+pw+'" height="'+pb+'" '+ln+'/><rect x="'+(34-gw/2)+'" y="0" width="'+gw+'" height="'+gb+'" '+ln+'/>';
+  else s+='<path d="M'+(34-9.15)+' 0 A9.15 9.15 0 0 0 '+(34+9.15)+' 0" '+ln+'/>';
+  s+='<rect id="sl-r" x="'+d.x+'" y="'+d.y+'" width="'+d.w+'" height="'+d.h+'" fill="rgba(201,216,142,.22)" stroke="#d6e39b" stroke-width=".45" stroke-dasharray="1.4 1"/>';
+  [[d.x,d.y,'nw'],[d.x+d.w,d.y,'ne'],[d.x,d.y+d.h,'sw'],[d.x+d.w,d.y+d.h,'se']].forEach(function(p){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="1.6" fill="#1c2214" stroke="#d6e39b" stroke-width=".5" data-h="'+p[2]+'"/>';});
+  return s;
+}
+function sahaDrawInfo(){var d=sahaDw,N=sahaN(),A=Math.round(d.w)*Math.round(d.h);return '<b>Boy '+Math.round(d.h)+' × en '+Math.round(d.w)+' m</b><span>Oyuncu başına <b class="sl-acc">'+Math.round(A/N)+' m²</b> · '+sahaCat(A/N)+'</span>';}
+function sahaDrawRender(full){
+  var d=sahaDw,el=document.getElementById('sl-dw');if(!d||!el)return;
+  if(full){
+    el.innerHTML='<div class="sl-dlg"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><b>Alanı çiz</b><button type="button" class="btn small ghost" aria-label="Kapat" onclick="sahaDrawClose()">✕</button></div>'+
+      '<div class="sl-seg" style="margin:10px 0" role="group" aria-label="Saha görünümü"><button type="button" aria-pressed="'+!d.full+'" onclick="sahaDrawMode(false)">Yarım saha</button><button type="button" aria-pressed="'+d.full+'" onclick="sahaDrawMode(true)">Tam saha</button></div>'+
+      '<p class="dim" style="margin:0 0 8px;font-size:13px">Boş yere sürükleyerek dikdörtgen çiz, köşelerden boyutlandır, içinden tutup taşı.</p>'+
+      '<svg id="sl-svg" viewBox="-2 -2 72 '+(d.PL+4)+'" style="width:100%;max-height:58vh;display:block;touch-action:none;user-select:none;-webkit-user-select:none">'+sahaDrawSvg()+'</svg>'+
+      '<div id="sl-di" class="sl-di" aria-live="polite">'+sahaDrawInfo()+'</div>'+
+      '<div class="two" style="margin-top:10px"><button type="button" class="btn ghost" onclick="sahaDrawClose()">Vazgeç</button><button type="button" class="btn" onclick="sahaDrawUse()">Kullan</button></div></div>';
+    var sv=document.getElementById('sl-svg');
+    sv.addEventListener('pointerdown',sahaDrawDown);sv.addEventListener('pointermove',sahaDrawMove);sv.addEventListener('pointerup',sahaDrawUp);sv.addEventListener('pointercancel',sahaDrawUp);
+    el.onclick=function(e){if(e.target===el)sahaDrawClose();};
+    el.onkeydown=function(e){if(e.key==='Escape')sahaDrawClose();};
+    var f=el.querySelector('.btn');if(f)f.focus();
+  }else{document.getElementById('sl-svg').innerHTML=sahaDrawSvg();document.getElementById('sl-di').innerHTML=sahaDrawInfo();}
+}
+function sahaDrawPt(e){var sv=document.getElementById('sl-svg'),p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;var q=p.matrixTransform(sv.getScreenCTM().inverse());return {x:Math.max(0,Math.min(68,q.x)),y:Math.max(0,Math.min(sahaDw.PL,q.y))};}
+function sahaDrawDown(e){
+  var d=sahaDw,p=sahaDrawPt(e),hd=e.target.getAttribute&&e.target.getAttribute('data-h');e.preventDefault();
+  try{e.currentTarget.setPointerCapture(e.pointerId);}catch(x){}
+  if(hd){var ax=hd.indexOf('w')>-1?d.x+d.w:d.x,ay=hd.charAt(0)==='n'?d.y+d.h:d.y;d.drag={t:'r',ax:ax,ay:ay};}
+  else if(p.x>=d.x&&p.x<=d.x+d.w&&p.y>=d.y&&p.y<=d.y+d.h)d.drag={t:'m',ox:p.x-d.x,oy:p.y-d.y};
+  else d.drag={t:'r',ax:p.x,ay:p.y};
+}
+function sahaDrawMove(e){
+  var d=sahaDw;if(!d||!d.drag)return;var p=sahaDrawPt(e),g=d.drag;
+  if(g.t==='m'){d.x=Math.max(0,Math.min(68-d.w,p.x-g.ox));d.y=Math.max(0,Math.min(d.PL-d.h,p.y-g.oy));}
+  else{d.x=Math.min(g.ax,p.x);d.y=Math.min(g.ay,p.y);d.w=Math.max(4,Math.abs(p.x-g.ax));d.h=Math.max(4,Math.abs(p.y-g.ay));if(d.x+d.w>68)d.x=68-d.w;if(d.y+d.h>d.PL)d.y=d.PL-d.h;}
+  sahaDrawRender(false);
+}
+function sahaDrawUp(){if(sahaDw)sahaDw.drag=null;}
+function sahaDrawUse(){var d=sahaDw;sahaC.mode='auto';sahaC.w=Math.round(d.w);sahaC.l=Math.round(d.h);sahaSave();sahaDrawClose();render();}
+// ---- Dışa aktarma
+function sahaPngData(cb){
+  var c=sahaC,G=sahaGeo(),N=sahaN(),app=G.L*G.W/N,t1='Boy '+sahaD(G.L)+' × en '+sahaD(G.W)+' m · '+c.a+'v'+c.b+(c.j?' +'+c.j+' joker':'')+(c.gk?' + kaleci':''),t2=Math.round(app)+' m² / oyuncu · '+sahaCat(app);
+  var svg=sahaPitch(G.L,G.W,{ink:'#eceee8'}),m=/viewBox="0 0 ([\d.]+) ([\d.]+)"/.exec(svg),vw=+m[1],vh=+m[2],S=3,top=62,BW=Math.max(vw,380),ox=(BW-vw)/2,cw=Math.round(BW*S),ch=Math.round((vh+top+22)*S);
+  var img=new Image();
+  img.onload=function(){var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;var x=cv.getContext('2d');x.fillStyle='#141618';x.fillRect(0,0,cw,ch);
+    x.fillStyle='#a4b46a';x.font='800 '+(15*S)+'px "Big Shoulders Display",Arial';x.fillText('FETHİYESPOR U19 · SAHA',12*S,20*S);
+    x.fillStyle='#eceee8';x.font='600 '+(9.5*S)+'px "IBM Plex Sans",Arial';x.fillText(t1,12*S,37*S);x.fillStyle='#a4b46a';x.fillText(t2,12*S,51*S);
+    x.drawImage(img,ox*S,top*S,vw*S,vh*S);
+    x.fillStyle='#8f958a';x.font='500 '+(7.5*S)+'px "IBM Plex Sans",Arial';x.fillText(c.sets+' set × '+sahaD(c.mins)+' dk · '+trDate(today()),12*S,(top+vh+12)*S);
+    cb(cv);};
+  img.onerror=function(){toast('Görsel oluşturulamadı.');};
+  img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg.replace('style="','data-s="'));
+}
+function sahaPng(){sahaPngData(function(cv){cv.toBlob(function(b){if(!b){toast('Görsel oluşturulamadı.');return;}var u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='saha-'+today()+'.png';document.body.appendChild(a);a.click();setTimeout(function(){document.body.removeChild(a);URL.revokeObjectURL(u);},1500);},'image/png');});}
+function sahaPdf(){
+  sahaPngData(function(cv){
+    var c=sahaC,G=sahaGeo(),N=sahaN(),A=G.L*G.W,app=A/N,apo=c.a+c.b>0?A/(c.a+c.b):app,min=c.sets*c.mins,E=sahaEst(apo,min);
+    var h=RS+'<div class="r"><h1>Saha ve oyun yükü</h1><div class="m">FETHİYESPOR U19 · '+trDate(today())+'</div>'+
+      '<h2>Oyun</h2><table><tbody><tr><td>Format</td><td>'+c.a+'v'+c.b+(c.j?' + '+c.j+' joker':'')+(c.gk?' + 2 kaleci':'')+'</td></tr><tr><td>Saha</td><td>Boy '+sahaD(G.L)+' × en '+sahaD(G.W)+' m ('+Math.round(A)+' m²)</td></tr><tr><td>Oyuncu başına alan</td><td>'+Math.round(app)+' m² · '+sahaCat(app)+'</td></tr><tr><td>Süre</td><td>'+c.sets+' × '+sahaD(c.mins)+' dk = '+sahaD(Math.round(min*10)/10)+' dk</td></tr></tbody></table>'+
+      '<div style="margin:12px 0;text-align:center"><img src="'+cv.toDataURL('image/png')+'" style="width:100%;max-width:620px"></div>';
+    if(E.rows&&E.rows.length)h+='<h2>Tahmini yük (oyuncu başına)</h2><table><thead><tr><th>Ölçüt</th><th>Toplam</th><th>Dakika başı</th><th>Maç yoğunluğu</th></tr></thead><tbody>'+E.rows.map(function(r){return '<tr><td>'+r.n+'</td><td>'+Math.round(r.tot)+' '+r.u+'</td><td>'+sahaD(r.pm.toFixed(1))+'</td><td>'+(r.den!=null?'%'+Math.round(r.den):'-')+'</td></tr>';}).join('')+'</tbody></table><div class="ft">Takımın '+E.n+' küçük oyun kaydından doğrusal tahmin.</div>';
+    h+='<div class="ft">'+SAHAX[sahaCat(app)]+'</div></div>';
+    makePdf(h,'saha-'+today()+'.pdf');
+  });
+}
+(function(){var st=document.createElement('style');st.textContent=
+  ':root.sl-on,:root.sl-on[data-theme]{--bg:#141618!important;--surface:#1d2023!important;--ink:#eceee8!important;--muted:#90968a!important;--line:#33373a!important;--accent:#a4b46a!important;--accent-ink:#151a0e!important;--slin:#26292c;--slsoft:rgba(164,180,106,.13)}'+
+  ':root.sl-on[data-theme="light"]{--bg:#eef0ea!important;--surface:#ffffff!important;--ink:#1b1f16!important;--muted:#5c6356!important;--line:#d2d7c9!important;--accent:#5d6d2b!important;--accent-ink:#fff!important;--slin:#f5f6f1;--slsoft:rgba(93,109,43,.1)}'+
+  'html.sl-on{background:var(--bg)!important}html.sl-on::after,html.sl-on body::before{display:none!important}'+
+  '.sl input,.sl select{background:var(--slin)}.sl label{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}.sl label.chk{font-size:15px;letter-spacing:0;text-transform:none;font-weight:400}'+
+  '.sl-head small{display:inline-block;font-size:10px;letter-spacing:.18em;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:3px 10px;margin-top:6px}.sl-head h1{margin-top:10px}'+
+  '.sl-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}'+
+  '.sl-tab,.sl-seg button{border:1.5px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:10px;font-size:14px;font-weight:600;text-align:center;min-height:44px}'+
+  '.sl-tab small{display:block;font-weight:400;font-size:12px;margin-top:2px}'+
+  '.sl-tab[aria-pressed="true"],.sl-seg button[aria-pressed="true"]{border-color:var(--accent);color:var(--ink);background:var(--slsoft)}'+
+  '.sl-seg{display:flex;gap:6px;flex-wrap:wrap}.sl-seg button{flex:1 1 0;min-width:72px;padding:8px 6px;font-size:13px}'+
+  '.sl-card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:14px 16px;margin:12px 0}'+
+  '.sl-cap{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);font-weight:600;margin:12px 0 6px}'+
+  '.sl-big{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-size:52px;line-height:1;font-weight:800;color:var(--accent)}.sl-big small{font-family:"IBM Plex Sans",sans-serif;font-size:15px;font-weight:500;color:var(--muted)}'+
+  '.sl-hero .dim{margin-top:6px;font-size:13px}.sl-mid{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-size:30px;font-weight:800}'+
+  '.sl-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sl-m{background:var(--slin);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.sl-m span{display:block;font-size:12px;color:var(--muted)}.sl-m b{font-family:"Big Shoulders Display","Arial Narrow",sans-serif;font-size:28px;font-weight:800}.sl-m i{font-style:normal;font-size:11.5px;color:var(--muted)}.sl-m em{display:block;font-style:normal;font-size:12px;color:var(--accent);margin-top:2px}'+
+  '.sl-ref{margin-top:14px}'+
+  '#sl-dw{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:12px}#sl-dw.on{display:flex}'+
+  '.sl-dlg{background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:16px;width:min(440px,100%);max-height:calc(100vh - 24px);overflow:auto;padding:14px 16px 16px}'+
+  '.sl-di{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-top:10px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--slin)}.sl-di span{font-size:14px;color:var(--muted)}.sl-acc{color:var(--accent);font-size:18px}';
+  document.head.appendChild(st);})();
 var _rdSa=render;
 render=function(){
-  if(ROLE==='coach'&&view==='saha'){document.getElementById('app').innerHTML=vSaha();if(typeof setNav==='function')setNav();return;}
+  var on=ROLE==='coach'&&view==='saha';
+  if(!on&&sahaDw)sahaDrawClose();
+  if(on){document.getElementById('app').innerHTML=vSaha();if(typeof setNav==='function')setNav();return;}
   _rdSa();
 };
 
@@ -4809,6 +4978,10 @@ async function installApp(){
   el.innerHTML='<div class="instc"><b>Uygulama olarak kur</b><ol>'+steps+'</ol><p class="dim" style="margin:0 0 14px">Kurduktan sonra ana ekrandaki simgeden açılır, tarayıcı çubuğu görünmez.</p><button class="btn" onclick="document.getElementById(\'inst\').style.display=\'none\'">Tamam</button></div>';
   el.style.display='flex';
 }
+
+// Saha sayfası teması: her çizimde en dış katmanda aç/kapat
+var _rdSl=render;
+render=function(){try{document.documentElement.classList.toggle('sl-on',ROLE==='coach'&&view==='saha');}catch(e){}return _rdSl.apply(this,arguments);};
 
 boot();
 
