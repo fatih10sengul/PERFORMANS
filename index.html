@@ -2133,7 +2133,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120();if(_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120(),_c14=fillIft();if(_c14||_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -3997,6 +3997,16 @@ function fixMas120(){
   }
   db.mas120={v:1,n:n,atilla:at};
   setTimeout(function(){try{toast('MAS değerleri %100 olarak güncellendi ('+n+' kayıt)'+(at?'. '+at+': 17,1':'. Atilla bulunamadı veya birden fazla eşleşti, elle düzelt.'));}catch(e){}},7000);
+  return true;
+}
+
+// Eski %120 MAS değerleri 30-15 IFT (VIFT) olarak da eklenir (MAS x 1,2, 0,5 km/sa basamağına yuvarlanır). Bir kez çalışır, mevcut IFT kaydına dokunmaz.
+function fillIft(){
+  if(db.iftFill||!db.mas120)return false;
+  var n=0;
+  db.records.forEach(function(q){if(q.v&&typeof q.v.mas==='number'&&q.v.mas>0&&q.v.ift==null){q.v.ift=Math.round(q.v.mas*1.2*2)/2;n++;}});
+  db.iftFill={v:1,n:n};
+  setTimeout(function(){try{toast('30-15 IFT: '+n+' kayıt eklendi');}catch(e){}},9000);
   return true;
 }
 
