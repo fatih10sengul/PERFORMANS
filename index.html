@@ -2133,7 +2133,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120(),_c14=fillIft(),_c15=fixIft2(),_c16=fixEge();if(_c16||_c15||_c14||_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120(),_c14=fillIft(),_c15=fixIft2(),_c16=fixEge(),_c17=fixAtilla();if(_c17||_c16||_c15||_c14||_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -4050,6 +4050,25 @@ function fixEge(){
   return true;
 }
 SETK.push('egeFix');
+
+// Atilla: MAS 17, MSS 29 (tek seferlik, mutlak değer; mevcut kayıtların tarihine dokunmaz)
+function fixAtilla(){
+  if(db.atillaFix)return false;
+  var tk=nTok('Atilla'),hit=db.athletes.filter(function(x){return nMatch(tk,nTok(x.n))});
+  var ok=false;
+  if(hit.length===1){
+    var id=hit[0].id,last=function(k){return db.records.filter(function(q){return q.a===id&&q.v&&q.v[k]!=null}).sort(function(x,y){return x.d<y.d?1:-1})[0];};
+    var m=last('mas'),f=last('vmax');
+    if(!m){var mc={};db.records.forEach(function(q){if(q.v&&q.v.mas!=null)mc[q.d]=(mc[q.d]||0)+1;});var dd=(f&&f.d)||Object.keys(mc).sort(function(a,b){return mc[b]-mc[a]||(a<b?1:-1)})[0]||today();m={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:id,d:dd,v:{}};db.records.push(m);}
+    m.v.mas=17;
+    (f||m).v.vmax=29;
+    ok=true;
+  }
+  db.atillaFix={v:1,ok:ok};
+  setTimeout(function(){try{toast(ok?'Atilla: MAS 17, MSS 29':'Atilla bulunamadı veya birden fazla eşleşti, elle düzelt.');}catch(e){}},8000);
+  return true;
+}
+SETK.push('atillaFix');
 
 // Yanlışlıkla eklenen eski MAS değerlerini (01.08.2026) geri al. Yalnızca bir kez ve yalnızca o ekleme yapıldıysa çalışır.
 function undoMas(){
