@@ -2133,7 +2133,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120(),_c14=fillIft();if(_c14||_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120(),_c14=fillIft(),_c15=fixIft2();if(_c15||_c14||_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -4011,6 +4011,28 @@ function fillIft(){
   setTimeout(function(){try{toast('30-15 IFT: '+n+' kayıt eklendi');}catch(e){}},9000);
   return true;
 }
+
+// DÜZELTME: IFT dosyasındaki %120 VIFT değerleri 30-15 IFT'ye, bunların 1,2'ye bölünmüşü MAS'a yazılır. Mutlak değer atadığı için tekrar çalışsa da değişmez.
+var IFT120=[["İSMAİL MANAV", 21], ["SAMET DÖNMEZER", 20.5], ["AHMET AKSOY", 19], ["YUSUF İÇCAN", 18.5], ["KADİR YAĞIZHAN", 19.5], ["AHMET YASİR ÖZDEMİR", 20.5], ["MELİH KURT", 21], ["ARDA ADA ÖZKAN", 19.5], ["AHMET AKKAŞ", 19], ["ARDA YAKUP YILMAZ", 19.5], ["YUSUF EFE", 21.5], ["YUSUF KAYA", 21], ["NAİM ALTUN", 20], ["DENİZ EMRE EREN", 20], ["HÜSEYİN DEMİR", 21.5], ["CELAL AKKOYUN", 19.5], ["ÖMER FARUK", 19.5], ["BATU", 18.5]];
+function fixIft2(){
+  if(db.iftFix2)return false;
+  var mc={};db.records.forEach(function(q){if(q.v&&q.v.mas!=null)mc[q.d]=(mc[q.d]||0)+1;});
+  var dd=Object.keys(mc).sort(function(a,b){return mc[b]-mc[a]||(a<b?1:-1)})[0]||today();
+  var n=0,un=[],extra=0;
+  IFT120.forEach(function(o){
+    var tk=nTok(o[0]),hit=db.athletes.filter(function(x){return nMatch(tk,nTok(x.n))});
+    if(hit.length!==1){un.push(o[0]);return;}
+    var id=hit[0].id,rs=db.records.filter(function(q){return q.a===id&&q.v&&(q.v.mas!=null||q.v.ift!=null)}).sort(function(x,y){return x.d<y.d?1:-1});
+    var m=rs.filter(function(q){return q.v.mas!=null})[0];
+    if(!m){m={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:id,d:dd,v:{}};db.records.push(m);}
+    m.v.mas=Math.round(o[1]/1.2*10)/10;m.v.ift=o[1];n++;
+    rs.forEach(function(q){if(q!==m&&q.v.mas!=null)extra++;});
+  });
+  db.iftFix2={v:1,n:n,un:un,extra:extra,d:dd};
+  setTimeout(function(){try{toast('MAS ve 30-15 IFT düzeltildi: '+n+' sporcu'+(un.length?'. Eşleşmeyen: '+un.join(', '):'')+(extra?'. Eski tarihli '+extra+' MAS kaydı var, kontrol et.':'.'));}catch(e){}},7000);
+  return true;
+}
+SETK.push('iftFix2');
 
 // Yanlışlıkla eklenen eski MAS değerlerini (01.08.2026) geri al. Yalnızca bir kez ve yalnızca o ekleme yapıldıysa çalışır.
 function undoMas(){
