@@ -2133,7 +2133,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120(),_c14=fillIft(),_c15=fixIft2(),_c16=fixEge(),_c17=fixAtilla();if(_c17||_c16||_c15||_c14||_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120(),_c14=fillIft(),_c15=fixIft2(),_c16=fixEge(),_c17=fixAtilla(),_c18=fixAtilla2();if(_c18||_c17||_c16||_c15||_c14||_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -4069,6 +4069,23 @@ function fixAtilla(){
   return true;
 }
 SETK.push('atillaFix');
+
+// Atilla: 30-15 IFT 20,5 (tek seferlik; MAS kaydının tarihine yazılır)
+function fixAtilla2(){
+  if(db.atillaFix2)return false;
+  var tk=nTok('Atilla'),hit=db.athletes.filter(function(x){return nMatch(tk,nTok(x.n))});
+  var ok=false;
+  if(hit.length===1){
+    var id=hit[0].id,m=db.records.filter(function(q){return q.a===id&&q.v&&(q.v.mas!=null||q.v.ift!=null)}).sort(function(x,y){return x.d<y.d?1:-1});
+    var t=m.filter(function(q){return q.v.ift!=null})[0]||m.filter(function(q){return q.v.mas!=null})[0];
+    if(!t){var mc={};db.records.forEach(function(q){if(q.v&&q.v.mas!=null)mc[q.d]=(mc[q.d]||0)+1;});var dd=Object.keys(mc).sort(function(a,b){return mc[b]-mc[a]||(a<b?1:-1)})[0]||today();t={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:id,d:dd,v:{}};db.records.push(t);}
+    t.v.ift=20.5;ok=true;
+  }
+  db.atillaFix2={v:1,ok:ok};
+  setTimeout(function(){try{toast(ok?'Atilla: 30-15 IFT 20,5':'Atilla bulunamadı, IFT elle girilmeli.');}catch(e){}},9000);
+  return true;
+}
+SETK.push('atillaFix2');
 
 // Yanlışlıkla eklenen eski MAS değerlerini (01.08.2026) geri al. Yalnızca bir kez ve yalnızca o ekleme yapıldıysa çalışır.
 function undoMas(){
