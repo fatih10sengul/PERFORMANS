@@ -2133,7 +2133,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets();if(_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c13=fixMas120();if(_c13||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -3981,6 +3981,22 @@ function seedJump3(){
   var u=Object.keys(un).concat(Object.keys(amb));
   db.jumpSeed3={v:1,n:filled,un:Object.keys(un),amb:Object.keys(amb)};
   setTimeout(function(){try{toast('MyJump verisi: '+Object.keys(ath).length+' sporcuya '+filled+' eksik değer eklendi'+(u.length?'. Eşleşmeyen: '+u.join(', '):'.'));}catch(e){}},7000);
+  return true;
+}
+
+// MAS kayıtları %120 değeriydi: bir kez 1,2'ye bölünür (%100 MAS). Atilla'nın son MAS değeri 17,1 yapılır.
+function fixMas120(){
+  if(db.mas120)return false;
+  var n=0;
+  db.records.forEach(function(q){if(q.v&&typeof q.v.mas==='number'&&q.v.mas>0){q.v.mas=Math.round(q.v.mas/1.2*100)/100;n++;}});
+  var tk=nTok('Atilla'),hit=db.athletes.filter(function(x){return nMatch(tk,nTok(x.n))});
+  var at=null;
+  if(hit.length===1){
+    var rs=db.records.filter(function(q){return q.a===hit[0].id&&q.v&&typeof q.v.mas==='number'}).sort(function(x,y){return x.d<y.d?1:-1});
+    if(rs.length){rs[0].v.mas=17.1;at=hit[0].n;}
+  }
+  db.mas120={v:1,n:n,atilla:at};
+  setTimeout(function(){try{toast('MAS değerleri %100 olarak güncellendi ('+n+' kayıt)'+(at?'. '+at+': 17,1':'. Atilla bulunamadı veya birden fazla eşleşti, elle düzelt.'));}catch(e){}},7000);
   return true;
 }
 
