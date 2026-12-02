@@ -3986,6 +3986,7 @@ function seedJump3(){
 
 // MAS kayıtları %120 değeriydi: bir kez 1,2'ye bölünür (%100 MAS). Atilla'nın son MAS değeri 17,1 yapılır.
 function fixMas120(){
+  return false; // DURDURULDU: işaret kaydedilmediği için her açılışta tekrar bölüyordu
   if(db.mas120)return false;
   var n=0;
   db.records.forEach(function(q){if(q.v&&typeof q.v.mas==='number'&&q.v.mas>0){q.v.mas=Math.round(q.v.mas/1.2*100)/100;n++;}});
@@ -4002,6 +4003,7 @@ function fixMas120(){
 
 // Eski %120 MAS değerleri 30-15 IFT (VIFT) olarak da eklenir (MAS x 1,2, 0,5 km/sa basamağına yuvarlanır). Bir kez çalışır, mevcut IFT kaydına dokunmaz.
 function fillIft(){
+  return false; // DURDURULDU
   if(db.iftFill||!db.mas120)return false;
   var n=0;
   db.records.forEach(function(q){if(q.v&&typeof q.v.mas==='number'&&q.v.mas>0&&q.v.ift==null){q.v.ift=Math.round(q.v.mas*1.2*2)/2;n++;}});
