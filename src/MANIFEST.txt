@@ -88,7 +88,7 @@
 088-sporcunun-kendi-mac-verileri-athlete-mat.js
 089-hoca-hesaplari-salt-okunur-ve-yonetim-ek.js
 090-acilir-menu-acilis-sayfasi-gps-yukleme-a.js
-091-haftalik-ozet-ana-ekran-sadece-ana-antre.js
+091-gunun-durumu-ilgili-ekranlara-dagitildi-.js
 092-maclar-sporcu-tablosu-pdf.js
 093-vucut-haritasi-kas-cizimi-hazir-gorsel-u.js
 094-kulup-renkleri-lacivert-kirmizi-beyaz-ve.js

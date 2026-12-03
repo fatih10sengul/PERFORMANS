@@ -1,5 +1,6 @@
-// ---- Haftalık özet (ana ekran, sadece ana antrenör)
-function dailySum(){
+// ---- Günün durumu: ilgili ekranlara dağıtıldı (sadece ana antrenör)
+function rkLi(t,arr,empty){return '<p style="margin:12px 0 4px"><b>'+t+'</b></p>'+(arr.length?'<div class="dim" style="line-height:1.7">'+arr.join('<br>')+'</div>':'<p class="dim" style="margin:0">'+empty+'</p>');}
+function riskBlock(){ // Sporcu listesi
   if(STAFF||ROLE!=='coach')return '';
   var act=db.athletes.filter(function(a){return !a.arch;});if(!act.length)return '';
   var td=today(),lim=dnum(td)-2,rows=[];
@@ -11,17 +12,24 @@ function dailySum(){
     rows.push({n:a.n,s:st,w:why.join(', ')});
   });
   rows.sort(function(x,y){return (x.s==='m'?0:1)-(y.s==='m'?0:1)||x.n.localeCompare(y.n,'tr');});
-  var seen={};SV().forEach(function(x){if(x.d===td)seen[x.a]=1;});
-  var nos=act.filter(function(a){return !seen[a.id]&&!isInj(a);}).map(function(a){return a.n;});
-  var last={};db.records.forEach(function(r){if(!last[r.a]||r.d>last[r.a])last[r.a]=r.d;});
-  var old=act.filter(function(a){return !last[a.id]||dnum(td)-dnum(last[a.id])>35;}).map(function(a){return a.n;});
-  var li=function(t,arr,empty){return '<p style="margin:12px 0 4px"><b>'+t+'</b></p>'+(arr.length?'<div class="dim" style="line-height:1.7">'+arr.join('<br>')+'</div>':'<p class="dim" style="margin:0">'+empty+'</p>');};
-  var h='<div class="grp" style="margin-top:18px"><h2 style="margin:0 0 4px">Bugünün özeti</h2>';
-  h+=li('Müdahale ve izle ('+rows.length+')',rows.map(function(r){return (r.s==='m'?'<b style="color:var(--bad,#e5484d)">Müdahale</b>':'<b style="color:var(--warn,#f5a524)">İzle</b>')+' · '+esc(r.n)+(r.w?' <span class="dim">('+r.w+')</span>':'');}),'Bugün müdahale ya da izlenecek sporcu yok.');
-  if(mnCan('survey'))h+=li('Bugün anketi doldurmayan ('+nos.length+')',nos.map(esc),'Herkes doldurdu.');
-  h+=li('Son 35 günde testi girilmeyen ('+old.length+')',old.map(esc),'Herkesin yakın tarihli testi var.');
-  return h+'</div>';
+  return '<div class="grp" style="margin:14px 0 16px"><h2 style="margin:0 0 4px">Müdahale ve izle</h2>'+rkLi('Şu an ('+rows.length+')',rows.map(function(r){return (r.s==='m'?'<b style="color:var(--bad,#e5484d)">Müdahale</b>':'<b style="color:var(--warn,#f5a524)">İzle</b>')+' · '+esc(r.n)+(r.w?' <span class="dim">('+r.w+')</span>':'');}),'Müdahale ya da izlenecek sporcu yok.')+'</div>';
 }
+function noSurveyBlock(day){ // Gelen kutusu: seçili gün
+  if(STAFF||ROLE!=='coach')return '';
+  var act=db.athletes.filter(function(a){return !a.arch&&!isInj(a);});if(!act.length)return '';
+  var seen={};SV().forEach(function(x){if(x.d===day)seen[x.a]=1;});
+  var nos=act.filter(function(a){return !seen[a.id];}).map(function(a){return esc(a.n);});
+  return rkLi('Anketi doldurmayan ('+nos.length+')',nos,'Herkes doldurdu.');
+}
+function noTestBlock(){ // Testler
+  if(STAFF||ROLE!=='coach')return '';
+  var act=db.athletes.filter(function(a){return !a.arch;});if(!act.length)return '';
+  var td=today(),last={};db.records.forEach(function(r){if(!last[r.a]||r.d>last[r.a])last[r.a]=r.d;});
+  var old=act.filter(function(a){return !last[a.id]||dnum(td)-dnum(last[a.id])>35;}).map(function(a){return esc(a.n)+(last[a.id]?' <span class="dim">(son: '+trDate(last[a.id])+')</span>':' <span class="dim">(hiç yok)</span>');});
+  return '<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 4px">Testi girilmeyenler</h2>'+rkLi('Son 35 günde testi olmayan ('+old.length+')',old,'Herkesin yakın tarihli testi var.')+'</div>';
+}
+var _vaRk=vAthletes;vAthletes=function(){var h=_vaRk(),r=riskBlock();return r?h.replace(/(<h1>Sporcular<\/h1><p class="sub">[^<]*<\/p>)/,'$1'+r.replace(/\$/g,'$$$$')):h;};
+var _vtRk=vTeam;vTeam=function(){return _vtRk()+noTestBlock();};
 
 function vHome(){
   var h='<div class="hero"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>';
@@ -33,7 +41,6 @@ function vHome(){
   }
   if(mnCan('load')){cs.push(['rptw',mdLab(today())||'-','BUGÜN']);}
   h+='<div class="ptiles hsm">'+cs.map(function(c){return '<button type="button" class="ptile" style="--st:var(--line)" onclick="mnGo(\''+c[0]+'\')"><span class="pt-no">'+esc(String(c[1]))+'</span><span class="pt-nm">'+esc(c[2])+'</span></button>';}).join('')+'</div>';
-  h+=dailySum();
   h+='<p class="dim">Sol üstteki üç çizgi düğmesinden tüm bölümlere ulaşabilirsin.</p>';
   return h;
 }

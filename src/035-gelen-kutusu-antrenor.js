@@ -66,6 +66,7 @@ function vInbox(){
   h+='<div class="dbar"><button class="btn small ghost" aria-label="Önceki gün" onclick="inboxDay=dAdd(inboxDay,-1);render()">◀</button><label class="dpick"><b>'+esc(dlabel(inboxDay))+'</b><input type="date" value="'+inboxDay+'" onchange="if(this.value){inboxDay=this.value;render();}"></label><button class="btn small ghost" aria-label="Sonraki gün" onclick="inboxDay=dAdd(inboxDay,1);render()">▶</button>'+(inboxDay!==today()?'<button class="btn small" onclick="inboxDay=today();render()">Bugün</button>':'')+'</div>';
   h+='<div class="row" style="margin:8px 0 0"><button class="btn small ghost" onclick="inboxPdf()">Takım raporu PDF</button></div>';
   h+='<p class="dim" style="margin:6px 0">'+dayAll.length+' anket · '+dayPain.length+' ağrı</p>';
+  h+=noSurveyBlock(inboxDay);
   if(other.length)h+='<button class="btn small ghost" style="margin:0 0 8px" onclick="inboxDay=\''+oLast+'\';render()">Başka günde '+other.length+' yeni ağrı var</button>';
   h+='<div class="row" style="margin:12px 0 6px"><button class="btn small'+(inboxAll?' ghost':'')+'" onclick="inboxAll=false;render()">Ağrı bildirimleri</button><button class="btn small'+(inboxAll?'':' ghost')+'" onclick="inboxAll=true;render()">Tüm anketler</button>'+(n?'<button class="btn small ghost" onclick="markAll()">Hepsini görüldü yap</button>':'')+'</div>';
   var list=dayAll.filter(function(s){return inboxAll||s.pain.length}).sort(function(x,y){return (x.seen-y.seen)||(String(ath(x.a)&&ath(x.a).n).localeCompare(String(ath(y.a)&&ath(y.a).n)))});
