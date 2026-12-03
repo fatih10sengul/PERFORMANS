@@ -4493,6 +4493,31 @@ function mnGo(k){
 }
 
 // Antrenör ve hoca açılış sayfası
+// ---- Haftalık özet (ana ekran, sadece ana antrenör)
+function dailySum(){
+  if(STAFF||ROLE!=='coach')return '';
+  var act=db.athletes.filter(function(a){return !a.arch;});if(!act.length)return '';
+  var td=today(),lim=dnum(td)-2,rows=[];
+  act.forEach(function(a){
+    var st=pStat(a);if(st!=='m'&&st!=='i')return;
+    var mx=0;SV().forEach(function(x){if(x.a!==a.id||dnum(x.d)<lim)return;(x.pain||[]).forEach(function(p){if(p.v>mx)mx=p.v;});});
+    var e=null;try{e=ewma(a.id,'td');}catch(er){}
+    var why=[];if(mx>=5)why.push('ağrı '+mx);if(e&&e.r!=null&&e.n>=28&&e.r>1.45)why.push('ACWR '+String(Math.round(e.r*100)/100).replace('.',','));
+    rows.push({n:a.n,s:st,w:why.join(', ')});
+  });
+  rows.sort(function(x,y){return (x.s==='m'?0:1)-(y.s==='m'?0:1)||x.n.localeCompare(y.n,'tr');});
+  var seen={};SV().forEach(function(x){if(x.d===td)seen[x.a]=1;});
+  var nos=act.filter(function(a){return !seen[a.id]&&!isInj(a);}).map(function(a){return a.n;});
+  var last={};db.records.forEach(function(r){if(!last[r.a]||r.d>last[r.a])last[r.a]=r.d;});
+  var old=act.filter(function(a){return !last[a.id]||dnum(td)-dnum(last[a.id])>35;}).map(function(a){return a.n;});
+  var li=function(t,arr,empty){return '<p style="margin:12px 0 4px"><b>'+t+'</b></p>'+(arr.length?'<div class="dim" style="line-height:1.7">'+arr.join('<br>')+'</div>':'<p class="dim" style="margin:0">'+empty+'</p>');};
+  var h='<div class="grp" style="margin-top:18px"><h2 style="margin:0 0 4px">Bugünün özeti</h2>';
+  h+=li('Müdahale ve izle ('+rows.length+')',rows.map(function(r){return (r.s==='m'?'<b style="color:var(--bad,#e5484d)">Müdahale</b>':'<b style="color:var(--warn,#f5a524)">İzle</b>')+' · '+esc(r.n)+(r.w?' <span class="dim">('+r.w+')</span>':'');}),'Bugün müdahale ya da izlenecek sporcu yok.');
+  if(mnCan('survey'))h+=li('Bugün anketi doldurmayan ('+nos.length+')',nos.map(esc),'Herkes doldurdu.');
+  h+=li('Son 35 günde testi girilmeyen ('+old.length+')',old.map(esc),'Herkesin yakın tarihli testi var.');
+  return h+'</div>';
+}
+
 function vHome(){
   var h='<div class="hero"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>';
   var cs=[],act=db.athletes.filter(function(a){return !a.arch;});
@@ -4503,6 +4528,7 @@ function vHome(){
   }
   if(mnCan('load')){cs.push(['rptw',MDT[wd(today())]||'-','BUGÜN']);}
   h+='<div class="ptiles hsm">'+cs.map(function(c){return '<button type="button" class="ptile" style="--st:var(--line)" onclick="mnGo(\''+c[0]+'\')"><span class="pt-no">'+esc(String(c[1]))+'</span><span class="pt-nm">'+esc(c[2])+'</span></button>';}).join('')+'</div>';
+  h+=dailySum();
   h+='<p class="dim">Sol üstteki üç çizgi düğmesinden tüm bölümlere ulaşabilirsin.</p>';
   return h;
 }
