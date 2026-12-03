@@ -1,5 +1,10 @@
 // ---- Gönderme (yalnızca değişenler)
-function setStatus(t,cls){var e=document.getElementById('sync-st');if(e){e.textContent=t;e.className=cls||'';}}
+function setStatus(t,cls){var e=document.getElementById('sync-st');if(e){e.textContent=t;e.className=cls||'';e.style.cursor=cls==='bad'?'pointer':'';e.onclick=cls==='bad'?showSyncErr:null;}}
+function showSyncErr(){
+  var x=SYNC.err;if(!x){toast('Kayıt hatası bilgisi yok.');return;}
+  var tm=x.t.toTimeString().slice(0,8);
+  alert('Kaydedilemedi ('+tm+')\n\nTablo: '+(x.table||'bilinmiyor')+'\nNeden: '+(x.tr||x.msg)+'\nAyrıntı: '+x.msg+(x.code?'\nKod: '+x.code:'')+(x.det?'\n'+x.det:'')+(x.hint?'\nİpucu: '+x.hint:'')+'\n\nUygulama kendiliğinden tekrar deniyor. Sayfayı yenileme. Bu ekranın fotoğrafını Claude\'a gönder.');
+}
 var _saveReal=function(){
   SYNC.dirty=true;setStatus('Kaydediliyor...','busy');
   clearTimeout(SYNC.timer);SYNC.timer=setTimeout(pushAll,700);
@@ -24,6 +29,7 @@ async function pushAll(){
     for(var i=plan.length-1;i>=0;i--){
       var p=plan[i];
       for(var j=0;j<p.dl.length;j++){
+        SYNC.cur=p.c.table;
         var r=await (p.c.delRun?p.c.delRun(p.dl[j]):p.c.del(SBC.from(p.c.table).delete(),p.dl[j]));
         if(r.error)throw r.error;
         delete SNAP[p.c.name][p.dl[j]];
@@ -33,6 +39,7 @@ async function pushAll(){
     for(var i2=0;i2<plan.length;i2++){
       var p2=plan[i2];
       for(var ch of chunk(p2.up,400)){
+        SYNC.cur=p2.c.table;
         var res=await (p2.c.up?p2.c.up(ch.map(function(x){return x.row})):SBC.from(p2.c.table).upsert(ch.map(function(x){return x.row}),{onConflict:p2.c.conflict}));
         if(res.error)throw res.error;
         ch.forEach(function(x){SNAP[p2.c.name][x.id]=x.sig;});
@@ -45,7 +52,8 @@ async function pushAll(){
     else setStatus('Kaydedildi','ok');
   }catch(e){
     SYNC.fail++;SYNC.dirty=true;
-    setStatus('Kaydedilemedi, tekrar denenecek','bad');
+    SYNC.err={t:new Date(),table:SYNC.cur||'',msg:String((e&&e.message)||e||''),code:(e&&e.code)||'',det:(e&&e.details)||'',hint:(e&&e.hint)||'',tr:(function(){try{return trErr(e)}catch(x){return ''}})()};
+    setStatus('Kaydedilemedi, tekrar denenecek (nedeni için dokun)','bad');
     if(SYNC.fail===1)toast('Kayıt başarısız: '+trErr(e));
     clearTimeout(SYNC.timer);SYNC.timer=setTimeout(pushAll,Math.min(30000,4000*SYNC.fail));
   }finally{SYNC.busy=false;}

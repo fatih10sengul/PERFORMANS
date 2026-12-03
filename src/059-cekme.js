@@ -83,6 +83,11 @@ function trErr(e){
   if(/Failed to fetch|NetworkError|Load failed/i.test(m))return 'Bağlantı yok. İnternetini kontrol et.';
   if(/Could not find the function|PGRST202|set_my_photo/i.test(m))return 'Fotoğraf özelliği için veritabanı güncellemesi gerekiyor. Antrenörüne haber ver.';
   if(/row-level security/i.test(m))return 'Bu işlem için yetkin yok.';
+  if(/JWT expired|jwt|not authenticated|Invalid Refresh Token/i.test(m))return 'Oturum süresi dolmuş. Çıkış yapıp yeniden gir (önce bu ekrandaki değişikliği not al).';
+  if(/duplicate key|23505/i.test(m)||(e&&e.code==='23505'))return 'Aynı kayıt zaten var (örneğin aynı sporcu ve aynı gün için ikinci bir kayıt).';
+  if(/invalid input syntax|22P02|numeric field overflow|22003/i.test(m)||(e&&(e.code==='22P02'||e.code==='22003')))return 'Girilen değerlerden biri geçersiz ya da çok büyük.';
+  if(/violates foreign key|23503/i.test(m)||(e&&e.code==='23503'))return 'Kayıt, silinmiş bir sporcu ya da egzersizle bağlantılı.';
+  if(/column .* does not exist|PGRST204|schema cache/i.test(m))return 'Veritabanında bu alan yok, veritabanı güncellemesi gerekiyor.';
   return m;
 }
 
