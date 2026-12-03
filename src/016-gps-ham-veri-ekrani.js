@@ -1,0 +1,42 @@
+
+// ===== GPS ham veri ekranı =====
+var gpsDate=null, WD=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'], MDT={3:'MD',4:'MD+1',5:'MD+2',6:'MD-4',0:'MD-3',1:'MD-2',2:'MD-1'};
+function wd(d){return new Date(d+'T12:00:00Z').getUTCDay();}
+function dlabel(d){var w=wd(d);return trDate(d)+' '+WD[w]+' ('+MDT[w]+')';}
+function n0(x){return x==null?'-':Math.round(x).toLocaleString('tr-TR');}
+function vGps(){
+  var h='<h1>GPS verileri</h1><p class="sub">Günlük ham değerler, sporcu bazında</p>';
+  var dates=Object.keys(db.gps.reduce(function(o,g){o[g.d]=1;return o;},{})).sort().reverse();
+  if(!dates.length)return h+'<div class="empty"><p>Henüz GPS verisi yok. Yük sekmesinden CSV aktar.</p></div>';
+  if(!gpsDate||dates.indexOf(gpsDate)<0)gpsDate=dates[0];
+  h+='<label for="gd">Seans günü</label><select id="gd" onchange="gpsDate=this.value;render()">'+dates.map(function(d){return '<option value="'+d+'"'+(d===gpsDate?' selected':'')+'>'+dlabel(d)+'</option>';}).join('')+'</select>';
+  var rows=db.gps.filter(function(g){return g.d===gpsDate}).map(function(g){return {a:db.athletes.find(function(x){return x.id===g.a}),g:g}}).filter(function(r){return r.a});
+  rows.sort(function(x,y){return (y.g.td||0)-(x.g.td||0)});
+  function avg(k){var v=rows.filter(function(r){return r.g[k]!=null}).map(function(r){return r.g[k]});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null;}
+  h+='<div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Total Dist. (m)</th><th>HSR (m)</th><th>Sprint (m)</th><th>PL</th><th>ACC</th><th>DEC</th><th>RS</th><th>HRV</th><th>Avg HR</th><th>HML</th></tr></thead><tbody>';
+  h+='<tr class="avg"><td>Takım ortalaması</td><td>'+n0(avg('td'))+'</td><td>'+n0(avg('hsr'))+'</td><td>'+n0(avg('spr'))+'</td><td>'+n0(avg('pl'))+'</td>'+['acc','dec','rs','hrv','hr','hml'].map(function(k){return '<td>'+n0(avg(k))+'</td>'}).join('')+'</tr>';
+  rows.forEach(function(r){h+='<tr><td><button class="back" style="margin:0;padding:0;color:var(--ink)" onclick="go(\'profile\',\''+r.a.id+'\')">'+esc(r.a.n)+'</button></td><td>'+n0(r.g.td)+'</td><td>'+n0(r.g.hsr)+'</td><td>'+n0(r.g.spr)+'</td><td>'+n0(r.g.pl)+'</td>'+['acc','dec','rs','hrv','hr','hml'].map(function(k){return '<td>'+n0(r.g[k])+'</td>'}).join('')+'</tr>';});
+  h+='</tbody></table></div><p class="dim" style="margin-top:8px">HSR: High Speed Running, PL: Player Load, ACC/DEC: count (>3 m/s²), RS: Repeated Sprint sayısı, HRV: rMSSD (ms), Avg HR: ortalama nabız. Maç günü çarşamba, MD etiketleri ona göre.</p>';
+  // takım günlük ortalama, son 28 gün
+  var end=new Date(dates[0]+'T00:00:00Z'),days=[];
+  for(var i=27;i>=0;i--){var d=new Date(end);d.setUTCDate(d.getUTCDate()-i);var k=d.toISOString().slice(0,10),v=db.gps.filter(function(g){return g.d===k&&g.td!=null});days.push(v.length?v.reduce(function(a,g){return a+g.td},0)/v.length:0);}
+  h+='<div class="grp"><h2>Takım günlük Total Distance ortalaması</h2><div style="padding:12px 0">'+bars(days)+'<span class="dim">Son 28 gün, parlak çubuklar son 7 gün</span></div></div>';
+  return h;
+}
+// profil: son seanslar tablosu
+var _vp3=vProfile;
+vProfile=function(){
+  var h=_vp3();if(view!=='profile')return h;
+  var rs=db.gps.filter(function(g){return g.a===selA}).sort(function(x,y){return x.d<y.d?1:-1});rs=rs.filter(function(g){return g.d>=dAdd(wkStartOf(rs[0].d),-14)});
+  if(!rs.length)return h;
+  var t='<div class="grp"><h2>Son GPS seansları</h2><div class="tw">'+gtab(rs,'tb')+'</div><p class="dim" style="margin:6px 0 0">Hafta satırı: yük değerleri toplam, HRV ve Avg HR ortalama, Max Speed haftanın en yükseği. Hafta, maç döngüsüne göre perşembeden çarşambaya.</p></div>';
+  var a='<div class="grp"><h2>Kayıtlar</h2>';
+  return h.indexOf(a)>-1?h.replace(a,t+a):h+t;
+};
+var _r2=render;
+function setNav(){['athletes','load','gps','entry','team'].forEach(function(k){var b=document.getElementById('n-'+k);var on=(view===k)||(k==='athletes'&&view==='profile');if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+render=function(){
+  if(view==='gps'){document.getElementById('app').innerHTML=vGps();setNav();return;}
+  _r2();setNav();
+};
+render();
