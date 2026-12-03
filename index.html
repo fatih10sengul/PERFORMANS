@@ -1676,9 +1676,9 @@ function minBlock(a){
   var tot=ms.reduce(function(s,g){return s+(hasMin(g)?g.min:0)},0),nm=ms.filter(hasMin).length;
   var own=ownRef(a.id),src=own?'kendi maçlarından':(normOn()&&posRef(a.id)?'pozisyon ortalaması ('+esc(a.p)+')':'yok');
   var h='<div class="grp"><h2>Maç dakikaları</h2><p style="margin:6px 0">Dakikası girilen maç: <b>'+nm+'</b> / '+ms.length+' · Toplam: <b>'+n0(tot)+' dk</b>'+(nm?' · Ortalama: <b>'+Math.round(tot/nm)+' dk</b>':'')+'<br><span class="dim">Referans kaynağı: '+src+'</span></p>';
-  h+='<div class="tw"><table class="tb"><thead><tr><th>Maç</th><th>Dk</th><th>Total Dist.</th><th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th></tr></thead><tbody>'+ms.slice(0,8).map(function(g){
-    var ok=hasMin(g);function c(k){return '<td>'+(ok?n0(g[k]/g.min*90):'-')+'</td>'}
-    return '<tr><td>'+trDate(g.d)+'</td><td>'+(ok?g.min:'-')+(ok&&g.min<minTh()&&normOn()?' <span class="dim">(kısa)</span>':'')+'</td><td>'+n0(g.td)+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+'</tr>';}).join('')+'</tbody></table></div><p class="dim" style="margin:6px 0 0">/ 90 değerleri dakikaya oranlanıp 90 dakikaya çevrilir. Dakikası boş maçlarda gösterilmez.</p></div>';
+  h+='<div class="tw"><table class="tb" style="min-width:420px"><thead><tr><th>Maç</th><th>Dk</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>ACC</th><th>DEC</th></tr></thead><tbody>'+ms.slice(0,8).map(function(g){
+    var ok=hasMin(g);function c(k){if(g[k]==null)return '<td class="dim">-</td>';return '<td><b>'+n0(g[k])+'</b>'+(ok?'<br><span class="dim" style="font-size:11px;white-space:nowrap">/90: '+n0(g[k]/g.min*90)+'</span>':'')+'</td>'}
+    return '<tr><td>'+trDate(g.d)+'</td><td>'+(ok?g.min:'-')+(ok&&g.min<minTh()&&normOn()?' <span class="dim">(kısa)</span>':'')+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+'</tr>';}).join('')+'</tbody></table></div><p class="dim" style="margin:6px 0 0">Kalın sayı sporcunun kendi ham değeri. Altındaki "/90" değeri, dakikaya oranlanıp 90 dakikaya çevrilmiş halidir. Dakikası boş maçlarda sadece ham değer görünür.</p></div>';
   return h;
 }
 var _vp12=vProfile;
