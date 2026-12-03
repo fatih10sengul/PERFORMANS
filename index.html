@@ -1966,8 +1966,8 @@ async function doForgot(){
   if(r.error){authMsg(trErr(r.error));return;}
   authMsg('Bağlantı gönderildi. E-postanı kontrol et (gelmezse gereksiz/spam klasörüne de bak), bağlantıya tıklayıp yeni şifreni belirle.',true);
 }
-function showNewPass(){
-  authBox('<p class="sub">Yeni şifreni belirle.</p><div class="form"><label for="au-p">Yeni şifre (en az 8 karakter)</label><input id="au-p" type="password" autocomplete="new-password"><label for="au-p2">Yeni şifre (tekrar)</label><input id="au-p2" type="password" autocomplete="new-password"><div id="au-msg" class="au-msg" role="alert"></div><div class="row" style="margin-top:14px"><button class="btn" id="au-go" onclick="doNewPass()">Şifreyi kaydet</button></div></div>');
+function showNewPass(cancel){
+  authBox('<p class="sub">Yeni şifreni belirle.</p><div class="form"><label for="au-p">Yeni şifre (en az 8 karakter)</label><input id="au-p" type="password" autocomplete="new-password"><label for="au-p2">Yeni şifre (tekrar)</label><input id="au-p2" type="password" autocomplete="new-password"><div id="au-msg" class="au-msg" role="alert"></div><div class="row" style="margin-top:14px"><button class="btn" id="au-go" onclick="doNewPass()">Şifreyi kaydet</button>'+(cancel?'<button class="btn ghost" onclick="window.__chgPass=false;authHide()">Vazgeç</button>':'')+'</div></div>');
 }
 async function doNewPass(){
   var p=document.getElementById('au-p').value,p2=document.getElementById('au-p2').value;
@@ -1977,6 +1977,7 @@ async function doNewPass(){
   var r=await SBC.auth.updateUser({password:p});
   busyBtn(false);
   if(r.error){authMsg(trErr(r.error));return;}
+  if(window.__chgPass){window.__chgPass=false;authHide();toast('Şifren değiştirildi.');return;}
   boot();
 }
 function showClaim(msg){
@@ -2094,7 +2095,7 @@ function chrome(){
   try{document.body.classList.toggle('side',ROLE!=='athlete');}catch(e){}
   var bar=document.getElementById('topbar');
   if(!bar){bar=document.createElement('div');bar.id='topbar';document.body.appendChild(bar);}
-  bar.innerHTML='<span id="sync-st" class="ok">Kaydedildi</span>'+(isStandalone()?'':'<button onclick="installApp()">Yükle</button>')+'<button onclick="doSignOut()">Çıkış</button>';
+  bar.innerHTML='<span id="sync-st" class="ok">Kaydedildi</span>'+(isStandalone()?'':'<button onclick="installApp()">Yükle</button>')+'<button onclick="window.__chgPass=true;showNewPass(true)">Şifre</button><button onclick="doSignOut()">Çıkış</button>';
 }
 async function boot(){
   authBox('<p class="sub">Yükleniyor...</p>');
