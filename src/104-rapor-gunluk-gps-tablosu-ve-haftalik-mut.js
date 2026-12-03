@@ -6,7 +6,7 @@ function rGps(){
   var h='<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 8px">GPS verileri</h2>';
   if(!ds.length)return h+'<p class="dim">Henüz GPS verisi yüklenmedi. GPS menüsündeki Veri yükle sayfasından günlük dosyayı yükle.</p></div>';
   if(!RGD||ds.indexOf(RGD)<0)RGD=ds[0];
-  var lab=MDT[wd(RGD)],J=db.jersey||{};
+  var lab=mdLab(RGD),J=db.jersey||{};
   h+='<select class="rpt-tabs" aria-label="Gün" onchange="RGD=this.value;render()">'+ds.slice(0,40).map(function(d){return '<option value="'+d+'"'+(d===RGD?' selected':'')+'>'+dlabel(d)+'</option>';}).join('')+'</select>';
   var rows=db.athletes.filter(function(a){return !a.arch;}).map(function(a){return {a:a,rec:db.gps.filter(function(g){return g.a===a.id&&g.d===RGD;})[0],rf:refT(a.id,RGD)};});
   var have=rows.filter(function(r){return r.rec;}),miss=rows.filter(function(r){return !r.rec;});
@@ -26,7 +26,7 @@ function rGps(){
 }
 function vWk(){
   if(!db.gps.length)return '';
-  var wm=wkMatches(),M=wm.up[0],t=wkType(M),b0=dAdd(M,-1),a0=dAdd(M,-6),done=today()>=M;
+  var wm=wkMatches(),M=wm.up[0],t=wkType(M),b0=dAdd(M,-1),a0=dAdd(M,-wkN(M)),done=today()>=M;
   var h='<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 4px">Haftalık hedef</h2><p class="dim" style="margin:0 0 8px">'+trDate(M)+' maçı öncesi hafta ('+trDate(a0)+' - '+trDate(b0)+'). Hedefler, oyuncunun en iyi maç değerinin yüzdesinden hesaplanır.</p>';
   h+='<div class="row rpt-tabs" style="gap:6px;margin:0 0 10px">'+Object.keys(WT).map(function(k){return '<button class="btn small'+(t===k?'':' ghost')+'" aria-pressed="'+(t===k)+'" onclick="setWkType(\''+M+'\',\''+k+'\')">'+WT[k]+'</button>';}).join('')+'</div>';
   var J=db.jersey||{},rows=db.athletes.filter(function(a){return !a.arch;}).map(function(a){return {a:a,rf:refT(a.id,b0)};}).filter(function(r){return r.rf;});

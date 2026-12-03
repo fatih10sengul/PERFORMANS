@@ -2,7 +2,7 @@
 // ===== GPS ham veri ekranı =====
 var gpsDate=null, WD=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'], MDT={3:'MD',4:'MD+1',5:'MD+2',6:'MD-4',0:'MD-3',1:'MD-2',2:'MD-1'};
 function wd(d){return new Date(d+'T12:00:00Z').getUTCDay();}
-function dlabel(d){var w=wd(d);return trDate(d)+' '+WD[w]+' ('+MDT[w]+')';}
+function dlabel(d){var w=wd(d);return trDate(d)+' '+WD[w]+' ('+mdLab(d)+')';}
 function n0(x){return x==null?'-':Math.round(x).toLocaleString('tr-TR');}
 function vGps(){
   var h='<h1>GPS verileri</h1><p class="sub">Günlük ham değerler, sporcu bazında</p>';

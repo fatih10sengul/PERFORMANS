@@ -10,15 +10,15 @@ function acwrEnd(aid,key,end,over){
   while(d<=end){var x=m[d]||0;ac=ac==null?x:la*x+(1-la)*ac;ch=ch==null?x:lc*x+(1-lc)*ch;d=dAdd(d,1);}
   return ch>0?ac/ch:null;
 }
-function matchAvg(aid,key){var v=db.gps.filter(function(g){return g.a===aid&&wd(g.d)===3&&g[key]>0}).sort(function(x,y){return x.d<y.d?1:-1}).slice(0,3).map(function(g){return g[key]});return avgOf(v)||0;}
+function matchAvg(aid,key){var v=db.gps.filter(function(g){return g.a===aid&&isMR(g)&&g[key]>0}).sort(function(x,y){return x.d<y.d?1:-1}).slice(0,3).map(function(g){return g[key]});return avgOf(v)||0;}
 function projOver(aid,key,M,sc,ref,lastD){
   var over={},dm=dMap(aid,key),mk=matchAvg(aid,key);
   wkMatches().up.filter(function(m){return m<=M}).forEach(function(m){
     var R=wRange(wkType(m),key),pct=m===M?(sc==='lo'?R[0]:sc==='hi'?R[1]:(R[0]+R[1])/2):(R[0]+R[1])/2,tgt=ref[key]*pct/100,done=0,days=[],sw=0;
-    for(var i=-6;i<=-1;i++){var d=dAdd(m,i);if(d<=lastD)done+=dm[d]||0;else if(TG()[MDT[wd(d)]])days.push(d);}
-    days.forEach(function(d){var q=TG()[MDT[wd(d)]][key];sw+=(q[0]+q[1])/2});
+    for(var i=-wkN(m);i<=-1;i++){var d=dAdd(m,i);if(d<=lastD)done+=dm[d]||0;else if(TGL(mdLab(d)))days.push(d);}
+    days.forEach(function(d){var q=TGL(mdLab(d))[key];sw+=(q[0]+q[1])/2});
     var need=Math.max(0,tgt-done);
-    days.forEach(function(d){var q=TG()[MDT[wd(d)]][key];over[d]=sw?need*((q[0]+q[1])/2)/sw:0;});
+    days.forEach(function(d){var q=TGL(mdLab(d))[key];over[d]=sw?need*((q[0]+q[1])/2)/sw:0;});
     if(m<M&&m>lastD)over[m]=mk;
   });
   return over;

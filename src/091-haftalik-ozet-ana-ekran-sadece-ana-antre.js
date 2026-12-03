@@ -31,7 +31,7 @@ function vHome(){
     cs.push(['inbox',Object.keys(seen).length+'/'+db.athletes.length,'ANKET']);
     cs.push(['inbox',unseenN(),'AĞRI BİLDİRİMİ']);
   }
-  if(mnCan('load')){cs.push(['rptw',MDT[wd(today())]||'-','BUGÜN']);}
+  if(mnCan('load')){cs.push(['rptw',mdLab(today())||'-','BUGÜN']);}
   h+='<div class="ptiles hsm">'+cs.map(function(c){return '<button type="button" class="ptile" style="--st:var(--line)" onclick="mnGo(\''+c[0]+'\')"><span class="pt-no">'+esc(String(c[1]))+'</span><span class="pt-nm">'+esc(c[2])+'</span></button>';}).join('')+'</div>';
   h+=dailySum();
   h+='<p class="dim">Sol üstteki üç çizgi düğmesinden tüm bölümlere ulaşabilirsin.</p>';

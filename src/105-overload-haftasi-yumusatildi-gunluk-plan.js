@@ -22,9 +22,9 @@ function wMid(t,k){var r=WG()[t]&&WG()[t][k];return r?(r[0]+r[1])/2:null;}
 function wFac(t,k){var a=wMid(t,k),b=wMid('maintain',k);return a&&b?a/b:1;}
 function vPlan(){
   var wm=wkMatches(),M=wm.up[0],t=wkType(M),td=today();
-  if(!PLD){var cur=MDT[wd(td)];PLD=TDAYS.indexOf(cur)>-1?cur:'MD-4';}
+  if(!PLD){var cur=mdLab(td);PLD=TDAYS.indexOf(cur)>-1?cur:'MD-4';}
   var h='<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 4px">Antrenman planı</h2><p class="dim" style="margin:0 0 8px">Her oyuncunun kendi en iyi maç değerine göre hedef metre ve sayı. '+trDate(M)+' maçı öncesi haftanın tipi: <b>'+WT[t]+'</b>.</p>';
-  var cyc={};TDAYS.forEach(function(L){for(var i=6;i>=1;i--){var d=dAdd(M,-i);if(wd(d)===TWD[L]){cyc[L]=d;break;}}});
+  var cyc={};TDAYS.forEach(function(L){for(var i=wkN(M);i>=1;i--){var d=dAdd(M,-i);if(mdLab(d)===L){cyc[L]=d;break;}}});
   var TD={deload:['Deload','Düşük yük haftası'],maintain:['Maintaining','Standart hafta'],overload:['Overload','Yüklenme haftası']};
   h+='<div class="pl-sel rpt-tabs"><button type="button" class="pl-c'+(PLO==='t'?' on':'')+'" onclick="PLO=PLO===\'t\'?\'\':\'t\';render()"><small>HAFTA TİPİ</small><b>'+WT[t]+'</b><span>'+TD[t][1]+'</span><i>'+(PLO==='t'?'▴':'▾')+'</i></button><button type="button" class="pl-c'+(PLO==='d'?' on':'')+'" onclick="PLO=PLO===\'d\'?\'\':\'d\';render()"><small>ANTRENMAN GÜNÜ</small><b>'+PLD+'</b><span>'+(cyc[PLD]?DF[wd(cyc[PLD])]+' '+cyc[PLD].slice(8)+'.'+cyc[PLD].slice(5,7):'')+'</span><i>'+(PLO==='d'?'▴':'▾')+'</i></button></div>';
   if(PLO==='t')h+='<div class="pl-pn rpt-tabs">'+Object.keys(WT).map(function(k){var f=function(m){return '×'+wFac(k,m).toFixed(2).replace('.',',');};return '<button type="button" class="pl-o'+(t===k?' on':'')+'" onclick="PLO=\'\';setWkType(\''+M+'\',\''+k+'\')"><span><b>'+WT[k]+'</b><small>'+TD[k][1]+'</small></span><span class="pl-f"><em>Mesafe '+f('td')+'</em><em>HSR '+f('hsr')+'</em><em>Sprint '+f('spr')+'</em></span></button>';}).join('')+'</div>';

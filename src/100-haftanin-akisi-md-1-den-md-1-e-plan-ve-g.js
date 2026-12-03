@@ -7,7 +7,7 @@ function vFlow(){
   if(!db.gps.length)return h+'<div class="empty"><p>Henüz GPS verisi yok.</p></div>';
   var tg=TG(),i,out='';
   for(i=0;i<7;i++){
-    var d=dAdd(st0,i),lab=MDT[wd(d)],isT=d===td,fut=d>td,tt=tg[lab];
+    var d=dAdd(st0,i),lab=mdLab(d),isT=d===td,fut=d>td,tt=lab==='MD+1'?undefined:tg[lab];
     var rows=ath0.map(function(a){return {a:a,rec:db.gps.filter(function(g){return g.a===a.id&&g.d===d})[0],rf:refT(a.id,d)};}).filter(function(r){return r.rec&&r.rf;});
     var head='<div class="fl-h"><b>'+lab+'</b><span>'+WD[wd(d)]+' '+d.slice(8)+'.'+d.slice(5,7)+'</span>'+(isT?'<em class="fl-t">BUGÜN</em>':'')+'</div>';
     var body='';

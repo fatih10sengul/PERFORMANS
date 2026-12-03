@@ -5,7 +5,7 @@ function normOn(){return db.refNorm!==false;}
 function minTh(){return db.minTh>0?db.minTh:45;}
 function setNorm(v){db.refNorm=(v==='on');save();render();}
 function setMinTh(v){db.minTh=parseInt(v,10)||45;save();render();}
-function mrecs(aid,upTo){return db.gps.filter(function(g){return g.a===aid&&wd(g.d)===3&&g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});}
+function mrecs(aid,upTo){return db.gps.filter(function(g){return g.a===aid&&isMR(g)&&g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});}
 function hasMin(g){return g.min>0;}
 function pm90(g,k){if(g[k]==null)return null;return (normOn()&&hasMin(g))?g[k]/g.min*90:g[k];}
 function mEligible(g){return !normOn()||!hasMin(g)||g.min>=minTh();}
@@ -37,7 +37,7 @@ function seedMin(){
   var seed=77;function rnd(){seed=(seed*9301+49297)%233280;return seed/233280;}
   var n=0;
   db.athletes.forEach(function(a,ix){
-    db.gps.filter(function(g){return g.a===a.id&&wd(g.d)===3&&g.td>0&&g.min==null}).sort(function(x,y){return x.d<y.d?-1:1}).forEach(function(g){
+    db.gps.filter(function(g){return g.a===a.id&&isMR(g)&&g.td>0&&g.min==null}).sort(function(x,y){return x.d<y.d?-1:1}).forEach(function(g){
       var m=(a.p==='Kaleci'||ix%4===0||rnd()<.55)?90:Math.round(20+rnd()*65);
       g.min=m;n++;
       if(m<90){var f=m/90*(1+(90-m)/90*.06);['td','hsr','spr','pl','acc','dec','rs','hml'].forEach(function(k){if(g[k]!=null)g[k]=Math.round(g[k]*f)});}

@@ -3,7 +3,8 @@
 MDT={3:'MD',4:'MD+1',5:'MD+2',6:'MD-4',0:'MD-3',1:'MD-2',2:'MD-1'};
 GL.hml='HML Distance (m)';LK.hml=['HML Distance (>25.5 W/kg)','m'];
 var TV=[['td','Total Distance','Total Dist.','m'],['hsr','HSR','HSR','m'],['spr','Sprint','Sprint','m'],['acc','ACC (>3 m/s²)','ACC','count'],['dec','DEC (>3 m/s²)','DEC','count'],['hml','HML Distance (>25.5 W/kg)','HML','m']];
-var TDAYS=['MD+1','MD-4','MD-3','MD-2','MD-1'],TWD={'MD+1':4,'MD-4':6,'MD-3':0,'MD-2':1,'MD-1':2};
+function TGL(lab){return lab==='MD+1'?null:TG()[lab];} // MD+1: sahaya çıkılmıyor (gym), saha hedefi yok
+var TDAYS=['MD-4','MD-3','MD-2','MD-1'],TWD={'MD+1':4,'MD-4':6,'MD-3':0,'MD-2':1,'MD-1':2};
 var DEFT={'MD+1':{td:[40,45],hsr:[10,15],spr:[0,5],acc:[30,40],dec:[15,20],hml:[20,25]},'MD-4':{td:[40,45],hsr:[20,25],spr:[10,15],acc:[65,75],dec:[55,65],hml:[45,50]},'MD-3':{td:[50,55],hsr:[40,50],spr:[25,35],acc:[60,70],dec:[50,55],hml:[55,60]},'MD-2':{td:[30,35],hsr:[20,25],spr:[40,45],acc:[35,40],dec:[30,35],hml:[25,30]},'MD-1':{td:[20,25],hsr:[5,10],spr:[5,10],acc:[25,30],dec:[15,20],hml:[15,20]}};
 function TG(){if(!db.targets||!db.targets['MD+1'])db.targets=JSON.parse(JSON.stringify(DEFT));return db.targets;}
 function tgAdj(){return 0;}
@@ -15,7 +16,7 @@ function DR(){db.drills=db.drills||[];return db.drills;}
 var refMode='max',REFMIN=90,loadMode='acwr',tgDate=null,tgAth=null,tgEdit=false,tgDay='MD+1';
 function avgOf(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null;}
 function refFor(aid,upTo){
-  var ms=db.gps.filter(function(g){return g.a===aid&&wd(g.d)===3&&g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});
+  var ms=db.gps.filter(function(g){return g.a===aid&&isMR(g)&&g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});
   if(!ms.length)return null;var use=refMode==='last'?ms.slice(0,1):refMode==='max3'?ms.slice(0,3):ms,r={};
   TV.forEach(function(t){var v=use.map(function(g){return g[t[0]]}).filter(function(x){return x!=null&&x>0});r[t[0]]=v.length?Math.max.apply(null,v):null;});
   return r;
@@ -27,9 +28,9 @@ function vTarget(){
   var dates=Object.keys(db.gps.reduce(function(o,g){o[g.d]=1;return o},{})).sort().reverse();
   if(!dates.length)return '<div class="empty"><p>Henüz GPS verisi yok.</p></div>';
   if(!tgDate||dates.indexOf(tgDate)<0)tgDate=dates[0];
-  var lab=MDT[wd(tgDate)],tt=TG()[lab],h='<label for="td-d">Seans günü</label><select id="td-d" onchange="tgDate=this.value;render()">'+dates.map(function(d){return '<option value="'+d+'"'+(d===tgDate?' selected':'')+'>'+dlabel(d)+'</option>'}).join('')+'</select>';
-  h+='<label for="td-r">Referans (maç günü %100)</label><select id="td-r" onchange="refMode=this.value;render()"><option value="max"'+(refMode==='max'?' selected':'')+'>En yüksek maç değeri (tüm maçlar)</option><option value="max3"'+(refMode==='max3'?' selected':'')+'>Son 3 maçın en yükseği</option><option value="last"'+(refMode==='last'?' selected':'')+'>Son maç</option></select><p class="dim" style="margin:6px 0 0">Referans, sporcunun kendi maç günü (çarşamba) değerleridir. Tek bir olağanüstü maç referansı yükseltirse son 3 maç seçeneğini dene.</p>';
-  if(!tt){h+='<p style="margin-top:16px"><b>'+dlabel(tgDate)+':</b> '+(lab==='MD'?'maç günü, referans gündür, hedef yok.':lab==='MD+2'?'izin (OFF) günü, hedef yok.':'bu gün için hedef tanımlı değil.')+'</p>';}
+  var lab=mdLab(tgDate),tt=TGL(lab),h='<label for="td-d">Seans günü</label><select id="td-d" onchange="tgDate=this.value;render()">'+dates.map(function(d){return '<option value="'+d+'"'+(d===tgDate?' selected':'')+'>'+dlabel(d)+'</option>'}).join('')+'</select>';
+  h+='<label for="td-r">Referans (maç günü %100)</label><select id="td-r" onchange="refMode=this.value;render()"><option value="max"'+(refMode==='max'?' selected':'')+'>En yüksek maç değeri (tüm maçlar)</option><option value="max3"'+(refMode==='max3'?' selected':'')+'>Son 3 maçın en yükseği</option><option value="last"'+(refMode==='last'?' selected':'')+'>Son maç</option></select><p class="dim" style="margin:6px 0 0">Referans, sporcunun kendi maç günü değerleridir. Tek bir olağanüstü maç referansı yükseltirse son 3 maç seçeneğini dene.</p>'+mdPanel();
+  if(!tt){h+='<p style="margin-top:16px"><b>'+dlabel(tgDate)+':</b> '+(lab==='MD'?'maç günü, referans gündür, hedef yok.':lab==='MD+1'?'sahaya çıkılmaz: gym (roller, mobilizasyon, üst vücut), saha hedefi yok.':lab==='MD+2'?'izin (OFF) günü, hedef yok.':'bu gün için hedef tanımlı değil.')+'</p>';}
   else{
     var rows=act().map(function(a){return {a:a,rec:db.gps.filter(function(g){return g.a===a.id&&g.d===tgDate})[0],rf:refT(a.id,tgDate)}}).filter(function(r){return r.rec}),cnt={ok:0,low:0,high:0};
     function pc(r,k){return r.rf&&r.rf[k]&&r.rec[k]!=null?r.rec[k]/r.rf[k]*100:null;}
@@ -42,7 +43,7 @@ function vTarget(){
   var hl=act();if(hl.length){
     if(!tgAth||!hl.some(function(a){return a.id===tgAth}))tgAth=hl[0].id;var a=ath(tgAth),rf=refT(a.id,tgDate);
     h+='<h3 class="ct">Haftalık plan ve gerçekleşen</h3><select id="tg-a" aria-label="Sporcu" onchange="tgAth=this.value;render()">'+hl.slice().sort(byname).map(function(x){return '<option value="'+x.id+'"'+(x.id===tgAth?' selected':'')+'>'+esc(x.n)+'</option>'}).join('')+'</select>';
-    var cols=TDAYS.map(function(L){var d=null;for(var i=0;i<7;i++){var dd=new Date(tgDate+'T12:00:00Z');dd.setUTCDate(dd.getUTCDate()-i);var k=dd.toISOString().slice(0,10);if(wd(k)===TWD[L]){d=k;break;}}return {L:L,d:d,rec:d?db.gps.filter(function(g){return g.a===a.id&&g.d===d})[0]:null}});
+    var cols=TDAYS.map(function(L){var d=null;for(var i=0;i<7;i++){var dd=new Date(tgDate+'T12:00:00Z');dd.setUTCDate(dd.getUTCDate()-i);var k=dd.toISOString().slice(0,10);if(mdLab(k)===L){d=k;break;}}return {L:L,d:d,rec:d?db.gps.filter(function(g){return g.a===a.id&&g.d===d})[0]:null}});
     if(!rf)h+='<p class="dim">Bu sporcu için maç günü kaydı yok, referans hesaplanamıyor.</p>';
     else h+='<div class="tw"><table class="tb" style="min-width:420px"><thead><tr><th>Değişken</th>'+cols.map(function(c){return '<th>'+c.L+'</th>'}).join('')+'</tr></thead><tbody>'+TV.map(function(t){return '<tr><td>'+t[2]+'</td>'+cols.map(function(c){var p=c.rec&&c.rec[t[0]]!=null&&rf[t[0]]?c.rec[t[0]]/rf[t[0]]*100:null,r=effT(c.L,t[0]).map(fr);return p==null?'<td class="dim">-<br><span style="font-size:11px">'+r[0]+'-'+r[1]+'</span></td>':tcell(c.L,t[0],p).replace('</td>','<br><span class="dim" style="font-size:11px">'+r[0]+'-'+r[1]+'</span></td>')}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="dim" style="margin:8px 0 0">Her satırda gerçekleşen %, altında hedef aralığı. Gün sütunları '+trDate(tgDate)+' tarihine kadar olan son 7 günden alınır.</p>'+absTable(a,rf);
   }
@@ -51,7 +52,7 @@ function vTarget(){
   return h;
 }
 function absTable(a,rf){
-  var lab=MDT[wd(tgDate)],rec=db.gps.filter(function(g){return g.a===a.id&&g.d===tgDate})[0],f=1+tgAdj()/100;
+  var lab=mdLab(tgDate),rec=db.gps.filter(function(g){return g.a===a.id&&g.d===tgDate})[0],f=1+tgAdj()/100;
   if(!TG()[lab])return '<p class="dim" style="margin:10px 0 0">'+dlabel(tgDate)+' için hedef yok.</p>';
   var rows=TV.map(function(t){var k=t[0],ad=rf[k],tg=effT(lab,k);if(!ad||!tg)return '';
     var lo=ad*tg[0]/100,hi=ad*tg[1]/100,v=rec&&rec[k]!=null?rec[k]:null,st=v==null?null:(v<lo?'low':v>hi?'high':'ok');
