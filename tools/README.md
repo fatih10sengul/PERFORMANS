@@ -21,3 +21,12 @@ ayni dosyanin parcali hali `src/` klasorunde durur. Parcalar birlestirilince `in
 - `scripts/tff_update.py` + `.github/workflows/tff-mac.yml`: her gun TFF'den maclari `index.html` icindeki `MATCH_SEED`'e ekler.
 - Toplu veri duzeltmeleri `runMig('ad', fn)` ile yazilir (isaret kaydedilir + otomatik kopya).
 - Supabase SQL dosyalari bu depoda degil, ayrica tutulur. Yedek: `performans-yedek` (ozel depo).
+
+## Yedekten geri yukleme (felaket durumu)
+Yedek ozel `performans-yedek` deposundaki `yedek/*.json` dosyalaridir.
+1. Depodan `yedek` klasorunu indir (ZIP).
+2. `python3 tools/geri_yukle_sql.py <yedek-klasoru> <cikti-klasoru>` calistir (internet ve anahtar gerekmez).
+3. Uretilen `01-...sql`, `02-...sql` dosyalarini SIRAYLA Supabase > SQL Editor'de calistir.
+Var olan satirlar guncellenir, olmayanlar eklenir; hicbir sey silinmez. Gercek PostgreSQL 16'da denendi:
+tablolar bosaltilip geri yuklenince ozetler birebir ayni cikti, tekrar calistirmak da degistirmedi.
+Hesaplar (profiles, staff_access) ve Storage dosyalari yedekte yoktur.
