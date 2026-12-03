@@ -3869,7 +3869,7 @@ function migHop(){
 }
 
 // 25.08.2026 hop testi (tek bacak sağ/sol, çift ayak; her biri 2 deneme, en iyisi alınır). Sporcu adına göre yerleştirilir.
-var HOP_SEED=[["NAİM ALTUN", 2.03, 2.16, 2.15, 2.25, 2.22, 2.3], ["KAAN ŞAHİN", 1.87, 1.87, 1.99, 2, 2, 2.03], ["AHMET AKKAŞ", 1.9, 2.01, 1.87, 1.98, 2.27, 2.29], ["AHMET AKSOY", 2.17, 2.3, 2.14, 2.23, 2.11, 2.24], ["AHMET YASİR", 1.81, 1.91, 1.73, 1.92, 2.1, 2.21], ["ARDA ADA", 1.86, 1.91, 1.51, 1.68, 2.06, 2.16], ["ARDA YAKUP", 2.18, 2.3, 2.31, 2.24, 2.55, 2.75], ["CELAL AKKOYUN", 1.92, 1.97, 2, 1.98, 2.29, 2.42], ["EYMEN ACAR", 1.9, 2.02, 1.86, 1.97, 2.06, 2.06], ["HÜSEYİN DEMİR", 1.92, 2.07, 2.15, 2.26, 2.29, 2.39], ["İSMAİL MANAV", 1.9, 2.02, 2.11, 2.12, 2.23, 2.31], ["KADİR YAĞIZHAN", 2.2, 2.12, 1.86, 1.99, 2.15, 2.19], ["MELİH KURT", 1.88, 2.01, 1.85, 2.01, 2.26, 2.34], ["SAMET DÖNMEZER", 1.96, 2.05, 2, 2.05, 2.06, 2.13], ["YUSUF EFE", 2.01, 2.02, 1.9, 2.12, 2.12, 2.18], ["YUSUF İÇCAN", 2.17, 2.11, 2.13, 2.15, 2.37, 2.29], ["YUSUF KAYA", 2.16, 2.07, 1.32, 2.16, 2.37, 2.42], ["ALİ EREN", 2.08, 2.08, 2.05, 2.15, 2.21, 2.29], ["ERBAY", 2.01, 2.07, 2, 2.06, 2.31, 2.32]];
+var HOP_SEED=[]; // veri güvenlik nedeniyle siteden kaldırıldı (daha önce Supabase'e yüklendi)
 function seedHop(){
   if(db.hopSeed||!db.athletes.length)return false;
   var un=[],n=0;
@@ -3889,7 +3889,7 @@ function seedHop(){
 
 // 25.08.2026 CMJ, SJ, DJ (MyJump Lab): yalnızca uygulamada eksik olan değerleri doldurur, var olana dokunmaz.
 // [ad, CMJ cm (en iyi), SJ cm (en iyi), [DJ sıçrama cm, DJ temas ms]]
-var JUMP_SEED=[["AKKAŞ", 53.0, 51.16, [31, 250]], ["Ada", 33.77, 30.46, [26, 208]], ["Ahmet Aksoy", 45.18, 46.5, [42, 292]], ["Ahmet Yasir", 44.72, 42.26, [36, 333]], ["Ali Eren", 56.51, 37.48, [36, 208]], ["Arda Yakup", 55.35, 47.58, [36, 250]], ["Celal", 46.59, 35.81, [36, 292]], ["ERBAY", 46.54, 39.87, [48, 292]], ["Ege Bilge", 39.44, 35.95, [36, 375]], ["Eymen Acar", 46.52, 35.91, [31, 292]], ["Hüseyin", 40.15, 35.53, [26, 208]], ["KADİR", 54.7, 51.33, [48, 250]], ["Kaan", 35.01, 29.29, [31, 333]], ["MELIH", 41.84, 34.3, [31, 167]], ["Naim", 48.36, 40.49, [42, 417]], ["Peter", 53.79, 52.23, [36, 375]], ["Samet", 46.64, 47.76, [36, 250]], ["Yusuf Efe", 44.52, 46.12, [42, 292]], ["Yusuf Kaya", 51.97, 42.2, [36, 250]], ["Yusuf İçcan", 42.25, 36.26, [36, 250]], ["İsmail", 47.68, 43.32, [42, 208]]];
+var JUMP_SEED=[]; // veri güvenlik nedeniyle siteden kaldırıldı (daha önce Supabase'e yüklendi)
 function seedJump(){
   if(db.jumpSeed||!db.athletes.length)return false;
   var un=[],amb=[],filled=0,ath=0;
@@ -3927,7 +3927,7 @@ derive=function(v){
 };
 
 // DJ RSI: MyJump Lab'ın kendi hesapladığı değer (eksik olanlara, 25.08.2026)
-var RSI_SEED=[["AKKAŞ", 2.0], ["Ada", 2.2], ["Ahmet Aksoy", 2.0], ["Ahmet Yasir", 1.63], ["Ali Eren", 2.6], ["Arda Yakup", 2.17], ["Celal", 1.86], ["ERBAY", 2.14], ["Ege Bilge", 1.44], ["Eymen Acar", 1.71], ["Hüseyin", 2.2], ["KADİR", 2.5], ["Kaan", 1.5], ["MELIH", 2.0], ["Naim", 1.4], ["Peter", 1.44], ["Samet", 2.17], ["Yusuf Efe", 2.0], ["Yusuf Kaya", 2.17], ["Yusuf İçcan", 2.17], ["İsmail", 2.17]];
+var RSI_SEED=[]; // veri güvenlik nedeniyle siteden kaldırıldı (daha önce Supabase'e yüklendi)
 function seedJump2(){
   if(db.jumpSeed2||!db.athletes.length)return false;
   var un=[],n=0;
@@ -3946,7 +3946,7 @@ function seedJump2(){
 
 // MyJump Lab tüm tarihler (25.08, 29.08, 18.09, 21.09, 10.10, 18.10): yalnızca eksik değerleri doldurur.
 // [ad, tarih, CMJ cm, SJ cm, [DJ sıçrama cm, DJ temas ms, kutu cm, MyJump RSI]]
-var JUMP3=[["AKKAŞ", "2026-08-25", 53.0, 51.16, [31, 250, 45, 2.0]], ["Ada", "2026-08-25", 33.77, 30.46, [26, 208, 45, 2.2]], ["Ada", "2026-08-29", null, null, [42, 250, 45, 2.33]], ["Ada", "2026-10-10", 31.14, null, null], ["Ahmet Aksoy", "2026-08-25", 45.18, 46.5, [42, 292, 45, 2.0]], ["Ahmet Aksoy", "2026-10-10", 53.61, null, null], ["Ahmet Yasir", "2026-08-25", 44.72, 42.26, [36, 333, 45, 1.63]], ["Ahmet Yasir", "2026-10-10", 43.92, null, null], ["Ali Eren", "2026-08-25", 56.51, 37.48, [36, 208, 45, 2.6]], ["Ali Eren", "2026-10-10", 41.63, null, null], ["Arda Yakup", "2026-08-25", 55.35, 47.58, [36, 250, 45, 2.17]], ["Batu", "2026-09-18", 45.75, null, null], ["Batu", "2026-09-21", null, null, [42, 250, 47, 2.33]], ["Batu", "2026-10-10", 47.58, null, null], ["Celal", "2026-08-25", 46.59, 35.81, [36, 292, 45, 1.86]], ["Celal", "2026-10-10", 43.86, null, null], ["Deniz", "2026-09-18", 56.89, null, null], ["Deniz", "2026-09-21", null, null, [48, 292, 47, 2.14]], ["Deniz", "2026-10-10", 55.75, null, null], ["Deniz", "2026-10-18", null, null, [48, 292, 47, 2.14]], ["ERBAY", "2026-08-25", 46.54, 39.87, [48, 292, 45, 2.14]], ["ERBAY", "2026-10-10", 45.2, null, null], ["Ege Bilge", "2026-08-25", 39.44, 35.95, [36, 375, 45, 1.44]], ["Hüseyin", "2026-08-25", 40.15, 35.53, [26, 208, 45, 2.2]], ["Hüseyin", "2026-10-10", 40.4, null, null], ["KADİR", "2026-08-25", 54.7, 51.33, [48, 250, 45, 2.5]], ["KADİR", "2026-10-10", 60.62, null, null], ["MELIH", "2026-08-25", 41.84, 34.3, [31, 167, 45, 3.0]], ["MELIH", "2026-10-10", 40.71, null, null], ["Naim", "2026-08-25", 48.36, 40.49, [42, 417, 45, 1.4]], ["Naim", "2026-10-10", 47.68, null, null], ["Ramazan Tuna Ünay", "2026-10-10", 43.65, null, null], ["Samet", "2026-08-25", 46.64, 47.76, [36, 250, 45, 2.17]], ["Samet", "2026-10-10", 47.65, null, null], ["Yusuf Efe", "2026-08-25", 44.52, 46.12, [42, 292, 45, 2.0]], ["Yusuf Efe", "2026-10-10", 42.25, null, null], ["Yusuf Kaya", "2026-08-25", 51.97, 42.2, [36, 250, 45, 2.17]], ["Yusuf Kaya", "2026-10-10", 50.69, null, null], ["Yusuf İçcan", "2026-08-25", 42.25, 36.26, [36, 250, 45, 2.17]], ["Yusuf İçcan", "2026-10-10", 42.6, null, null], ["Ömer Faruk", "2026-09-18", 58.21, null, null], ["Ömer Faruk", "2026-09-21", null, null, [42, 250, 47, 2.33]], ["Ömer Faruk", "2026-10-10", 47.71, null, null], ["İsmail", "2026-08-25", 47.68, 43.32, [42, 208, 45, 2.8]], ["İsmail", "2026-08-29", null, null, [36, 208, 45, 2.6]], ["İsmail", "2026-10-10", 48.06, null, null]];
+var JUMP3=[]; // veri güvenlik nedeniyle siteden kaldırıldı (daha önce Supabase'e yüklendi)
 function seedJump3(){
   if(db.jumpSeed3||!db.athletes.length)return false;
   var un={},amb={},filled=0,ath={},ds=function(d,k){var t=new Date(d+'T12:00:00');t.setDate(t.getDate()+k);return t.toISOString().slice(0,10);};
@@ -4951,7 +4951,10 @@ function pushIOSweb(){var ios=/iphone|ipad|ipod/i.test(navigator.userAgent);var 
 function pushKey(){var p='='.repeat((4-PUSHKEY.length%4)%4),b=(PUSHKEY+p).replace(/-/g,'+').replace(/_/g,'/'),r=atob(b),o=new Uint8Array(r.length);for(var i=0;i<r.length;i++)o[i]=r.charCodeAt(i);return o;}
 async function pushSave(sub){
   var j=sub.toJSON();
-  var r=await SBC.from('push_sub').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,role:ROLE||null},{onConflict:'endpoint'});
+  // Önce güvenli işlev (register_push), henüz kurulmadıysa eski yola düş
+  var r=await SBC.rpc('register_push',{ep:j.endpoint,p256:j.keys.p256dh,au:j.keys.auth});
+  if(!r.error)return true;
+  r=await SBC.from('push_sub').upsert({endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth,role:ROLE||null},{onConflict:'endpoint'});
   return !r.error;
 }
 async function pushOn(){
