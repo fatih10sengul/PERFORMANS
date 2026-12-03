@@ -2737,7 +2737,7 @@ function vTools(){
     '<button class="btn ghost" onclick="go(\'testup\')">Veri yükle</button>'+
     (has?'<button class="btn ghost" onclick="posToggle()">'+(posOpen?'Pozisyonları kapat':'Pozisyonları düzenle')+'</button>':'')+'</div>'+
     (posOpen&&has?posPanel():'')+'</div>';
-  if(has)h+='<div class="grp"><h2>Dışa aktar</h2><div class="row" style="margin:10px 0 8px"><button class="btn ghost" onclick="testsCsv()">Testleri indir (CSV)</button><button class="btn ghost" onclick="backupJson()">Yedek indir</button><button class="btn ghost" onclick="inviteCsv()">Davet kodlarını indir</button></div></div>';
+  if(has)h+='<div class="grp"><h2>Dışa aktar</h2><div class="row" style="margin:10px 0 8px"><button class="btn ghost" onclick="testsCsv()">Testleri indir (CSV)</button><button class="btn ghost" onclick="backupJson()">Yedek indir</button><button class="btn ghost" onclick="inviteCsv()">Davet kodlarını indir</button>'+(ROLE==='coach'&&!STAFF&&db.migSnap&&db.migSnap.records?'<button class="btn ghost" onclick="migUndo()">Son düzeltmeyi geri al</button>':'')+'</div></div>';
   return h;
 }
 
@@ -3982,6 +3982,28 @@ function seedJump3(){
   db.jumpSeed3={v:1,n:filled,un:Object.keys(un),amb:Object.keys(amb)};
   setTimeout(function(){try{toast('MyJump verisi: '+Object.keys(ath).length+' sporcuya '+filled+' eksik değer eklendi'+(u.length?'. Eşleşmeyen: '+u.join(', '):'.'));}catch(e){}},7000);
   return true;
+}
+
+// ---- Güvenli toplu düzeltme düzeni
+// Kural: bundan sonraki bütün toplu veri düzeltmeleri runMig('ad', function(){...}) ile yazılır.
+// 1) İşaret (migDone) veritabanına KAYDEDİLİR, düzeltme bir kez çalışır.
+// 2) Çalışmadan önce test kayıtlarının kopyası (migSnap) alınır; "Son düzeltmeyi geri al" ile dönülebilir.
+// Kullanım: var c=runMig('ad',function(){ ... return true/false; });  (zincirde c doğruysa save() çağrılır)
+SETK.push('migDone');SETK.push('migSnap');
+function runMig(name,fn){
+  if(!db.migDone)db.migDone={};
+  if(db.migDone[name])return false;
+  db.migSnap={name:name,at:new Date().toISOString(),records:JSON.parse(JSON.stringify(db.records))};
+  var ch=fn();
+  db.migDone[name]=1;
+  return true;
+}
+function migUndo(){
+  var s=db.migSnap;if(!s||!s.records){toast('Geri alınacak kopya yok.');return;}
+  if(!confirm('"'+s.name+'" düzeltmesinden önceki test kayıtları geri yüklensin mi? Bu tarihten sonra girilen testler silinir ('+trDate(s.at.slice(0,10))+' '+s.at.slice(11,16)+' UTC).'))return;
+  db.records=JSON.parse(JSON.stringify(s.records));
+  db.migSnap=null;
+  save();render();toast('Test kayıtları geri yüklendi.');
 }
 
 // MAS kayıtları %120 değeriydi: bir kez 1,2'ye bölünür (%100 MAS). Atilla'nın son MAS değeri 17,1 yapılır.
