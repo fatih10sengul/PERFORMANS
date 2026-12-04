@@ -1370,7 +1370,7 @@ function mdGap(d,dir){for(var i=1;i<=14;i++){if(isMd(dAdd(d,dir*i)))return i;}re
 function mdLab(d){if(isMd(d))return 'MD';var p=mdGap(d,-1),n=mdGap(d,1);if(p===1)return 'MD+1';if(p===2&&n>=5)return 'MD+2';return n<=4?'MD-'+n:'MD-4';}
 function isMR(g){return isMd(g.d);}
 function wkN(M){var p=mdGap(M,-1);return Math.max(1,Math.min(6,p-1));} // maç öncesi döngü: önceki maçtan sonraki gün .. maçtan 1 gün önce (en fazla 6 gün)
-function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}return ch;}
+function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}
 function mdDel(d){db.mdExtra=mdX().filter(function(e){return e!==d;});save();render();}
 function mdPanel(){if(STAFF||ROLE!=='coach')return '';var x=mdX();return '<div class="grp" style="margin-top:14px"><b>Maç günü</b><p class="dim" style="margin:4px 0 8px">Normalde çarşamba. Bir hafta farklı güne alınırsa tarihini ekle, o haftanın günleri (MD+1, MD-3 vb.) ona göre kayar.</p><div class="row" style="gap:6px"><input type="date" id="md-x" aria-label="Maç tarihi"><button class="btn small" onclick="mdAdd()">Ekle</button></div>'+(x.length?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">'+x.map(function(d){return '<span class="pst"><b>'+esc(trDate(d))+'</b> <button class="item" style="padding:0 4px;border:0;display:inline" aria-label="Sil" onclick="mdDel(\''+d+'\')">✕</button></span>';}).join('')+'</div>':'')+'</div>';}
@@ -2802,7 +2802,7 @@ vProfile=function(){
 };
 
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}
@@ -4661,7 +4661,8 @@ vLoad=function(){
   return h;
 };
 // GPS verileri: PDF ve eksik veri listesi
-function gpsMissing(){return db.athletes.filter(function(a){return !db.gps.some(function(g){return g.a===a.id&&g.d===gpsDate;});}).sort(function(x,y){return x.n.localeCompare(y.n,'tr');});}
+function gpsOn(a){return a.p!=='Kaleci';}
+function gpsMissing(){return db.athletes.filter(function(a){return gpsOn(a)&&!db.gps.some(function(g){return g.a===a.id&&g.d===gpsDate;});}).sort(function(x,y){return x.n.localeCompare(y.n,'tr');});}
 var _vgGv=vGps;
 vGps=function(){
   var h=_vgGv();
@@ -4669,7 +4670,7 @@ vGps=function(){
   if(gpsMode!=='day'||h.indexOf('id="gd"')<0||!gpsDate)return h;
   h=h.replace('<label for="gd">','<div class="row" style="margin:0 0 4px"><button class="btn small" onclick="gpsPdf()">PDF indir</button></div><label for="gd">');
   var ms=gpsMissing();
-  if(ms.length&&ms.length<db.athletes.length){
+  if(ms.length&&ms.length<db.athletes.filter(gpsOn).length){
     var note='<div class="alert" style="margin-top:12px"><b>Bu gün verisi olmayan ('+ms.length+'):</b> '+ms.map(function(a){return esc(a.n);}).join(', ')+'</div>';
     var k='<p class="dim" style="margin-top:8px">HSR:';
     h=h.indexOf(k)>-1?h.replace(k,note+k):h+note;
@@ -4942,12 +4943,12 @@ function pFind(a){
 }
 function vRep(){
   var act=db.athletes.filter(function(a){return !a.arch;}),td=today(),J=db.jersey||{},L=act.map(function(a){return {a:a,s:pStat(a),r:pFind(a)};});
-  var cnt={m:0,i:0,s:0,h:0},full=0;L.forEach(function(x){cnt[x.s]++;if(x.r.e&&x.r.e.n>=28)full++;});
+  var cnt={m:0,i:0,s:0,h:0},full=0;L.forEach(function(x){cnt[x.s]++;if(gpsOn(x.a)&&x.r.e&&x.r.e.n>=28)full++;});
   var dt=new Date(td+'T00:00:00Z');
   var h='<h1>Günlük takım raporu</h1><p class="sub">'+TRDAY[dt.getUTCDay()]+' '+trDate(td)+'</p>';
   h+=rGps()+'<h2 style="margin:22px 0 8px">Durum ve anket</h2>';
   h+='<div class="ptiles hsm rep4">'+[['m','Müdahale',cnt.m],['i','İzle',cnt.i],['h','Hazır',cnt.h],['s','Sakat',cnt.s]].map(function(c){return '<div class="ptile" style="--st:'+PSTAT[c[0]][1]+';cursor:default"><span class="pt-no">'+c[2]+'</span><span class="pt-nm">'+c[1].toUpperCase()+'</span></div>';}).join('')+'</div>';
-  h+='<p class="dim" style="margin:6px 0 0">Veri güveni: '+full+'/'+act.length+' oyuncuda 28+ günlük GPS verisi var.</p>';
+  h+='<p class="dim" style="margin:6px 0 0">Veri güveni: '+full+'/'+act.filter(gpsOn).length+' oyuncuda 28+ günlük GPS verisi var.</p>';
   var hz=L.filter(function(x){return x.s==='h';}).sort(function(x,y){return pSur(x.a).localeCompare(pSur(y.a),'tr');});
   h+='<div class="grp" style="margin-top:16px"><h2 style="margin:0 0 8px">Hazır · '+hz.length+'</h2><p class="dim" style="margin:0 0 8px">'+hz.map(function(x){return esc(x.a.n);}).join(' · ')+'</p>';
   var miss=hz.filter(function(x){return x.r.f.some(function(t){return t.indexOf('anket')>-1;});});

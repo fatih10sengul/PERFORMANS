@@ -235,7 +235,8 @@ vLoad=function(){
   return h;
 };
 // GPS verileri: PDF ve eksik veri listesi
-function gpsMissing(){return db.athletes.filter(function(a){return !db.gps.some(function(g){return g.a===a.id&&g.d===gpsDate;});}).sort(function(x,y){return x.n.localeCompare(y.n,'tr');});}
+function gpsOn(a){return a.p!=='Kaleci';}
+function gpsMissing(){return db.athletes.filter(function(a){return gpsOn(a)&&!db.gps.some(function(g){return g.a===a.id&&g.d===gpsDate;});}).sort(function(x,y){return x.n.localeCompare(y.n,'tr');});}
 var _vgGv=vGps;
 vGps=function(){
   var h=_vgGv();
@@ -243,7 +244,7 @@ vGps=function(){
   if(gpsMode!=='day'||h.indexOf('id="gd"')<0||!gpsDate)return h;
   h=h.replace('<label for="gd">','<div class="row" style="margin:0 0 4px"><button class="btn small" onclick="gpsPdf()">PDF indir</button></div><label for="gd">');
   var ms=gpsMissing();
-  if(ms.length&&ms.length<db.athletes.length){
+  if(ms.length&&ms.length<db.athletes.filter(gpsOn).length){
     var note='<div class="alert" style="margin-top:12px"><b>Bu gün verisi olmayan ('+ms.length+'):</b> '+ms.map(function(a){return esc(a.n);}).join(', ')+'</div>';
     var k='<p class="dim" style="margin-top:8px">HSR:';
     h=h.indexOf(k)>-1?h.replace(k,note+k):h+note;
