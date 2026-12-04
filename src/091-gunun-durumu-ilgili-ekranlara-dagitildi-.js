@@ -28,7 +28,7 @@ function noTestBlock(){ // Testler
   var old=act.filter(function(a){return !last[a.id]||dnum(td)-dnum(last[a.id])>35;}).map(function(a){return esc(a.n)+(last[a.id]?' <span class="dim">(son: '+trDate(last[a.id])+')</span>':' <span class="dim">(hiç yok)</span>');});
   return '<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 4px">Testi girilmeyenler</h2>'+rkLi('Son 35 günde testi olmayan ('+old.length+')',old,'Herkesin yakın tarihli testi var.')+'</div>';
 }
-var _vaRk=vAthletes;vAthletes=function(){var h=_vaRk(),r=riskBlock();return r?h.replace(/(<h1>Sporcular<\/h1><p class="sub">[^<]*<\/p>)/,'$1'+r.replace(/\$/g,'$$$$')):h;};
+// (Sporcular ekranındaki 'Müdahale ve izle' bloğu kaldırıldı; ana ekranda var)
 var _vtRk=vTeam;vTeam=function(){return _vtRk()+noTestBlock();};
 
 function vHome(){
