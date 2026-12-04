@@ -53,6 +53,7 @@ function guMatch(name){
   var l=db.athletes.filter(function(a){return nMatch(tk,nTok(a.n));});
   if(l.length===1)return {t:'ok',a:l[0]};
   if(l.length>1){var ex=l.filter(function(a){return nTok(a.n).join(' ')===tk.join(' ');});if(ex.length===1)return {t:'ok',a:ex[0]};return {t:'amb'};}
+  if(tk.length>=3){var l2=db.athletes.filter(function(a){var b=nTok(a.n);return b.length>=3&&b[0]===tk[0]&&b[1]===tk[1];});if(l2.length===1)return {t:'ok',a:l2[0]};}
   return {t:'none'};
 }
 function guPrev(){
