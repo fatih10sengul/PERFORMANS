@@ -100,9 +100,10 @@
 100-haftanin-akisi-md-1-den-md-1-e-plan-ve-g.js
 101-bildirim-web-push.js
 102-gps-gunleri-herkese-acik-acwr-sporcu-ekr.js
-103-rapor-gunluk-ve-haftalik-sekmeleri-pdf.js
-104-rapor-gunluk-gps-tablosu-ve-haftalik-mut.js
-105-overload-haftasi-yumusatildi-gunluk-plan.js
-106-yumusak-sayfa-gecisleri.js
-107-uygulama-olarak-yukleme-pwa.js
-108-html.html
+103-gunluk-hazir-olma-skoru-ve-cmj-noromusku.js
+104-rapor-gunluk-ve-haftalik-sekmeleri-pdf.js
+105-rapor-gunluk-gps-tablosu-ve-haftalik-mut.js
+106-overload-haftasi-yumusatildi-gunluk-plan.js
+107-yumusak-sayfa-gecisleri.js
+108-uygulama-olarak-yukleme-pwa.js
+109-html.html
