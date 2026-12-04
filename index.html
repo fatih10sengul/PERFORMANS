@@ -1368,7 +1368,7 @@ function mdGap(d,dir){for(var i=1;i<=14;i++){if(isMd(dAdd(d,dir*i)))return i;}re
 function mdLab(d){if(isMd(d))return 'MD';var p=mdGap(d,-1),n=mdGap(d,1);if(p===1)return 'MD+1';if(p===2&&n>=5)return 'MD+2';return n<=4?'MD-'+n:'MD-4';}
 function isMR(g){return isMd(g.d);}
 function wkN(M){var p=mdGap(M,-1);return Math.max(1,Math.min(6,p-1));} // maç öncesi döngü: önceki maçtan sonraki gün .. maçtan 1 gün önce (en fazla 6 gün)
-function seedMd(){if(db.mdSeed)return false;db.mdExtra=mdX().slice();if(db.mdExtra.indexOf('2026-12-04')<0)db.mdExtra.push('2026-12-04');db.mdSeed=1;return true;}
+function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}
 function mdDel(d){db.mdExtra=mdX().filter(function(e){return e!==d;});save();render();}
 function mdPanel(){if(STAFF||ROLE!=='coach')return '';var x=mdX();return '<div class="grp" style="margin-top:14px"><b>Maç günü</b><p class="dim" style="margin:4px 0 8px">Normalde çarşamba. Bir hafta farklı güne alınırsa tarihini ekle, o haftanın günleri (MD+1, MD-3 vb.) ona göre kayar.</p><div class="row" style="gap:6px"><input type="date" id="md-x" aria-label="Maç tarihi"><button class="btn small" onclick="mdAdd()">Ekle</button></div>'+(x.length?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">'+x.map(function(d){return '<span class="pst"><b>'+esc(trDate(d))+'</b> <button class="item" style="padding:0 4px;border:0;display:inline" aria-label="Sil" onclick="mdDel(\''+d+'\')">✕</button></span>';}).join('')+'</div>':'')+'</div>';}
@@ -2800,7 +2800,7 @@ vProfile=function(){
 };
 
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('mdSeed');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}
@@ -4493,19 +4493,77 @@ function guPrev(){
 }
 function guMap(k,v){gu.map[k]=parseInt(v,10);render();}
 function guDate(v){gu.fdate=v;render();}
+// Polar Team Pro dışa aktarım dosyası: aynı sporcu + aynı gün için tüm dosyalar toplanır
+function polSerial(v){
+  if(typeof v==='number'&&isFinite(v)){var ms=Math.round((Math.floor(v)-25569)*86400000),d=new Date(ms);return d.getUTCFullYear()+'-'+('0'+(d.getUTCMonth()+1)).slice(-2)+'-'+('0'+d.getUTCDate()).slice(-2);}
+  return pDate(String(v==null?'':v));
+}
+function polMin(v){
+  if(typeof v==='number')return v<1?v*1440:v;
+  var m=String(v||'').match(/(\d+):(\d+):(\d+(?:[.,]\d+)?)/);return m?(+m[1])*60+(+m[2])+parseFloat(String(m[3]).replace(',','.'))/60:0;
+}
+function polIsPolar(h){var t=h.map(function(x){return String(x||'');});return t.indexOf('Oyuncu adı')>=0&&t.indexOf('Başlangıç saati')>=0&&t.some(function(x){return /^Hız alanında mesafe/.test(x);});}
+function polParse(rows){
+  var h=rows[0].map(function(x){return String(x||'').trim();});
+  function ix(f){for(var i=0;i<h.length;i++)if(f(h[i]))return i;return -1;}
+  var c={nm:ix(function(x){return x==='Oyuncu adı';}),st:ix(function(x){return x==='Başlangıç saati';}),du:ix(function(x){return x==='Süre';}),
+    ph:ix(function(x){return x==='Aşama adı';}),td:ix(function(x){return /^Toplam mesafe/.test(x);}),vm:ix(function(x){return /^Maksimum hız/.test(x);}),
+    z4:ix(function(x){return /^Hız alanında mesafe 4/.test(x);}),z5:ix(function(x){return /^Hız alanında mesafe 5/.test(x);}),
+    pl:ix(function(x){return x==='Kas ağırlığı';}),hr:ix(function(x){return /^HR ort\. \[bpm\]/.test(x);}),hrv:ix(function(x){return /^HRV/.test(x);})};
+  var ac=[],dc=[];
+  h.forEach(function(x,i){if(!/^Hızlanma sayısı/.test(x))return;var n=x.match(/-?\d+(?:\.\d+)?/g);if(!n||n.length<2)return;var lo=parseFloat(n[0]),hi=parseFloat(n[1]);if(lo>=2)ac.push(i);else if(hi<=-2)dc.push(i);});
+  if(c.nm<0||c.st<0||c.du<0)return [];
+  var body=rows.slice(1).filter(function(r){return String(r[c.nm]||'').trim();});
+  if(c.ph>=0){var w=body.filter(function(r){return /bütün|whole|entire|tüm/i.test(String(r[c.ph]||''));});if(w.length)body=w;}
+  function nu(r,i){if(i<0)return 0;var v=r[i];if(typeof v==='number')return v;var n=pNum(v);return n==null?0:n;}
+  return body.map(function(r){
+    var m=polMin(r[c.du]);
+    return {n:String(r[c.nm]).trim(),d:polSerial(r[c.st]),min:m,td:nu(r,c.td),hsr:nu(r,c.z4)+nu(r,c.z5),spr:nu(r,c.z5),pl:nu(r,c.pl),
+      acc:ac.reduce(function(s2,i){return s2+nu(r,i);},0),dec:dc.reduce(function(s2,i){return s2+nu(r,i);},0),vm:nu(r,c.vm),hr:nu(r,c.hr),hrv:nu(r,c.hrv)};
+  }).filter(function(x){return x.d;});
+}
+function polMerge(all){
+  var g={},ord=[];
+  all.forEach(function(x){
+    var k=x.n.toLocaleUpperCase('tr')+'|'+x.d,o=g[k];
+    if(!o){o=g[k]={n:x.n,d:x.d,min:0,td:0,hsr:0,spr:0,pl:0,acc:0,dec:0,vm:0,hrN:0,hrvN:0,wm:0,ses:0};ord.push(k);}
+    o.min+=x.min;o.td+=x.td;o.hsr+=x.hsr;o.spr+=x.spr;o.pl+=x.pl;o.acc+=x.acc;o.dec+=x.dec;if(x.vm>o.vm)o.vm=x.vm;
+    o.hrN+=x.hr*x.min;o.hrvN+=x.hrv*x.min;o.wm+=x.min;o.ses++;
+  });
+  var hd=['Oyuncu adı','Tarih','Total Distance','HSR','Sprint','Player load','ACC','DEC','HRV (rMSSD)','Avg HR','Max Speed','Süre (dakika)'];
+  var rows=[hd].concat(ord.map(function(k){var o=g[k];
+    return [o.n,o.d,String(Math.round(o.td)),String(Math.round(o.hsr)),String(Math.round(o.spr)),String(Math.round(o.pl)),String(o.acc),String(o.dec),
+      String(o.wm?Math.round(o.hrvN/o.wm*10)/10:''),String(o.wm?Math.round(o.hrN/o.wm):''),String(Math.round(o.vm*100)/100),String(Math.round(o.min*100)/100)];}));
+  return rows;
+}
 async function guRead(inp){
-  var f=inp.files[0];if(!f)return;
-  var nm=f.name.toLowerCase(),rows;
+  var fl=[].slice.call(inp.files||[]);if(!fl.length)return;
+  var rows,polAll=[],nPol=0,first=null;
   try{
-    if(/\.(xlsx|xlsm|xls)$/.test(nm)){
-      if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
-      var wb=XLSX.read(await f.arrayBuffer(),{type:'array'});
-      rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,raw:false,defval:''});
-    }else rows=parseCSV((await f.text()).replace(/^﻿/,''));
+    for(var i=0;i<fl.length;i++){
+      var f=fl[i],nm=f.name.toLowerCase(),rr;
+      if(/\.(xlsx|xlsm|xls)$/.test(nm)){
+        if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+        var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),sh=wb.Sheets[wb.SheetNames[0]];
+        var raw=XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:''});
+        if(raw.length>1&&polIsPolar(raw[0])){polAll=polAll.concat(polParse(raw));nPol++;if(!first)first=f;continue;}
+        rr=XLSX.utils.sheet_to_json(sh,{header:1,raw:false,defval:''});
+      }else rr=parseCSV((await f.text()).replace(/^﻿/,''));
+      if(!rows&&!nPol){rows=rr;first=f;}
+    }
   }catch(e){toast('Dosya okunamadı. .csv ya da .xlsx dene.');return;}
-  rows=rows.map(function(r){return r.map(function(c){return String(c==null?'':c);});}).filter(function(r){return r.some(function(c){return c.trim()!=='';});});
+  if(nPol){
+    var pr=polMerge(polAll);
+    if(pr.length<2){toast('Polar dosyalarında veri satırı bulunamadı.');return;}
+    var dm=0;pr.slice(1).forEach(function(r){dm=Math.max(dm,pNum(r[11])||0);});
+    gu={rows:pr,map:{ath:0,date:1,td:2,hsr:3,spr:4,pl:5,rs:-1,acc:6,dec:7,hrv:8,hr:9,hml:-1,vm:10,min:11},fdate:today(),
+      name:nPol+' Polar dosyası (toplandı)',note:'Aynı sporcunun tüm dosyalardaki değerleri günlük tek satıra toplandı. En uzun toplam süre: '+(Math.round(dm*10)/10).toString().replace('.',',')+' dk.'};
+    render();return;
+  }
+  rows=(rows||[]).map(function(r){return r.map(function(c){return String(c==null?'':c);});}).filter(function(r){return r.some(function(c){return c.trim()!=='';});});
   if(rows.length<2){toast('Dosyada veri satırı bulunamadı.');return;}
-  gu={rows:rows,map:guess(rows[0]),fdate:fnDate(f.name)||today(),name:f.name};render();
+  if(fl.length>1)toast('Polar dışı dosyada sadece ilk dosya okundu.');
+  gu={rows:rows,map:guess(rows[0]),fdate:fnDate(first.name)||today(),name:first.name};render();
 }
 function guCancel(){gu=null;render();}
 function guDo(){
@@ -4527,11 +4585,11 @@ function guDo(){
 function guOpen(d){gpsDate=d;gpsMode='day';go('gps');}
 function vGpsUp(){
   var h='<h1>GPS veri yükle</h1><p class="sub">Günlük GPS dosyasını seç, eşleşmeyi kontrol et, onayla.</p>';
-  h+='<div class="form"><label for="gu-f">Dosya (.csv ya da .xlsx)</label><input id="gu-f" type="file" accept=".csv,.xlsx,.xls,.xlsm,text/csv" onchange="guRead(this)">';
+  h+='<div class="form"><label for="gu-f">Dosya (.csv ya da .xlsx). Polar dosyalarının hepsini birlikte seçebilirsin.</label><input id="gu-f" type="file" multiple accept=".csv,.xlsx,.xls,.xlsm,text/csv" onchange="guRead(this)">';
   if(gu){
     var pv=guPrev(),mp=gu.map;
     h+='<label for="gu-d">Tarih (dosyada tarih sütunu yoksa bu kullanılır)</label><input id="gu-d" type="date" value="'+esc(gu.fdate)+'" onchange="guDate(this.value)">';
-    h+='<div class="alert" style="margin-top:14px"><b>'+esc(gu.name||'Dosya')+':</b> '+(gu.rows.length-1)+' satır. <b>'+pv.ok.length+'</b> sporcu eşleşti'+(pv.over?', '+pv.over+' kaydın üzerine yazılacak':'')+'.'+
+    h+='<div class="alert" style="margin-top:14px"><b>'+esc(gu.name||'Dosya')+':</b> '+(gu.rows.length-1)+' satır. <b>'+pv.ok.length+'</b> sporcu eşleşti'+(pv.over?', '+pv.over+' kaydın üzerine yazılacak':'')+'.'+(gu.note?'<br>'+esc(gu.note):'')+
       (pv.un.length?'<br>Eşleşmeyen (atlanacak): '+pv.un.map(esc).join(', '):'')+
       (pv.amb.length?'<br>Birden fazla sporcuya benzeyen (atlanacak): '+pv.amb.map(esc).join(', '):'')+
       (pv.bad?'<br>Adı ya da tarihi eksik satır: '+pv.bad:'')+'</div>';
