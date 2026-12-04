@@ -21,7 +21,7 @@ M.hopAsym=['Tek bacak hop asimetrisi','%','low',1];
 })();
 function fold(t){return String(t==null?'':t).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]/g,'');}
 function nTok(s){var t=String(s==null?'':s).replace(/\s+/g,' ').trim();if(!t)return [];var seen={},o=[];t.split(' ').forEach(function(w){var f=fold(w);if(f&&!seen[f]){seen[f]=1;o.push(f);}});return o;}
-function nTitle(s){var seen={};return String(s).replace(/\s+/g,' ').trim().split(' ').filter(function(w){var f=fold(w);if(!f||seen[f])return false;seen[f]=1;return true;}).map(function(w){var l=w.toLocaleLowerCase('tr');return l.charAt(0).toLocaleUpperCase('tr')+l.slice(1);}).join(' ');}
+function nTitle(s){var seen={};return String(s).replace(/\s+/g,' ').trim().split(' ').filter(function(w){var f=fold(w);if(!f||seen[f])return false;seen[f]=1;return true;}).map(function(w){return w.toLocaleUpperCase('tr');}).join(' ');}
 function tokSub(a,b){return a.every(function(x){return b.some(function(y){return y===x||(x.length<y.length&&y.indexOf(x)===0);});});}
 function nMatch(a,b){return tokSub(a,b)||tokSub(b,a);}
 function cel(r,i){return r&&r[i]!=null?r[i]:'';}

@@ -27,6 +27,8 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;font-size:16px;line-height:1.45}
 .num,h1,h2{font-family:'Big Shoulders Display','Arial Narrow',Impact,sans-serif}
 #app{max-width:640px;margin:0 auto;padding:20px 18px 110px}
+@media(max-width:700px){#app .tb{font-size:10.5px;min-width:0!important}#app .tb td,#app .tb th{padding:7px 2px}#app .tb th{line-height:1.15;vertical-align:bottom}#app .tw .tb td:first-child,#app .tw .tb th:first-child{position:sticky;left:0;background:var(--bg);z-index:1;min-width:62px;max-width:78px;white-space:normal;overflow-wrap:normal;word-break:normal;font-size:10px;line-height:1.2;padding-left:4px}#app .tw .tb tr.avg td:first-child{background:var(--surface)}}
+@media(min-width:1000px){#app.wide{max-width:min(1480px,96vw)}#app.wide .tb{font-size:15px;min-width:0}#app.wide .tb td,#app.wide .tb th{padding:10px 10px}#app.wide .tb td:first-child,#app.wide .tb th:first-child{white-space:nowrap}}
 h1{font-size:40px;line-height:1;margin:6px 0 4px;font-weight:800;letter-spacing:.01em}
 h2{font-size:24px;margin:0;font-weight:700}
 .sub{color:var(--muted);margin:0 0 18px}
@@ -494,7 +496,7 @@ function doImport(){
   imp.rows.slice(1).forEach(function(r){
     var nm=(r[mp.ath]||'').trim(),d=pDate(r[mp.date]);if(!nm||!d){skip++;return;}
     var a=db.athletes.find(function(x){return x.n.toLowerCase()===nm.toLowerCase()});
-    if(!a){a={id:uid(),n:nm,p:'Orta saha',y:null};db.athletes.push(a);made++;}
+    if(!a){a={id:uid(),n:String(nm).toLocaleUpperCase('tr'),p:'Orta saha',y:null};db.athletes.push(a);made++;}
     var g={id:uid(),a:a.id,d:d};['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min'].forEach(function(k){if(mp[k]>=0){var v=pNum(r[mp[k]]);if(v!=null)g[k]=v;}});
     db.gps=db.gps.filter(function(x){return !(x.a===a.id&&x.d===d)});db.gps.push(g);ok++;
   });
@@ -1368,7 +1370,7 @@ function mdGap(d,dir){for(var i=1;i<=14;i++){if(isMd(dAdd(d,dir*i)))return i;}re
 function mdLab(d){if(isMd(d))return 'MD';var p=mdGap(d,-1),n=mdGap(d,1);if(p===1)return 'MD+1';if(p===2&&n>=5)return 'MD+2';return n<=4?'MD-'+n:'MD-4';}
 function isMR(g){return isMd(g.d);}
 function wkN(M){var p=mdGap(M,-1);return Math.max(1,Math.min(6,p-1));} // maç öncesi döngü: önceki maçtan sonraki gün .. maçtan 1 gün önce (en fazla 6 gün)
-function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}return ch;}
+function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}
 function mdDel(d){db.mdExtra=mdX().filter(function(e){return e!==d;});save();render();}
 function mdPanel(){if(STAFF||ROLE!=='coach')return '';var x=mdX();return '<div class="grp" style="margin-top:14px"><b>Maç günü</b><p class="dim" style="margin:4px 0 8px">Normalde çarşamba. Bir hafta farklı güne alınırsa tarihini ekle, o haftanın günleri (MD+1, MD-3 vb.) ona göre kayar.</p><div class="row" style="gap:6px"><input type="date" id="md-x" aria-label="Maç tarihi"><button class="btn small" onclick="mdAdd()">Ekle</button></div>'+(x.length?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">'+x.map(function(d){return '<span class="pst"><b>'+esc(trDate(d))+'</b> <button class="item" style="padding:0 4px;border:0;display:inline" aria-label="Sil" onclick="mdDel(\''+d+'\')">✕</button></span>';}).join('')+'</div>':'')+'</div>';}
@@ -2218,7 +2220,7 @@ function xlPrep(){
     if(!nm)return;
     var pr=xlMap.p>=0?String(r[xlMap.p]||'').trim():'',pos=pr?normPos(pr):'',yr=xlMap.y>=0?parseYear(r[xlMap.y]):null,k=trKey(nm);
     var st=seen[k]?'dup':'new';seen[k]=1;
-    out.push({n:nm,p:pos||'Orta saha',y:yr,st:st,unk:(pr&&pos===null)?pr:'',nopos:!pr});
+    out.push({n:String(nm).toLocaleUpperCase('tr'),p:pos||'Orta saha',y:yr,st:st,unk:(pr&&pos===null)?pr:'',nopos:!pr});
   });
   return out;
 }
@@ -2353,7 +2355,7 @@ M.hopAsym=['Tek bacak hop asimetrisi','%','low',1];
 })();
 function fold(t){return String(t==null?'':t).toLocaleLowerCase('tr').replace(/ı/g,'i').replace(/ç/g,'c').replace(/ğ/g,'g').replace(/ö/g,'o').replace(/ş/g,'s').replace(/ü/g,'u').replace(/[^a-z0-9]/g,'');}
 function nTok(s){var t=String(s==null?'':s).replace(/\s+/g,' ').trim();if(!t)return [];var seen={},o=[];t.split(' ').forEach(function(w){var f=fold(w);if(f&&!seen[f]){seen[f]=1;o.push(f);}});return o;}
-function nTitle(s){var seen={};return String(s).replace(/\s+/g,' ').trim().split(' ').filter(function(w){var f=fold(w);if(!f||seen[f])return false;seen[f]=1;return true;}).map(function(w){var l=w.toLocaleLowerCase('tr');return l.charAt(0).toLocaleUpperCase('tr')+l.slice(1);}).join(' ');}
+function nTitle(s){var seen={};return String(s).replace(/\s+/g,' ').trim().split(' ').filter(function(w){var f=fold(w);if(!f||seen[f])return false;seen[f]=1;return true;}).map(function(w){return w.toLocaleUpperCase('tr');}).join(' ');}
 function tokSub(a,b){return a.every(function(x){return b.some(function(y){return y===x||(x.length<y.length&&y.indexOf(x)===0);});});}
 function nMatch(a,b){return tokSub(a,b)||tokSub(b,a);}
 function cel(r,i){return r&&r[i]!=null?r[i]:'';}
@@ -2775,7 +2777,7 @@ function vTools(){
 var posOpen=false;
 function editAth(id,f,v,nr){
   var a=ath(id);if(!a)return;
-  if(f==='n'){v=String(v).replace(/\s+/g,' ').trim();if(!v){toast('Ad boş olamaz.');render();return;}a.n=v;}
+  if(f==='n'){v=String(v).replace(/\s+/g,' ').trim();if(!v){toast('Ad boş olamaz.');render();return;}a.n=v.toLocaleUpperCase('tr');}
   else if(f==='p'){a.p=v;}
   else if(f==='b'){if(!v)return;a.bd=v;a.y=parseInt(v.slice(0,4),10);}
   save();if(!nr)render();toast('Kaydedildi');
@@ -2800,7 +2802,7 @@ vProfile=function(){
 };
 
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}
@@ -5243,7 +5245,7 @@ async function installApp(){
 
 // Saha sayfası teması: her çizimde en dış katmanda aç/kapat
 var _rdSl=render;
-render=function(){try{var on=ROLE==='coach'&&!STAFF&&view==='saha';document.documentElement.classList.toggle('sl-on',on);document.getElementById('app').classList.toggle('sl',on);}catch(e){}return _rdSl.apply(this,arguments);};
+render=function(){try{var WV2=['gps','rep','rpt','team','load','matches','flow','athletes','goals','targets','hiit','prev','gpsup'];document.getElementById('app').classList.toggle('wide',WV2.indexOf(view)>-1);}catch(e){}try{var on=ROLE==='coach'&&!STAFF&&view==='saha';document.documentElement.classList.toggle('sl-on',on);document.getElementById('app').classList.toggle('sl',on);}catch(e){}return _rdSl.apply(this,arguments);};
 
 boot();
 

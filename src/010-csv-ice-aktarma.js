@@ -33,7 +33,7 @@ function doImport(){
   imp.rows.slice(1).forEach(function(r){
     var nm=(r[mp.ath]||'').trim(),d=pDate(r[mp.date]);if(!nm||!d){skip++;return;}
     var a=db.athletes.find(function(x){return x.n.toLowerCase()===nm.toLowerCase()});
-    if(!a){a={id:uid(),n:nm,p:'Orta saha',y:null};db.athletes.push(a);made++;}
+    if(!a){a={id:uid(),n:String(nm).toLocaleUpperCase('tr'),p:'Orta saha',y:null};db.athletes.push(a);made++;}
     var g={id:uid(),a:a.id,d:d};['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min'].forEach(function(k){if(mp[k]>=0){var v=pNum(r[mp[k]]);if(v!=null)g[k]=v;}});
     db.gps=db.gps.filter(function(x){return !(x.a===a.id&&x.d===d)});db.gps.push(g);ok++;
   });

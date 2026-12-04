@@ -2,7 +2,7 @@
 var posOpen=false;
 function editAth(id,f,v,nr){
   var a=ath(id);if(!a)return;
-  if(f==='n'){v=String(v).replace(/\s+/g,' ').trim();if(!v){toast('Ad boş olamaz.');render();return;}a.n=v;}
+  if(f==='n'){v=String(v).replace(/\s+/g,' ').trim();if(!v){toast('Ad boş olamaz.');render();return;}a.n=v.toLocaleUpperCase('tr');}
   else if(f==='p'){a.p=v;}
   else if(f==='b'){if(!v)return;a.bd=v;a.y=parseInt(v.slice(0,4),10);}
   save();if(!nr)render();toast('Kaydedildi');

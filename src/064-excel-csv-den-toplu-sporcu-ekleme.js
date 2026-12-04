@@ -35,7 +35,7 @@ function xlPrep(){
     if(!nm)return;
     var pr=xlMap.p>=0?String(r[xlMap.p]||'').trim():'',pos=pr?normPos(pr):'',yr=xlMap.y>=0?parseYear(r[xlMap.y]):null,k=trKey(nm);
     var st=seen[k]?'dup':'new';seen[k]=1;
-    out.push({n:nm,p:pos||'Orta saha',y:yr,st:st,unk:(pr&&pos===null)?pr:'',nopos:!pr});
+    out.push({n:String(nm).toLocaleUpperCase('tr'),p:pos||'Orta saha',y:yr,st:st,unk:(pr&&pos===null)?pr:'',nopos:!pr});
   });
   return out;
 }

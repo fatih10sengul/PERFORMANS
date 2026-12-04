@@ -17,7 +17,7 @@ async function installApp(){
 
 // Saha sayfası teması: her çizimde en dış katmanda aç/kapat
 var _rdSl=render;
-render=function(){try{var on=ROLE==='coach'&&!STAFF&&view==='saha';document.documentElement.classList.toggle('sl-on',on);document.getElementById('app').classList.toggle('sl',on);}catch(e){}return _rdSl.apply(this,arguments);};
+render=function(){try{var WV2=['gps','rep','rpt','team','load','matches','flow','athletes','goals','targets','hiit','prev','gpsup'];document.getElementById('app').classList.toggle('wide',WV2.indexOf(view)>-1);}catch(e){}try{var on=ROLE==='coach'&&!STAFF&&view==='saha';document.documentElement.classList.toggle('sl-on',on);document.getElementById('app').classList.toggle('sl',on);}catch(e){}return _rdSl.apply(this,arguments);};
 
 boot();
 
