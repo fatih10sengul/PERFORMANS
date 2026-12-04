@@ -32,7 +32,7 @@ function noTestBlock(){ // Testler
 var _vtRk=vTeam;vTeam=function(){return _vtRk()+noTestBlock();};
 
 function vHome(){
-  var h='<div class="hero"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>';
+  var h='<div class="hero hhero"><div class="cap"><h1>Fethiyespor</h1><p class="sub">'+trDate(today())+'</p></div></div>';
   var cs=[],act=db.athletes.filter(function(a){return !a.arch;});
   if(mnCan('survey')){
     var td=today(),seen={};SV().forEach(function(x){if(x.d===td)seen[x.a]=1;});
@@ -199,7 +199,7 @@ vMe=function(){
   if(meSec==='home'){
     var sub={prog:'Bugünkü egzersizler',survey:'Anketini doldur',tests:'Son test sonuçların',gps:'Son 7 gün özeti',matches:'Maç istatistiklerin'};
     var lab={prog:'Programım',survey:'Günlük anket',tests:'Testlerim',gps:'GPS özetim',matches:'Maçlarım'};
-    return '<div class="hero" style="margin-bottom:16px"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>'+top+'<div class="hgrid">'+Object.keys(lab).filter(function(k){return ok.indexOf(k)>-1;}).map(function(k){return '<button type="button" class="hcard" onclick="mnGo(\''+k+'\')"><b style="font-size:17px">'+lab[k]+'</b></button>';}).join('')+'</div>';
+    return '<div class="hero hhero"><div class="cap"><h1>Fethiyespor</h1><p class="sub">'+trDate(today())+'</p></div></div>'+top+'<div class="hgrid">'+Object.keys(lab).filter(function(k){return ok.indexOf(k)>-1;}).map(function(k){return '<button type="button" class="hcard" onclick="mnGo(\''+k+'\')"><b style="font-size:17px">'+lab[k]+'</b></button>';}).join('')+'</div>';
   }
   var a=ath(ME);
   return '<h1 style="margin-bottom:0">'+esc(a.n.split(' ')[0])+'</h1>'+(secs[meSec]||'<div class="empty"><p>Bu bölüm için henüz veri yok.</p></div>');
