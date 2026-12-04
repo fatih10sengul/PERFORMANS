@@ -9,7 +9,7 @@ function athRep(a){
   h+='</tbody></table><div style="margin-top:10px">'+radar([a.id],['#0E7A55'],'#12212B','#C9D3D8')+'</div>';
   var e=ewma(a.id,'td');
   if(e){var b=band(e);h+='<h2>Yük ve risk</h2><table><thead><tr><th>Yük ölçüsü</th><th>Akut</th><th>Kronik</th><th>ACWR</th><th>Durum</th></tr></thead><tbody>';
-    Object.keys(LK).forEach(function(k){var x=ewma(a.id,k);if(!x||x.r==null)return;var bb=band(x);h+='<tr><td>'+LK[k][0]+'</td><td>'+n0(x.ac)+'</td><td>'+n0(x.ch)+'</td><td>'+x.r.toFixed(2)+'</td><td class="'+bcls(bb[1])+'">'+bb[0]+'</td></tr>';});
+    Object.keys(LK).forEach(function(k){var x=ewma(a.id,k);if(!x||x.r==null)return;var bb=band(x);h+='<tr><td>'+LK[k][0]+'</td><td>'+n0(x.ac)+'</td><td>'+n0(x.ch)+'</td><td>'+(x.n<28?'-':x.r.toFixed(2))+'</td><td class="'+bcls(bb[1])+'">'+bb[0]+'</td></tr>';});
     h+='</tbody></table><div style="margin-top:10px">'+barsC(e.days,'#0E7A55')+'<div class="m">Günlük Total Distance, son 28 gün (koyu çubuklar son 7 gün)</div></div>';
     var rs=db.gps.filter(function(g){return g.a===a.id}).sort(function(x,y){return x.d<y.d?1:-1});rs=rs.filter(function(g){return g.d>=dAdd(wkStartOf(rs[0].d),-7)});
     h+='<h2>Son GPS seansları</h2>'+gtab(rs)+'<div class="m" style="margin-top:4px">Hafta satırı: yük değerleri toplam, HRV ve Avg HR ortalama, Max Speed haftanın en yükseği.</div>';}
@@ -17,7 +17,7 @@ function athRep(a){
 }
 function teamRep(){
   var h=RS+'<div class="r"><h1>Takım raporu</h1><div class="m">'+db.athletes.length+' sporcu · Rapor tarihi '+trDate(today())+'</div><h2>Yük ve risk (Total Distance)</h2><table><thead><tr><th>Sporcu</th><th>Akut</th><th>Kronik</th><th>ACWR</th><th>Durum</th></tr></thead><tbody>';
-  act().map(function(a){return {a:a,e:ewma(a.id,'td')}}).filter(function(r){return r.e&&r.e.r!=null}).sort(function(x,y){return y.e.r-x.e.r}).forEach(function(r){var b=band(r.e);h+='<tr><td>'+esc(r.a.n)+'</td><td>'+n0(r.e.ac)+'</td><td>'+n0(r.e.ch)+'</td><td>'+r.e.r.toFixed(2)+'</td><td class="'+bcls(b[1])+'">'+b[0]+'</td></tr>';});
+  act().map(function(a){return {a:a,e:ewma(a.id,'td')}}).filter(function(r){return r.e&&r.e.r!=null}).sort(function(x,y){return y.e.r-x.e.r}).forEach(function(r){var b=band(r.e);h+='<tr><td>'+esc(r.a.n)+'</td><td>'+n0(r.e.ac)+'</td><td>'+n0(r.e.ch)+'</td><td>'+(r.e.n<28?'-':r.e.r.toFixed(2))+'</td><td class="'+bcls(b[1])+'">'+b[0]+'</td></tr>';});
   h+='</tbody></table><h2>Test özeti (son değerler)</h2><table><thead><tr><th>Ölçüm</th><th>Takım ortalaması</th><th>En iyi</th></tr></thead><tbody>';
   T.forEach(function(g){g.m.forEach(function(k){var v=act().map(function(a){return {a:a,v:lastV(a.id,k)}}).filter(function(x){return x.v!=null});if(!v.length)return;var mean=v.reduce(function(s,x){return s+x.v},0)/v.length,bs=v.slice().sort(function(x,y){return M[k][2]==='low'?x.v-y.v:y.v-x.v})[0];h+='<tr><td>'+M[k][0]+'</td><td>'+fmt(k,mean)+' '+M[k][1]+'</td><td>'+(M[k][2]==='none'?'-':esc(bs.a.n)+' ('+fmt(k,bs.v)+')')+'</td></tr>';});});
   var ds=db.gps.map(function(g){return g.d}).sort();

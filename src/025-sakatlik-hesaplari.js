@@ -14,7 +14,7 @@ function injCalc(a){
   var es=ewmaSeries(a.id,'td'),ch0=chAt(a.id,'td',d0),lastE=es.length?es[es.length-1]:null;
   if(ch0!=null&&lastE&&lastE.d>d0){var rr=lastE.ch/ch0;crit.push({n:'Kronik yük (Total Distance)',cur:'%'+Math.round(rr*100)+' (yaralanma öncesine göre)',tg:'%85 ve üzeri',ok:rr>=.85});}
   else crit.push({n:'Kronik yük (Total Distance)',cur:'-',tg:'%85 ve üzeri',ok:null});
-  if(lastE&&lastE.d>d0&&lastE.r!=null)crit.push({n:'Güncel ACWR',cur:lastE.r.toFixed(2),tg:'1,30 ve altı',ok:lastE.r<=1.3});else crit.push({n:'Güncel ACWR',cur:'-',tg:'1,30 ve altı',ok:null});
+  if(lastE&&lastE.d>d0&&lastE.r!=null&&es.length>=28)crit.push({n:'Güncel ACWR',cur:lastE.r.toFixed(2),tg:'1,30 ve altı',ok:lastE.r<=1.3});else crit.push({n:'Güncel ACWR',cur:'-',tg:'1,30 ve altı',ok:null});
   return {crit:crit,ch0:ch0};
 }
 function planTable(a,rep){
