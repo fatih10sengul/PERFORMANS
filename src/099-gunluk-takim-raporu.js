@@ -9,6 +9,7 @@ function pFind(a){
   if(pains.length){var ks=[];pains.forEach(function(p){if(p.k){var lb=regLabel(p.k);if(ks.indexOf(lb)<0)ks.push(lb);}});f.push('Ağrı bildirimi '+mx+'/10'+(ks.length?' ('+ks.slice(0,2).join(', ')+')':''));}
   if(rv!=null&&rv>1.45)f.push('Yük oranı yüksek (ACWR '+rv.toFixed(2).replace('.',',')+') → bu hafta yükü gözden geçir');
   else if(rv!=null&&rv<0.8)f.push('Eksik yük (ACWR '+rv.toFixed(2).replace('.',',')+') → yük hedefini artır');
+  var rdy=readiness(a.id);if(rdy&&rdy.score<65)f.push('Hazır-olma düşük ('+rdy.score+'/100)'+(rdy.score<50?' → bugün yükü azalt':''));
   var seen=false;SV().forEach(function(x){if(x.a===a.id&&x.d===td)seen=true;});
   if(!seen)f.push('Bugün anket doldurmadı');
   return {f:f,e:e,rv:rv};

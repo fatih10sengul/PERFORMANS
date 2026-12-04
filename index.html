@@ -1114,7 +1114,7 @@ function vPrev(){
   if(p.prog){any=true;var dt=dayDate(prevDay),ex=exFor(a,prevDay),dd=P()[prevDay],dn=ex.filter(function(e){return DN()[a.id+'|'+dt+'|'+e.id]}).length;
     body=dayTabs(prevDay,'setPV')+(dd&&dd.title?'<p class="dim" style="margin:0 0 6px">'+esc(dd.title)+'</p>':'')+(ex.length?ex.map(function(e){return '<div class="rank"><div class="top"><label class="chk" style="margin:0"><input type="checkbox" '+(DN()[a.id+'|'+dt+'|'+e.id]?'checked':'')+' onchange="toggleDone(\''+a.id+'\',\''+dt+'\',\''+e.id+'\')"><span>'+esc(e.n)+'</span></label>'+vidLink(e)+'</div><div class="dim" style="margin-left:32px">'+((e.sets?esc(e.sets)+(e.reps?' x ':''):'')+(e.reps?esc(e.reps):(e.sets?'':'-')))+(e.note?', '+esc(e.note):'')+'</div></div>'}).join('')+'<p class="dim" style="margin:8px 0 0">'+dn+' / '+ex.length+' tamamlandı</p>':'<p class="dim">'+DF[prevDay]+' için program yok.</p>');
     h+=sec('Programım ('+DF[prevDay]+')',body);}
-  if(p.survey){any=true;h+=sec('Günlük anket',surveyForm(a));}
+  if(p.survey){any=true;h+=sec('Günlük anket',surveyForm(a));var rr=readiness(a.id);if(rr){var rb=rdyBand(rr.score);h+=sec('Hazır-olma skorum','<div class="m" style="grid-template-columns:1fr auto"><div class="l"><span class="chip '+rb[1]+'">'+rb[0]+'</span> <span class="dim">'+trDate(rr.d)+'</span></div><div class="v"><span class="num">'+rr.score+'</span><small>/100</small></div></div>');}}
   if(p.tests){any=true;var rows='';T.forEach(function(g){g.m.forEach(function(k){if(typeof hideK==='function'&&hideK(k))return;var sr=series(a.id,k);if(!sr.length)return;var l=sr[sr.length-1];rows+='<div class="m" style="grid-template-columns:1fr auto"><div class="l">'+M[k][0]+'<br><span class="dim">'+trDate(l.d)+'</span></div><div class="v"><span class="num" style="font-size:26px">'+fmt(k,l.v)+'</span><small>'+M[k][1]+'</small></div></div>'});});h+=sec('Testlerim',(rows||'<p class="dim">Henüz test sonucu yok.</p>')+(typeof histTable==='function'?histTable(a,80,false,true):''));}
   if(p.gps){any=true;var lg2=db.gps.filter(function(g){return g.a===a.id}).sort(function(x,y){return x.d<y.d?1:-1}),l7=lg2.filter(function(g){return dnum(g.d)>dnum(today())-7&&g.td!=null}).reduce(function(x,g){return x+g.td},0);
     h+=sec('GPS özetim',lg2.length?'<p style="margin:6px 0">Son 7 günde Total Distance: <b>'+n0(l7)+' m</b></p>'+gtab(lg2.slice(0,3)):'<p class="dim">Henüz GPS verisi yok.</p>');}
@@ -4937,6 +4937,7 @@ function pFind(a){
   if(pains.length){var ks=[];pains.forEach(function(p){if(p.k){var lb=regLabel(p.k);if(ks.indexOf(lb)<0)ks.push(lb);}});f.push('Ağrı bildirimi '+mx+'/10'+(ks.length?' ('+ks.slice(0,2).join(', ')+')':''));}
   if(rv!=null&&rv>1.45)f.push('Yük oranı yüksek (ACWR '+rv.toFixed(2).replace('.',',')+') → bu hafta yükü gözden geçir');
   else if(rv!=null&&rv<0.8)f.push('Eksik yük (ACWR '+rv.toFixed(2).replace('.',',')+') → yük hedefini artır');
+  var rdy=readiness(a.id);if(rdy&&rdy.score<65)f.push('Hazır-olma düşük ('+rdy.score+'/100)'+(rdy.score<50?' → bugün yükü azalt':''));
   var seen=false;SV().forEach(function(x){if(x.a===a.id&&x.d===td)seen=true;});
   if(!seen)f.push('Bugün anket doldurmadı');
   return {f:f,e:e,rv:rv};
@@ -5091,6 +5092,66 @@ function migGps(){
 var _permX=perm;
 perm=function(a){var p=_permX(a);p.load=false;return p;};
 CAT=CAT.filter(function(c){return c[0]!=='load';});
+
+// ---- Günlük hazır-olma skoru ve CMJ (nöromüsküler) yorgunluk takibi
+function rdyScore(s){
+  var parts=[],sum=0,wsum=0;
+  function add(lbl,val,w,txt){val=Math.max(0,Math.min(100,val));parts.push([lbl,Math.round(val),txt]);sum+=val*w;wsum+=w;}
+  if(s.sleep!=null&&isFinite(s.sleep))add('Uyku',(s.sleep-4)/4*100,0.25,String(s.sleep).replace('.',',')+' sa');
+  if(s.fat!=null)add('Yorgunluk',(10-s.fat)/9*100,0.30,s.fat+'/10');
+  if(s.sore!=null)add('Kas ağrısı',(10-s.sore)/9*100,0.25,s.sore+'/10');
+  var mp=0,hasP=(s.pain||[]).length;(s.pain||[]).forEach(function(p){if(p.v>mp)mp=p.v;});
+  add('Ağrı',hasP?(10-mp)/9*100:100,0.20,hasP?mp+'/10':'yok');
+  if(!wsum)return null;
+  return {score:Math.round(sum/wsum),parts:parts};
+}
+function readiness(aid){
+  var lim=dnum(today())-2,best=null;
+  SV().forEach(function(x){if(x.a!==aid||dnum(x.d)<lim)return;if(!best||x.d>best.d||(x.d===best.d&&(x.ct||'')>(best.ct||'')))best=x;});
+  if(!best)return null;
+  var r=rdyScore(best);if(r)r.d=best.d;return r;
+}
+function rdyBand(sc){
+  if(sc==null)return ['Anket yok','c-na'];
+  if(sc>=80)return ['İyi','c-ok'];
+  if(sc>=65)return ['Orta','c-warn'];
+  return ['Düşük','c-bad'];
+}
+function rdyBlock(a){
+  var r=readiness(a.id),h='<div class="grp"><h2>Günlük hazır-olma</h2>';
+  if(!r)return h+'<p class="dim">Son 3 günde anket yok.</p></div>';
+  var bd=rdyBand(r.score);
+  h+='<div class="m" style="grid-template-columns:1fr auto"><div class="l">Hazır-olma skoru<br><span class="chip '+bd[1]+'">'+bd[0]+'</span> <span class="dim">'+trDate(r.d)+'</span></div><div class="v"><span class="num">'+r.score+'</span><small>/100</small></div></div>';
+  h+='<div class="tw"><table class="tb" style="min-width:280px"><tbody>'+r.parts.map(function(p){return '<tr><td>'+p[0]+'</td><td class="dim">'+p[2]+'</td><td style="text-align:right">'+p[1]+'</td></tr>';}).join('')+'</tbody></table></div>';
+  return h+'<p class="dim" style="margin:6px 0 0">Uyku, yorgunluk, kas ağrısı ve ağrı bildiriminden ağırlıklı ortalama (100 = en hazır).</p></div>';
+}
+function cmjFx(aid){
+  var s=series(aid,'cmjH');
+  if(s.length<3)return null;
+  var vals=s.map(function(p){return p.v;}).sort(function(x,y){return y-x;}),top=vals.slice(0,3);
+  var base=top.reduce(function(x,y){return x+y;},0)/top.length,last=s[s.length-1];
+  return {s:s,last:last,base:base,pct:last.v/base*100};
+}
+function cmjBand(pct){
+  if(pct>=97)return ['Taze','c-ok'];
+  if(pct>=90)return ['Hafif düşüş','c-warn'];
+  return ['Belirgin düşüş','c-bad'];
+}
+function cmjBlock(a){
+  var c=cmjFx(a.id);if(!c)return '';
+  var bd=cmjBand(c.pct),h='<div class="grp"><h2>Nöromüsküler hazır-olma (CMJ)</h2>';
+  h+='<div class="m" style="grid-template-columns:1fr auto"><div class="l">Son CMJ, taban değere göre<br><span class="chip '+bd[1]+'">'+bd[0]+'</span> <span class="dim">'+trDate(c.last.d)+'</span></div><div class="v"><span class="num">%'+Math.round(c.pct)+'</span></div></div>';
+  h+='<div style="padding:10px 0">'+lc({series:[{color:'var(--accent)',pts:c.s.map(function(p){return [dnum(p.d),p.v];}),dots:true}],hline:c.base,dec:1,xl:[trDate(c.s[0].d),trDate(c.last.d)],label:'CMJ yükseklik eğilimi'})+'</div>';
+  h+='<p class="dim" style="margin:0">Kesik çizgi: en iyi 3 ölçümün ortalaması (taban). Tabanın %90 altı nöromüsküler yorgunluk işaretidir. Son ölçüm: '+fmt('cmjH',c.last.v)+' '+M.cmjH[1]+'.</p></div>';
+  return h;
+}
+var _vpRdy=vProfile;
+vProfile=function(){
+  var h=_vpRdy();if(view!=='profile')return h;
+  var a=db.athletes.find(function(x){return x.id===selA;});if(!a)return h;
+  var ins=rdyBlock(a)+cmjBlock(a);
+  return h.indexOf('<div class="grp">')>-1?h.replace('<div class="grp">',ins+'<div class="grp">'):h+ins;
+};
 
 // ---- Rapor: Günlük ve Haftalık sekmeleri, PDF
 
