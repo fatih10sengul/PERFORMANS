@@ -1,6 +1,6 @@
 
 // ===== Faz 3: çarşamba maçı, yeni GPS alanları, karşılaştırma, PDF =====
-LK.acc=['ACC',''];LK.dec=['DEC',''];LK.rs=['Repeated Sprint (RS)',''];
+LK.acc=['ACC',''];LK.dec=['DEC',''];LK.rs=['Sprint sayısı',''];
 function byname(a,b){return a.n.localeCompare(b.n,'tr');}
 var _ld5=loadDemo;
 loadDemo=function(){
