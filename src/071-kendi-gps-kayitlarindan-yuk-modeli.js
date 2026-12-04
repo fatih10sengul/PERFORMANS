@@ -1,5 +1,5 @@
 // ---- Kendi GPS kayıtlarından yük modeli
-var SAHAK=[['td','Toplam mesafe','m'],['hsr','Yüksek hızlı koşu (HSR)','m'],['spr','Sprint','m'],['pl','Kas yükü',''],['acc','İvmelenme (>3 m/s²)','adet'],['dec','Yavaşlama (>3 m/s²)','adet']];
+var SAHAK=[['td','Toplam mesafe','m'],['hsr','Yüksek hızlı koşu (HSR)','m'],['spr','Sprint','m'],['pl','PL',''],['acc','İvmelenme (>3 m/s²)','adet'],['dec','Yavaşlama (>3 m/s²)','adet']];
 function sahaPts(){
   var D=(typeof db!=='undefined'&&db&&db.drills)||[],o=[];
   D.forEach(function(d){if(!d||!d.p||!d.p.length)return;try{var c=drillCalc(d);if(c.apo&&c.min)o.push({apo:c.apo,gk:!!d.gk,s:c.sums});}catch(e){}});
