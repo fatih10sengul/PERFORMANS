@@ -254,7 +254,7 @@ function gpsRep(){
   var rows=db.gps.filter(function(g){return g.d===gpsDate;}).map(function(g){return {a:ath(g.a),g:g};}).filter(function(r){return r.a;});
   rows.sort(function(x,y){return (y.g.td||0)-(x.g.td||0);});
   var K=['td','hsr','spr','pl','acc','dec','rs','hrv','hr','vm','min'];
-  var L={td:'Total Dist. (m)',hsr:'HSR (m)',spr:'Sprint (m)',pl:'Kas yükü',acc:'ACC',dec:'DEC',rs:'Sprint sayısı',hrv:'HRV',hr:'Ort. HR',vm:'Maks hız',min:'Dk'};
+  var L={td:'Total Dist. (m)',hsr:'HSR (m)',spr:'Sprint (m)',pl:'PL',acc:'ACC',dec:'DEC',rs:'Sprint sayısı',hrv:'HRV',hr:'Ort. HR',vm:'Maks hız',min:'Dk'};
   var f=function(k,v){return v==null?'-':k==='vm'?Number(v).toFixed(1).replace('.',','):n0(v);};
   var use=K.filter(function(k){return rows.some(function(r){return r.g[k]!=null;});});
   var avg=function(k){var v=rows.filter(function(r){return r.g[k]!=null;}).map(function(r){return r.g[k];});return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;};
@@ -264,7 +264,7 @@ function gpsRep(){
     '<tr style="font-weight:600"><td>Takım ortalaması</td>'+use.map(function(k){return '<td>'+f(k,avg(k))+'</td>';}).join('')+'</tr>'+
     rows.map(function(r){return '<tr><td>'+esc(r.a.n)+'</td>'+use.map(function(k){return '<td>'+f(k,r.g[k])+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>'+
     (ms.length&&ms.length<db.athletes.length?'<div class="m" style="margin-top:10px">Bu gün verisi olmayan: '+ms.map(function(a){return esc(a.n);}).join(', ')+'</div>':'')+
-    '<div class="ft">HSR: yüksek hızlı koşu, Kas yükü: Polar muscle load, ACC/DEC: ivmelenme ve yavaşlama sayısı, Sprint sayısı: Polar sprint sayısı, HRV: rMSSD (ms). FETHİYESPOR U19 performans paneli.</div></div>';
+    '<div class="ft">HSR: yüksek hızlı koşu, PL: kas yükü (Polar muscle load), ACC/DEC: ivmelenme ve yavaşlama sayısı, Sprint sayısı: Polar sprint sayısı, HRV: rMSSD (ms). FETHİYESPOR U19 performans paneli.</div></div>';
 }
 function gpsPdf(){
   if(!gpsDate||!db.gps.some(function(g){return g.d===gpsDate;})){toast('Bu gün için GPS verisi yok.');return;}

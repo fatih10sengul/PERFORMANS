@@ -21,12 +21,8 @@ function vRep(){
   h+=rGps()+'<h2 style="margin:22px 0 8px">Durum ve anket</h2>';
   h+='<div class="ptiles hsm rep4">'+[['m','Müdahale',cnt.m],['i','İzle',cnt.i],['h','Hazır',cnt.h],['s','Sakat',cnt.s]].map(function(c){return '<div class="ptile" style="--st:'+PSTAT[c[0]][1]+';cursor:default"><span class="pt-no">'+c[2]+'</span><span class="pt-nm">'+c[1].toUpperCase()+'</span></div>';}).join('')+'</div>';
   h+='<p class="dim" style="margin:6px 0 0">Veri güveni: '+full+'/'+act.length+' oyuncuda 28+ günlük GPS verisi var.</p>';
-  var pri=L.filter(function(x){return x.s!=='h';}).sort(function(x,y){return PSTAT[x.s][2]-PSTAT[y.s][2]||pSur(x.a).localeCompare(pSur(y.a),'tr');});
-  h+='<div class="grp" style="margin-top:16px"><h2 style="margin:0 0 8px">Öncelikli oyuncular</h2>';
-  if(!pri.length)h+='<p class="dim">Bugün öncelikli oyuncu yok.</p>';
-  h+=pri.map(function(x){return '<button type="button" class="rrow" style="--st:'+PSTAT[x.s][1]+'" onclick="pCard(\''+x.a.id+'\')"><span class="rr-no">'+esc(J[x.a.id]||pIni(x.a))+'</span><span class="rr-b"><b>'+esc(x.a.n)+'</b><i class="rr-s">'+PSTAT[x.s][0]+'</i>'+(x.r.f.length?'<span class="rr-f">'+x.r.f.map(esc).join('<br>')+'</span>':'')+'</span></button>';}).join('');
   var hz=L.filter(function(x){return x.s==='h';}).sort(function(x,y){return pSur(x.a).localeCompare(pSur(y.a),'tr');});
-  h+='</div><div class="grp" style="margin-top:16px"><h2 style="margin:0 0 8px">Hazır · '+hz.length+'</h2><p class="dim" style="margin:0 0 8px">'+hz.map(function(x){return esc(x.a.n);}).join(' · ')+'</p>';
+  h+='<div class="grp" style="margin-top:16px"><h2 style="margin:0 0 8px">Hazır · '+hz.length+'</h2><p class="dim" style="margin:0 0 8px">'+hz.map(function(x){return esc(x.a.n);}).join(' · ')+'</p>';
   var miss=hz.filter(function(x){return x.r.f.some(function(t){return t.indexOf('anket')>-1;});});
   if(miss.length)h+='<p class="dim" style="margin:0">Bugün anket doldurmayan: '+miss.map(function(x){return esc(pSur(x.a));}).join(', ')+'</p>';
   return h+'</div>';
