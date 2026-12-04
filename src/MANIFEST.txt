@@ -92,7 +92,7 @@
 092-maclar-sporcu-tablosu-pdf.js
 093-vucut-haritasi-kas-cizimi-hazir-gorsel-u.js
 094-kulup-renkleri-lacivert-kirmizi-beyaz-ve.js
-095-sayfa-zemini-taktik-tahtasi-gorseli.js
+095-sayfa-zemini-kosan-oyuncu-gorseli-ust-al.js
 096-geri-tusu-ve-telefonun-geri-hareketi.js
 097-sporcu-kutucuklari-ana-ekran-forma-numar.js
 098-oyuncu-forma-karti.js
@@ -101,9 +101,10 @@
 101-bildirim-web-push.js
 102-gps-gunleri-herkese-acik-acwr-sporcu-ekr.js
 103-gunluk-hazir-olma-skoru-ve-cmj-noromusku.js
-104-rapor-gunluk-ve-haftalik-sekmeleri-pdf.js
-105-rapor-gunluk-gps-tablosu-ve-haftalik-mut.js
-106-overload-haftasi-yumusatildi-gunluk-plan.js
-107-yumusak-sayfa-gecisleri.js
-108-uygulama-olarak-yukleme-pwa.js
-109-html.html
+104-mikro-animasyonlar-fare-uzerine-gelince-.js
+105-rapor-gunluk-ve-haftalik-sekmeleri-pdf.js
+106-rapor-gunluk-gps-tablosu-ve-haftalik-mut.js
+107-overload-haftasi-yumusatildi-gunluk-plan.js
+108-yumusak-sayfa-gecisleri.js
+109-uygulama-olarak-yukleme-pwa.js
+110-html.html
