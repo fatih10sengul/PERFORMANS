@@ -92,7 +92,7 @@
 092-maclar-sporcu-tablosu-pdf.js
 093-vucut-haritasi-kas-cizimi-hazir-gorsel-u.js
 094-kulup-renkleri-lacivert-kirmizi-beyaz-ve.js
-095-sayfa-zemini-kosan-oyuncu-gorseli-ust-al.js
+095-sayfa-zemini-kosan-oyuncu-gorseli-telefo.js
 096-geri-tusu-ve-telefonun-geri-hareketi.js
 097-sporcu-kutucuklari-ana-ekran-forma-numar.js
 098-oyuncu-forma-karti.js
