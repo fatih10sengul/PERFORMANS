@@ -1,6 +1,6 @@
 
 // ===== Faz 12: maç dakikası, 90 dk normalizasyonu, pozisyon referansı =====
-var P90K=['td','hsr','spr','acc','dec','hml'];
+var P90K=['td','hsr','spr','acc','dec','pl'];
 function normOn(){return db.refNorm!==false;}
 function minTh(){return db.minTh>0?db.minTh:45;}
 function setNorm(v){db.refNorm=(v==='on');save();render();}
@@ -80,10 +80,10 @@ function matchCard(date){
   var rows=db.gps.filter(function(g){return g.d===date&&ath(g.a)}).sort(function(x,y){return (y.td||0)-(x.td||0)});
   var anyMin=db.gps.some(hasMin);
   var h='<div class="grp"><h2>Maç dakikaları: '+dlabel(date)+'</h2>';
-  h+='<div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Dk</th><th>Total Dist.</th><th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th><th>HML / 90</th></tr></thead><tbody>';
+  h+='<div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Dk</th><th>Total Dist.</th><th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th><th>Kas yükü / 90</th></tr></thead><tbody>';
   rows.forEach(function(g){var ok=hasMin(g),a=ath(g.a);
     function c(k){return '<td>'+(ok&&g[k]!=null?n0(g[k]/g.min*90):'-')+'</td>'}
-    h+='<tr><td>'+esc(a.n)+'</td><td><input type="number" min="0" max="130" inputmode="numeric" value="'+(ok?g.min:'')+'" placeholder="dk" aria-label="'+esc(a.n)+' dakika" style="width:64px;padding:6px" onchange="setMin(\''+g.id+'\',this.value)"></td><td>'+n0(g.td)+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+c('hml')+'</tr>';});
+    h+='<tr><td>'+esc(a.n)+'</td><td><input type="number" min="0" max="130" inputmode="numeric" value="'+(ok?g.min:'')+'" placeholder="dk" aria-label="'+esc(a.n)+' dakika" style="width:64px;padding:6px" onchange="setMin(\''+g.id+'\',this.value)"></td><td>'+n0(g.td)+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+c('pl')+'</tr>';});
   h+='</tbody></table></div><p class="dim" style="margin-top:8px">Oynanan dakikayı yaz, 90 dakikaya çevrilen değerler yanında görünür. CSV içe aktarırken "Süre (dakika)" sütununu eşleştirirsen dakikalar kendiliğinden gelir.</p>';
   // sezon dakikaları
   var st=db.athletes.map(function(a){var ms=mrecs(a.id),mm=ms.filter(hasMin);return {a:a,n:ms.length,k:mm.length,t:mm.reduce(function(s,g){return s+g.min},0)}}).filter(function(r){return r.n}).sort(function(x,y){return y.t-x.t});
@@ -91,7 +91,7 @@ function matchCard(date){
   // pozisyon referansı
   var ps={};db.athletes.filter(function(a){return !isInj(a)}).forEach(function(a){var o=ownRef(a.id);if(o){(ps[a.p]=ps[a.p]||[]).push(o)}});
   var pk=Object.keys(ps);
-  if(pk.length)h+='<h3 class="ct">Pozisyon referansı (90 dk, ortalama)</h3><div class="tw"><table class="tb"><thead><tr><th>Pozisyon</th><th>Sporcu</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>ACC</th><th>DEC</th><th>HML</th></tr></thead><tbody>'+pk.map(function(p){var L=ps[p];return '<tr><td>'+esc(p)+'</td><td>'+L.length+'</td>'+P90K.map(function(k){var v=L.map(function(o){return o[k]}).filter(function(x){return x!=null});return '<td>'+(v.length?n0(v.reduce(function(x,y){return x+y},0)/v.length):'-')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="dim" style="margin-top:8px">Her sporcunun kendi referansının (en yüksek 90 dk değeri) pozisyon ortalamasıdır. Sakat sporcular hariç. Kendi maç verisi olmayan sporcuda hedefler bu ortalamaya göre hesaplanır.</p>';
+  if(pk.length)h+='<h3 class="ct">Pozisyon referansı (90 dk, ortalama)</h3><div class="tw"><table class="tb"><thead><tr><th>Pozisyon</th><th>Sporcu</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>ACC</th><th>DEC</th><th>Kas yükü</th></tr></thead><tbody>'+pk.map(function(p){var L=ps[p];return '<tr><td>'+esc(p)+'</td><td>'+L.length+'</td>'+P90K.map(function(k){var v=L.map(function(o){return o[k]}).filter(function(x){return x!=null});return '<td>'+(v.length?n0(v.reduce(function(x,y){return x+y},0)/v.length):'-')+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="dim" style="margin-top:8px">Her sporcunun kendi referansının (en yüksek 90 dk değeri) pozisyon ortalamasıdır. Sakat sporcular hariç. Kendi maç verisi olmayan sporcuda hedefler bu ortalamaya göre hesaplanır.</p>';
   return h+'</div>';
 }
 var _vg12=vGps;

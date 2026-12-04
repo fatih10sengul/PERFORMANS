@@ -1,12 +1,12 @@
 
 // ===== Faz 6: maç günü yüzdesine göre hedef, küçük oyun (SSG) yükü =====
 MDT={3:'MD',4:'MD+1',5:'MD+2',6:'MD-4',0:'MD-3',1:'MD-2',2:'MD-1'};
-GL.hml='HML Distance (m)';LK.hml=['HML Distance (>25.5 W/kg)','m'];
-var TV=[['td','Total Distance','Total Dist.','m'],['hsr','HSR','HSR','m'],['spr','Sprint','Sprint','m'],['acc','ACC (>3 m/s²)','ACC','count'],['dec','DEC (>3 m/s²)','DEC','count'],['hml','HML Distance (>25.5 W/kg)','HML','m']];
+delete GL.hml;delete LK.hml;
+var TV=[['td','Total Distance','Total Dist.','m'],['hsr','HSR','HSR','m'],['spr','Sprint','Sprint','m'],['acc','ACC (>3 m/s²)','ACC','count'],['dec','DEC (>3 m/s²)','DEC','count'],['pl','Kas yükü (PL)','Kas yükü','']];
 function TGL(lab){return lab==='MD+1'?null:TG()[lab];} // MD+1: sahaya çıkılmıyor (gym), saha hedefi yok
 var TDAYS=['MD-4','MD-3','MD-2','MD-1'],TWD={'MD+1':4,'MD-4':6,'MD-3':0,'MD-2':1,'MD-1':2};
 var DEFT={'MD+1':{td:[40,45],hsr:[10,15],spr:[0,5],acc:[30,40],dec:[15,20],hml:[20,25]},'MD-4':{td:[40,45],hsr:[20,25],spr:[10,15],acc:[65,75],dec:[55,65],hml:[45,50]},'MD-3':{td:[50,55],hsr:[40,50],spr:[25,35],acc:[60,70],dec:[50,55],hml:[55,60]},'MD-2':{td:[30,35],hsr:[20,25],spr:[40,45],acc:[35,40],dec:[30,35],hml:[25,30]},'MD-1':{td:[20,25],hsr:[5,10],spr:[5,10],acc:[25,30],dec:[15,20],hml:[15,20]}};
-function TG(){if(!db.targets||!db.targets['MD+1'])db.targets=JSON.parse(JSON.stringify(DEFT));return db.targets;}
+function TG(){if(!db.targets||!db.targets['MD+1'])db.targets=JSON.parse(JSON.stringify(DEFT));Object.keys(db.targets).forEach(function(l){var o=db.targets[l];if(o&&o.pl==null&&o.hml!=null)o.pl=o.hml;});return db.targets;}
 function tgAdj(){return 0;}
 function setAdj(v){var n=parseFloat(v);db.tgAdj=isFinite(n)?n:0;save();render();}
 function effT(lab,k){var t=TG()[lab];if(!t||!t[k])return null;return [t[k][0],t[k][1]];}

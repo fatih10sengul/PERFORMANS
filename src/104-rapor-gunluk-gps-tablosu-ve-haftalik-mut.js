@@ -1,6 +1,6 @@
 // ---- Rapor: günlük GPS tablosu ve haftalık mutlak hedefler
 var RGD=null;
-var RGC=[['min','Süre (dk)'],['td','Toplam mesafe (m)'],['hsr','HSR (m)'],['spr','Sprint (m)'],['acc','ACC'],['dec','DEC'],['hml','HML (m)'],['pl','Player Load'],['vm','Maks. hız']];
+var RGC=[['min','Süre (dk)'],['td','Toplam mesafe (m)'],['hsr','HSR (m)'],['spr','Sprint (m)'],['acc','ACC'],['dec','DEC'],['pl','Kas yükü'],['vm','Maks. hız']];
 function rGps(){
   var ds=Object.keys(db.gps.reduce(function(o,g){o[g.d]=1;return o;},{})).sort().reverse();
   var h='<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 8px">GPS verileri</h2>';

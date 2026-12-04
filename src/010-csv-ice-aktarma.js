@@ -15,7 +15,7 @@ function guess(h){
 function impPanel(){
   var h='<div class="form"><label for="gf">CSV dosyası seç</label><input id="gf" type="file" accept=".csv,text/csv" onchange="readCSV(this)">';
   if(imp){
-    var N={ath:'Sporcu adı',date:'Tarih',td:'Total Distance',hsr:'HSR',spr:'Sprint',pl:'Player load',rs:'Sprint sayısı',acc:'ACC',dec:'DEC',hrv:'HRV (rMSSD)',hr:'Avg HR',hml:'HML Distance (>25.5 W/kg)',vm:'Max Speed (km/h)',min:'Süre (dakika)'};
+    var N={ath:'Sporcu adı',date:'Tarih',td:'Total Distance',hsr:'HSR',spr:'Sprint',pl:'Player load',rs:'Sprint sayısı',acc:'ACC',dec:'DEC',hrv:'HRV (rMSSD)',hr:'Avg HR',vm:'Max Speed (km/h)',min:'Süre (dakika)'};
     h+='<p class="dim" style="margin:14px 0 0">'+(imp.rows.length-1)+' satır bulundu. Sütunları kontrol et:</p><div class="map">';
     Object.keys(N).forEach(function(k){h+='<div><label for="m-'+k+'">'+N[k]+'</label><select id="m-'+k+'"><option value="-1">Yok</option>'+imp.rows[0].map(function(x,i){return '<option value="'+i+'"'+(imp.map[k]===i?' selected':'')+'>'+esc(x)+'</option>'}).join('')+'</select></div>';});
     h+='</div><div class="row" style="margin-top:16px"><button class="btn" onclick="doImport()">İçe aktar</button></div>';

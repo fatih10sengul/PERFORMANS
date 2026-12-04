@@ -1,6 +1,6 @@
 
 // ===== Faz 11: günlük tabloların altına haftalık toplam satırı =====
-var WSUM=['td','hsr','spr','pl','acc','dec','rs','hml'],WAVG=['hrv','hr'],WCOL=['td','hsr','spr','pl','acc','dec','rs','hrv','hr','hml','vm'];
+var WSUM=['td','hsr','spr','pl','acc','dec','rs','hml'],WAVG=['hrv','hr'],WCOL=['td','hsr','spr','pl','acc','dec','rs','hrv','hr','vm'];
 var WSTY='font-weight:700;border-top:1.5px solid #8A9AA3;background:rgba(127,150,160,.16)';
 function wAgg(rs){
   var o={n:rs.length};
@@ -14,7 +14,7 @@ function wCell(k,v,wk){
   if(k==='vm')return v.toFixed(1)+(wk?' <span style="font-weight:400;font-size:.8em;opacity:.7">maks.</span>':'');
   return n0(v)+(wk&&(k==='hrv'||k==='hr')?' <span style="font-weight:400;font-size:.8em;opacity:.7">ort.</span>':'');
 }
-var WHEAD='<thead><tr><th>Gün</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>PL</th><th>ACC</th><th>DEC</th><th>Sprint sayısı</th><th>HRV</th><th>Avg HR</th><th>HML</th><th>Max Speed</th></tr></thead>';
+var WHEAD='<thead><tr><th>Gün</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>Kas yükü</th><th>ACC</th><th>DEC</th><th>Sprint sayısı</th><th>HRV</th><th>Avg HR</th><th>Max Speed</th></tr></thead>';
 // günlük satırlar, her haftanın altında hafta toplamı
 gtab=function(rs,cls){
   rs=rs.slice().sort(function(x,y){return x.d<y.d?1:-1});
@@ -34,7 +34,7 @@ function wkTable(ws,upTo,app){
   if(!rows.length)return '';
   var actIds=act().map(function(a){return a.id}),ar=rows.filter(function(r){return actIds.indexOf(r.a.id)>-1});
   var av={};WCOL.forEach(function(k){var v=ar.filter(function(r){return r.o[k]!=null}).map(function(r){return r.o[k]});av[k]=v.length?v.reduce(function(a,b){return a+b},0)/v.length:null;});
-  var h='<table'+(app?' class="tb"':'')+'><thead><tr><th>Sporcu</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>PL</th><th>ACC</th><th>DEC</th><th>Sprint sayısı</th><th>HRV</th><th>Avg HR</th><th>HML</th><th>Max Speed</th></tr></thead><tbody>';
+  var h='<table'+(app?' class="tb"':'')+'><thead><tr><th>Sporcu</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>Kas yükü</th><th>ACC</th><th>DEC</th><th>Sprint sayısı</th><th>HRV</th><th>Avg HR</th><th>Max Speed</th></tr></thead><tbody>';
   h+='<tr'+(app?' class="avg"':'')+'><td'+(app?'':' style="'+WSTY+'"')+'>Takım ortalaması</td>'+WCOL.map(function(k){return '<td'+(app?'':' style="'+WSTY+'"')+'>'+wCell(k,av[k],false)+'</td>'}).join('')+'</tr>';
   rows.forEach(function(r){h+='<tr><td>'+(app?'<button class="back" style="margin:0;padding:0;color:var(--ink)" onclick="go(\'profile\',\''+r.a.id+'\')">'+esc(r.a.n)+'</button>':esc(r.a.n))+'</td>'+WCOL.map(function(k){return '<td>'+wCell(k,r.o[k],false)+'</td>'}).join('')+'</tr>';});
   return h+'</tbody></table>';
