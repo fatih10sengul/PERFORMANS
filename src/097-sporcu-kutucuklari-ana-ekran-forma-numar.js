@@ -37,7 +37,7 @@ function pTiles(){
   var cnt={m:0,i:0,s:0,h:0};L.forEach(function(x){cnt[x.s]++;});
   L.sort(function(x,y){var nx=parseInt(J[x.a.id],10),ny=parseInt(J[y.a.id],10);return (isNaN(nx)?999:nx)-(isNaN(ny)?999:ny)||pSur(x.a).localeCompare(pSur(y.a),'tr');});
   var h='<div class="grp" style="margin-top:18px"><div class="row" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Sporcular</h2>'+(STAFF?'':'<button class="btn small ghost" onclick="JERED=!JERED;render()">'+(JERED?'Bitti':'GPS numaraları')+'</button>')+'</div>';
-  h+='<div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">'+['m','i','h','s'].map(function(k){return '<span class="pst" style="--st:'+PSTAT[k][1]+'"><i></i><b>'+cnt[k]+'</b> '+PSTAT[k][0]+'</span>';}).join('')+'</div>';
+  h+='<div class="row" style="gap:6px;flex-wrap:wrap;margin:10px 0">'+['m','i','h','s'].map(function(k){return '<span class="pst" style="--st:'+PSTAT[k][1]+'"><i></i><b data-cu="'+cnt[k]+'">0</b> '+PSTAT[k][0]+'</span>';}).join('')+'</div>';
   if(JERED&&!STAFF){
     h+='<div class="list">'+L.slice().sort(function(x,y){return pSur(x.a).localeCompare(pSur(y.a),'tr');}).map(function(x){return '<div class="rank"><div class="top"><span>'+esc(x.a.n)+'</span><input inputmode="numeric" aria-label="GPS numarası" style="width:72px;text-align:center" maxlength="2" value="'+esc(J[x.a.id]||'')+'" onchange="jerSet(\''+x.a.id+'\',this.value)"></div></div>';}).join('')+'</div>';
   }else{
