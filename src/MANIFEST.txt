@@ -106,5 +106,4 @@
 106-overload-haftasi-yumusatildi-gunluk-plan.js
 107-yumusak-sayfa-gecisleri.js
 108-uygulama-olarak-yukleme-pwa.js
-110-ana-ekran-hero-gorseli.js
 109-html.html
