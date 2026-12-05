@@ -6,6 +6,9 @@ function mdGap(d,dir){for(var i=1;i<=14;i++){if(isMd(dAdd(d,dir*i)))return i;}re
 // MD, MD+1; MD+2 yalnızca sonraki maça 5+ gün varsa (normal hafta); diğer günler sonraki maça göre MD-n
 function mdLab(d){if(isMd(d))return 'MD';var p=mdGap(d,-1),n=mdGap(d,1);if(p===1)return 'MD+1';if(p===2&&n>=5)return 'MD+2';return n<=4?'MD-'+n:'MD-4';}
 function isMR(g){return isMd(g.d);}
+/* Telafi: günlük kayıt (g) maç + telafi toplamıdır. Maçın tek başına değerleri db.gpsMt['sporcu|tarih'] içinde durur. */
+var GMET=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm'],GSUM=['td','hsr','spr','pl','rs','acc','dec'];
+function mview(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return g;var o={};for(var k in g)o[k]=g[k];GMET.forEach(function(k){delete o[k];if(m[k]!=null)o[k]=m[k];});return o;}
 function wkN(M){var p=mdGap(M,-1);return Math.max(1,Math.min(6,p-1));} // maç öncesi döngü: önceki maçtan sonraki gün .. maçtan 1 gün önce (en fazla 6 gün)
 function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}

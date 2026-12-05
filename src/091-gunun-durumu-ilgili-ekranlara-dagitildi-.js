@@ -143,6 +143,8 @@ async function guRead(inp){
   gu={rows:rows,map:guess(rows[0]),fdate:fnDate(first.name)||today(),name:first.name};render();
 }
 function guCancel(){gu=null;render();}
+var guType='A';
+function guSetType(v){guType=v==='T'?'T':'A';render();}
 function guDo(){
   if(!gu)return;
   var mp=gu.map,pv=guPrev();
@@ -152,11 +154,36 @@ function guDo(){
   pv.ok.forEach(function(x){
     var g={id:uid(),a:x.a.id,d:x.d};
     GUK.forEach(function(k){if(mp[k]>=0){var v=pNum(x.r[mp[k]]);if(v!=null)g[k]=v;}});
-    db.gps=db.gps.filter(function(y){return !(y.a===x.a.id&&y.d===x.d);});db.gps.push(g);
+    var key=x.a.id+'|'+x.d,old=db.gps.find(function(y){return y.a===x.a.id&&y.d===x.d;}),mt=db.gpsMt&&db.gpsMt[key];
+    db.gpsMt=db.gpsMt||{};
+    if(guType==='T'){
+      /* Telafi: maç kaydının üstüne yazma, toplama ekle */
+      delete g.min;
+      if(old){
+        if(!mt){mt={};GMET.forEach(function(k){if(old[k]!=null)mt[k]=old[k];});}
+        var t=Object.assign({},old);
+        GSUM.forEach(function(k){if(g[k]!=null)t[k]=(mt[k]||0)+g[k];else if(mt[k]!=null)t[k]=mt[k];});
+        if(g.vm!=null)t.vm=Math.max(mt.vm||0,g.vm);
+        db.gps=db.gps.filter(function(y){return y!==old;});db.gps.push(t);db.gpsMt[key]=mt;
+      }else{
+        db.gps.push(g);db.gpsMt[key]={};
+      }
+    }else{
+      var tl=null;
+      if(old&&mt){tl={};GSUM.forEach(function(k){var dv=(old[k]||0)-(mt[k]||0);if(dv>0)tl[k]=dv;});tl.vm=old.vm;}
+      db.gps=db.gps.filter(function(y){return !(y.a===x.a.id&&y.d===x.d);});
+      if(tl&&Object.keys(tl).length>1){
+        var m2={};GMET.forEach(function(k){if(g[k]!=null)m2[k]=g[k];});
+        GSUM.forEach(function(k){if(tl[k]){g[k]=(g[k]||0)+tl[k];}});
+        if(tl.vm!=null&&tl.vm>(g.vm||0))g.vm=tl.vm;
+        db.gpsMt[key]=m2;
+      }else delete db.gpsMt[key];
+      db.gps.push(g);
+    }
     if(x.d>mx)mx=x.d;
   });
   var n=pv.ok.length,sk=pv.un.length+pv.amb.length;
-  gu=null;if(mx)gpsDate=mx;gpsMode='day';save();go('gps');
+  gu=null;guType='A';if(mx)gpsDate=mx;gpsMode='day';save();go('gps');
   toast(n+' sporcunun verisi yüklendi'+(sk?', '+sk+' isim eşleşmedi':''));
 }
 function guOpen(d){gpsDate=d;gpsMode='day';go('gps');}
@@ -165,8 +192,9 @@ function vGpsUp(){
   h+='<div class="form"><label for="gu-f">Dosya (.csv ya da .xlsx). Polar dosyalarının hepsini birlikte seçebilirsin.</label><input id="gu-f" type="file" multiple accept=".csv,.xlsx,.xls,.xlsm,text/csv" onchange="guRead(this)">';
   if(gu){
     var pv=guPrev(),mp=gu.map;
+    h+='<label for="gu-t">Veri türü</label><select id="gu-t" onchange="guSetType(this.value)"><option value="A"'+(guType==='T'?'':' selected')+'>Antrenman / Maç</option><option value="T"'+(guType==='T'?' selected':'')+'>Telafi (aynı günün kaydına eklenir)</option></select>';
     h+='<label for="gu-d">Tarih (dosyada tarih sütunu yoksa bu kullanılır)</label><input id="gu-d" type="date" value="'+esc(gu.fdate)+'" onchange="guDate(this.value)">';
-    h+='<div class="alert" style="margin-top:14px"><b>'+esc(gu.name||'Dosya')+':</b> '+(gu.rows.length-1)+' satır. <b>'+pv.ok.length+'</b> sporcu eşleşti'+(pv.over?', '+pv.over+' kaydın üzerine yazılacak':'')+'.'+(gu.note?'<br>'+esc(gu.note):'')+
+    h+='<div class="alert" style="margin-top:14px"><b>'+esc(gu.name||'Dosya')+':</b> '+(gu.rows.length-1)+' satır. <b>'+pv.ok.length+'</b> sporcu eşleşti'+(pv.over?(guType==='T'?', '+pv.over+' sporcunun o günkü kaydına telafi olarak eklenecek':', '+pv.over+' kaydın üzerine yazılacak'):'')+'.'+(gu.note?'<br>'+esc(gu.note):'')+
       (pv.un.length?'<br>Eşleşmeyen (atlanacak): '+pv.un.map(esc).join(', '):'')+
       (pv.amb.length?'<br>Birden fazla sporcuya benzeyen (atlanacak): '+pv.amb.map(esc).join(', '):'')+
       (pv.bad?'<br>Adı ya da tarihi eksik satır: '+pv.bad:'')+'</div>';
@@ -176,7 +204,7 @@ function vGpsUp(){
     h+='</div></details>';
     h+='<div class="row" style="margin-top:16px"><button class="btn" onclick="guDo()"'+(pv.ok.length?'':' disabled')+'>Onayla ve yükle</button><button class="btn ghost" onclick="guCancel()">Vazgeç</button></div>';
   }
-  h+='<p class="dim" style="margin:12px 0 0">Aynı sporcu ve tarih tekrar yüklenirse eski kaydın üzerine yazılır. Eşleşmeyen isimler atlanır, yeni sporcu açılmaz.</p></div>';
+  h+='<p class="dim" style="margin:12px 0 0">Aynı sporcu ve tarih tekrar yüklenirse eski kaydın üzerine yazılır. Telafi seçilirse maçın üstüne yazılmaz, toplama eklenir. Eşleşmeyen isimler atlanır, yeni sporcu açılmaz.</p></div>';
   var by={};db.gps.forEach(function(g){by[g.d]=(by[g.d]||0)+1;});
   var ds=Object.keys(by).sort().reverse().slice(0,10);
   h+='<div class="grp"><h2>Son yüklenen günler</h2>'+(ds.length?'<div class="list">'+ds.map(function(d){return '<button class="item" onclick="guOpen(\''+d+'\')"><div><b>'+trDate(d)+'</b></div><span>'+by[d]+' sporcu</span></button>';}).join('')+'</div>':'<p class="dim">Henüz GPS verisi yüklenmedi.</p>')+'</div>';

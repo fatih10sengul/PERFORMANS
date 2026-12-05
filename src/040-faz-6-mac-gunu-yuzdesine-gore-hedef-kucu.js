@@ -16,7 +16,7 @@ function DR(){db.drills=db.drills||[];return db.drills;}
 var refMode='max',REFMIN=90,loadMode='acwr',tgDate=null,tgAth=null,tgEdit=false,tgDay='MD+1';
 function avgOf(a){return a.length?a.reduce(function(x,y){return x+y},0)/a.length:null;}
 function refFor(aid,upTo){
-  var ms=db.gps.filter(function(g){return g.a===aid&&isMR(g)&&g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});
+  var ms=db.gps.filter(function(g){return g.a===aid&&isMR(g)}).map(mview).filter(function(g){return g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});
   if(!ms.length)return null;var use=refMode==='last'?ms.slice(0,1):refMode==='max3'?ms.slice(0,3):ms,r={};
   TV.forEach(function(t){var v=use.map(function(g){return g[t[0]]}).filter(function(x){return x!=null&&x>0});r[t[0]]=v.length?Math.max.apply(null,v):null;});
   return r;

@@ -10,7 +10,7 @@ function acwrEnd(aid,key,end,over){
   while(d<=end){var x=m[d]||0;ac=ac==null?x:la*x+(1-la)*ac;ch=ch==null?x:lc*x+(1-lc)*ch;d=dAdd(d,1);}
   return ch>0?ac/ch:null;
 }
-function matchAvg(aid,key){var v=db.gps.filter(function(g){return g.a===aid&&isMR(g)&&g[key]>0}).sort(function(x,y){return x.d<y.d?1:-1}).slice(0,3).map(function(g){return g[key]});return avgOf(v)||0;}
+function matchAvg(aid,key){var v=db.gps.filter(function(g){return g.a===aid&&isMR(g)}).map(mview).filter(function(g){return g[key]>0}).sort(function(x,y){return x.d<y.d?1:-1}).slice(0,3).map(function(g){return g[key]});return avgOf(v)||0;}
 function projOver(aid,key,M,sc,ref,lastD){
   var over={},dm=dMap(aid,key),mk=matchAvg(aid,key);
   wkMatches().up.filter(function(m){return m<=M}).forEach(function(m){

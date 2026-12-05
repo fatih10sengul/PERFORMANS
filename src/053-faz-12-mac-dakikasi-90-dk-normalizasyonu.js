@@ -5,7 +5,7 @@ function normOn(){return db.refNorm!==false;}
 function minTh(){return db.minTh>0?db.minTh:45;}
 function setNorm(v){db.refNorm=(v==='on');save();render();}
 function setMinTh(v){db.minTh=parseInt(v,10)||45;save();render();}
-function mrecs(aid,upTo){return db.gps.filter(function(g){return g.a===aid&&isMR(g)&&g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});}
+function mrecs(aid,upTo){return db.gps.filter(function(g){return g.a===aid&&isMR(g)}).map(mview).filter(function(g){return g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});}
 function hasMin(g){return g.min>0;}
 function pm90(g,k){if(g[k]==null)return null;return (normOn()&&hasMin(g))?g[k]/g.min*90:g[k];}
 function mEligible(g){return !normOn()||!hasMin(g)||g.min>=minTh();}
@@ -77,7 +77,7 @@ vProfile=function(){
 };
 // GPS sekmesi: maç günü kartı
 function matchCard(date){
-  var rows=db.gps.filter(function(g){return g.d===date&&ath(g.a)}).sort(function(x,y){return (y.td||0)-(x.td||0)});
+  var rows=db.gps.filter(function(g){return g.d===date&&ath(g.a)}).map(mview).filter(function(g){return g.td!=null}).sort(function(x,y){return (y.td||0)-(x.td||0)});
   var anyMin=db.gps.some(hasMin);
   var h='<div class="grp"><h2>Maç dakikaları: '+dlabel(date)+'</h2>';
   h+='<div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Dk</th><th>Total Dist.</th><th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th><th>PL / 90</th></tr></thead><tbody>';
