@@ -1,6 +1,6 @@
 // Basit önbellek: uygulama dosyaları önce ağdan alınır, ağ yoksa önbellekten açılır.
 // Supabase istekleri (başka alan adı) ve kullanıcı verisi hiçbir zaman önbelleğe alınmaz.
-const C = 'pp-v202';
+const C = 'pp-v203';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {}));
@@ -14,7 +14,7 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(r => {
+    fetch(e.request, {cache:'no-store'}).then(r => {
       if (r.ok) { const cp = r.clone(); caches.open(C).then(c => c.put(e.request, cp)); }
       return r;
     }).catch(() => caches.match(e.request))
