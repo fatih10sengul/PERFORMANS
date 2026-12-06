@@ -1108,23 +1108,22 @@ function vInbox(){
 
 // ---- Sporcu görünümü önizlemesi
 /* Sporcu: Testlerim sekmeli. Sekmeden test seçilir, son değer + değişim + geçmiş gösterilir. */
-var athTab=-1;
+var athTab='';
 function athTests(a){
-  var gs=[];
-  T.forEach(function(g,i){var ks=g.m.filter(function(k){return !(typeof hideK==='function'&&hideK(k))&&series(a.id,k).length;});if(ks.length)gs.push({i:i,n:g.n,ks:ks});});
+  var gs=[],all=[];
+  T.forEach(function(g){var ks=g.m.filter(function(k){return !(typeof hideK==='function'&&hideK(k))&&series(a.id,k).length;});if(ks.length){gs.push({n:g.n,ks:ks});ks.forEach(function(k){all.push(k);});}});
   if(!gs.length)return '<p class="dim">Henüz test sonucu yok.</p>';
-  var cur=gs.filter(function(x){return x.i===athTab;})[0]||gs[0];athTab=cur.i;
-  var h='<div class="ttabs">'+gs.map(function(x){return '<button type="button" class="btn small'+(x.i===cur.i?'':' ghost')+'" onclick="athTab='+x.i+';render()">'+esc(x.n)+'</button>';}).join('')+'</div>';
-  cur.ks.forEach(function(k){
-    var sr=series(a.id,k),last=sr[sr.length-1],prev=sr.length>1?sr[sr.length-2]:null,dh='';
-    if(prev){var dl=last.v-prev.v,good=M[k][2]==='high'?dl>0:M[k][2]==='low'?dl<0:null,cls=Math.abs(dl)<1e-9||good===null?'flat':good?'good':'bad',pc=prev.v?dl/prev.v*100:0;
-      dh='<div class="d '+cls+'">'+(dl>0?'+':'')+dl.toFixed(M[k][3])+' '+M[k][1]+' ('+(pc>0?'+':'')+pc.toFixed(1)+'%) önceki teste göre</div>';}
-    h+='<div class="m"><div class="l">'+M[k][0]+'<br><span class="dim">'+trDate(last.d)+'</span></div><div class="v"><span class="num">'+fmt(k,last.v)+'</span><small>'+M[k][1]+'</small></div>'+sparkline(sr,k)+dh+'</div>';
-    h+='<div class="athh"><b>Geçmiş</b>'+sr.slice().reverse().map(function(x){return '<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span class="dim">'+trDate(x.d)+'</span><span><b>'+fmt(k,x.v)+'</b> <small class="dim">'+M[k][1]+'</small></span></div>';}).join('')+'</div>';
-  });
+  if(all.indexOf(athTab)<0)athTab=all[0];
+  var k=athTab;
+  var h='<label for="ath-tsel" class="dim" style="display:block;margin:12px 0 6px;font-size:13px">Ölçüm</label><select id="ath-tsel" class="tsel" onchange="athTab=this.value;render()">'+gs.map(function(g){return '<optgroup label="'+esc(g.n)+'">'+g.ks.map(function(x){return '<option value="'+x+'"'+(x===k?' selected':'')+'>'+esc(M[x][0])+'</option>';}).join('')+'</optgroup>';}).join('')+'</select>';
+  var sr=series(a.id,k),last=sr[sr.length-1],prev=sr.length>1?sr[sr.length-2]:null,dh='';
+  if(prev){var dl=last.v-prev.v,good=M[k][2]==='high'?dl>0:M[k][2]==='low'?dl<0:null,cls=Math.abs(dl)<1e-9||good===null?'flat':good?'good':'bad',pc=prev.v?dl/prev.v*100:0;
+    dh='<div class="d '+cls+'">'+(dl>0?'+':'')+dl.toFixed(M[k][3])+' '+M[k][1]+' ('+(pc>0?'+':'')+pc.toFixed(1)+'%) önceki teste göre</div>';}
+  h+='<div class="m"><div class="l">'+M[k][0]+'<br><span class="dim">'+trDate(last.d)+'</span></div><div class="v"><span class="num">'+fmt(k,last.v)+'</span><small>'+M[k][1]+'</small></div>'+sparkline(sr,k)+dh+'</div>';
+  h+='<div class="athh"><b>Geçmiş</b>'+sr.slice().reverse().map(function(x){return '<div class="row" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span class="dim">'+trDate(x.d)+'</span><span><b>'+fmt(k,x.v)+'</b> <small class="dim">'+M[k][1]+'</small></span></div>';}).join('')+'</div>';
   return h;
 }
-(function(){var st=document.createElement('style');st.textContent='.ttabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 8px;padding-bottom:4px}.ttabs .btn{white-space:nowrap;flex:0 0 auto}.athh{margin:2px 0 18px;font-size:14px}.athh>b{display:block;font-size:13px;margin:6px 0 2px}';document.head.appendChild(st);})();
+(function(){var st=document.createElement('style');st.textContent='.tsel{width:100%;font:inherit;font-size:15px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);margin-bottom:10px}.ttabs{display:flex;gap:8px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin:12px 0 8px;padding-bottom:4px}.ttabs .btn{white-space:nowrap;flex:0 0 auto}.athh{margin:2px 0 18px;font-size:14px}.athh>b{display:block;font-size:13px;margin:6px 0 2px}';document.head.appendChild(st);})();
 function vPrev(){
   var a=ath(selA);if(!a){view='athletes';return vAthletes();}
   var p=perm(a),so=db.athletes.slice().sort(byname),h='<button class="back" onclick="go(\'profile\',\''+a.id+'\')">Profile dön</button><h1>Sporcu erişimi</h1><p class="sub">İzinleri ayarla, sporcunun ne göreceğini aşağıda izle</p>';
