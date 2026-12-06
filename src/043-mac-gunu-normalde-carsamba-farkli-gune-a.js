@@ -10,6 +10,27 @@ function isMR(g){return isMd(g.d);}
 var GMET=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm'],GSUM=['td','hsr','spr','pl','rs','acc','dec'];
 function mview(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return g;var o={};for(var k in g)o[k]=g[k];GMET.forEach(function(k){delete o[k];if(m[k]!=null)o[k]=m[k];});return o;}
 function wkN(M){var p=mdGap(M,-1);return Math.max(1,Math.min(6,p-1));} // maç öncesi döngü: önceki maçtan sonraki gün .. maçtan 1 gün önce (en fazla 6 gün)
+/* Atilla: MAS 17 ve 30-15 IFT 20,5 eksikse yaz (tek seferlik). MSS yazılmaz, GPS'ten otomatik gelir. */
+function fixAtilla3(){
+  if(db.atillaFix3)return false;
+  var tk=nTok('Atilla'),hit=(db.athletes||[]).filter(function(x){return nMatch(tk,nTok(x.n));});
+  if(hit.length>1){var h2=hit.filter(function(x){return nMatch(nTok('Erden'),nTok(x.n));});if(h2.length===1)hit=h2;}
+  var msg='Atilla bulunamadı, MAS ve IFT elle girilmeli.';
+  if(hit.length===1){
+    var id=hit[0].id,rs=(db.records||[]).filter(function(q){return q.a===id&&q.v;}).sort(function(x,y){return x.d<y.d?1:-1;});
+    var hasM=rs.some(function(q){return q.v.mas!=null;}),hasI=rs.some(function(q){return q.v.ift!=null;}),w=[];
+    if(!hasM||!hasI){
+      var t=rs.filter(function(q){return q.v.mas!=null||q.v.ift!=null;})[0];
+      if(!t){var mc={};(db.records||[]).forEach(function(q){if(q.v&&q.v.mas!=null)mc[q.d]=(mc[q.d]||0)+1;});var dd=Object.keys(mc).sort(function(x,y){return mc[y]-mc[x]||(x<y?1:-1);})[0]||today();t={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:id,d:dd,v:{}};db.records.push(t);}
+      if(!hasM){t.v.mas=17;w.push('MAS 17');}
+      if(!hasI){t.v.ift=20.5;w.push('30-15 IFT 20,5');}
+    }
+    msg=w.length?'Atilla: '+w.join(', ')+' yazıldı.':'Atilla: MAS ve IFT zaten var.';
+  }
+  db.atillaFix3={v:1,m:msg};
+  setTimeout(function(){try{toast(msg);}catch(e){}},8000);
+  return true;
+}
 function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}
 function mdDel(d){db.mdExtra=mdX().filter(function(e){return e!==d;});save();render();}
