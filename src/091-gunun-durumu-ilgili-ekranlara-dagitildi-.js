@@ -240,7 +240,11 @@ vMe=function(){
 '#app.me .tw table{width:max-content;min-width:100%;border-collapse:collapse}'+
 '#app.me .tw th,#app.me .tw td{white-space:nowrap!important;padding:9px 12px!important;font-size:14px;text-align:right}'+
 '#app.me .tw th:first-child,#app.me .tw td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}'+
-'#app.me .tw td:first-child span,#app.me .tw td:first-child small{font-size:12px}';
+'#app.me .tw td:first-child span,#app.me .tw td:first-child small{font-size:12px}'+
+'#app.me .tw .tb th:first-child,#app.me .tw .tb td:first-child{font-size:13px!important}'+
+'#app.me .tw .mxs th,#app.me .tw .mxs td{text-align:center!important;font-size:13px!important}'+
+'#app.me .tw .mxd th,#app.me .tw .mxd td{text-align:left!important;font-size:13px!important}#app.me .tw .mxd td:nth-child(n+4),#app.me .tw .mxd th:nth-child(n+4){text-align:center!important}'+
+'#app.me .spark.sp-good polyline{stroke:var(--good)}#app.me .spark.sp-good circle{fill:var(--good)}#app.me .spark.sp-bad polyline{stroke:var(--bad)}#app.me .spark.sp-bad circle{fill:var(--bad)}#app.me .spark.sp-flat polyline{stroke:var(--muted)}#app.me .spark.sp-flat circle{fill:var(--muted)}';
 document.head.appendChild(st);})();
 
 var _vtCmp=vTeam;

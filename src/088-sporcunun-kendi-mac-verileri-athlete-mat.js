@@ -83,8 +83,8 @@ function mxMine(){
     var durum=q.s?(q.o<90?'İlk 11 ('+q.o+'\'de çıktı)':'İlk 11'):'Yedek ('+q.i+'\'de girdi)';
     return '<tr><td>'+trDate(String(r.d).slice(0,10))+'</td><td>'+esc(title)+' <b>'+sc+'</b></td><td>'+durum+'</td><td>'+dk+'</td><td>'+(q.g||0)+'</td><td>'+(q.a||0)+'</td><td>'+(q.y||0)+'</td></tr>';
   }).join('');
-  return '<div class="grp"><h2>Maçlarım</h2><div class="tw"><table class="tb" style="min-width:0"><thead><tr><th>Maç</th><th>İlk 11</th><th>Dakika</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody><tr><td>'+t.m+'</td><td>'+t.s+'</td><td>'+t.min+'</td><td>'+t.g+'</td><td>'+t.a+'</td><td>'+t.y+'</td></tr></tbody></table></div>'+
-    '<div class="tw" style="margin-top:12px"><table class="tb" style="min-width:560px"><thead><tr><th>Tarih</th><th>Maç</th><th>Durum</th><th>Dk</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="dim" style="margin:6px 0 0">Kaynak: TFF. Dakikalar ilk 11 ve oyuncu değişikliklerinden hesaplanır.</p></div>';
+  return '<div class="grp"><h2>Maçlarım</h2><div class="tw"><table class="tb mxs" style="min-width:0"><thead><tr><th>Maç</th><th>İlk 11</th><th>Dakika</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody><tr><td>'+t.m+'</td><td>'+t.s+'</td><td>'+t.min+'</td><td>'+t.g+'</td><td>'+t.a+'</td><td>'+t.y+'</td></tr></tbody></table></div>'+
+    '<div class="tw" style="margin-top:12px"><table class="tb mxd" style="min-width:560px"><thead><tr><th>Tarih</th><th>Maç</th><th>Durum</th><th>Dk</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="dim" style="margin:6px 0 0">Kaynak: TFF. Dakikalar ilk 11 ve oyuncu değişikliklerinden hesaplanır.</p></div>';
 }
 var _vmMx=vMe;
 vMe=function(){if(!MX.last&&!MX.fb){MX.fb=true;fetchMx().then(function(){MX.fb=false;});}

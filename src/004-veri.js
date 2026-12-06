@@ -127,7 +127,9 @@ function sparkline(pts, key){
     return (pad+i*(w-2*pad)/(vals.length-1)).toFixed(1)+','+(h-pad-(v-mn)/rg*(h-2*pad)).toFixed(1);
   });
   var last=xy[xy.length-1].split(',');
-  return '<svg class="spark" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+xy.join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3" fill="var(--accent)"/></svg>';
+  var tc='',dl=vals[vals.length-1]-vals[vals.length-2],gd=(typeof M!=='undefined'&&M[key])?(M[key][2]==='high'?dl>0:M[key][2]==='low'?dl<0:null):null;
+  tc=Math.abs(dl)<1e-9||gd===null?' sp-flat':gd?' sp-good':' sp-bad';
+  return '<svg class="spark'+tc+'" viewBox="0 0 '+w+' '+h+'" aria-hidden="true"><polyline points="'+xy.join(' ')+'" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="'+last[0]+'" cy="'+last[1]+'" r="3" fill="var(--accent)"/></svg>';
 }
 
 function vProfile(){
