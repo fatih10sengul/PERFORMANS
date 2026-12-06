@@ -1421,6 +1421,23 @@ function fixAtilla3(){
   setTimeout(function(){try{toast(msg);}catch(e){}},8000);
   return true;
 }
+function fixKilo1(){
+  if(db.kiloFix1)return false;
+  var L=[['Erbay',68.5],['Akkaş',63],['Ahmet Yasir',64],['Yusuf Kaya',70],['Ege Bilge Başak',79],['Samet',69],['Batu',71],['Ömer',71.5],['Arda Yakup',71.5],['Yusuf İçcan',78],['Deniz',76],['Melih',65.5],['Naim',75],['İsmail',61],['Hüseyin Demir',73],['Ali Eren',77],['Yusuf Efe',72],['Atilla',73],['Arda Ada',68.5],['Kadir',66.5]],D='2026-12-05',ok=0,sk=[],bad=[];
+  L.forEach(function(e){
+    var tk=nTok(e[0]),hit=(db.athletes||[]).filter(function(x){return nMatch(tk,nTok(x.n));});
+    if(hit.length>1&&e[0]==='Ali Eren'){var h2=hit.filter(function(x){return /kaleci/i.test(String(x.p||x.pos||''));});if(h2.length===1)hit=h2;}
+    if(hit.length!==1){bad.push(e[0]+(hit.length?' (birden fazla)':' (yok)'));return;}
+    var id=hit[0].id,r=(db.records||[]).filter(function(q){return q.a===id&&q.d===D;})[0];
+    if(r&&r.v&&r.v.kilo!=null){sk.push(e[0]);return;}
+    if(!r){r={id:uid(),a:id,d:D,v:{}};db.records.push(r);}
+    if(!r.v)r.v={};r.v.kilo=e[1];ok++;
+  });
+  var msg='Kilo (5 Aralık): '+ok+' yazıldı'+(sk.length?', '+sk.length+' zaten vardı':'')+(bad.length?'. Eşleşmedi: '+bad.join(', '):'.');
+  db.kiloFix1={v:1,m:msg};
+  setTimeout(function(){try{toast(msg);}catch(e){}},9000);
+  return true;
+}
 /* Test kayıtlarının id'si Supabase'te uuid olmalı. Geçersiz id'li kayıtların id'sini düzelt (kayıt kaydedilemiyordu). */
 function fixRecIds(){
   var ch=false,re=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -2224,7 +2241,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds();if(_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1();if(_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -2861,7 +2878,7 @@ vProfile=function(){
 };
 
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}

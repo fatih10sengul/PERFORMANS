@@ -31,6 +31,23 @@ function fixAtilla3(){
   setTimeout(function(){try{toast(msg);}catch(e){}},8000);
   return true;
 }
+function fixKilo1(){
+  if(db.kiloFix1)return false;
+  var L=[['Erbay',68.5],['Akkaş',63],['Ahmet Yasir',64],['Yusuf Kaya',70],['Ege Bilge Başak',79],['Samet',69],['Batu',71],['Ömer',71.5],['Arda Yakup',71.5],['Yusuf İçcan',78],['Deniz',76],['Melih',65.5],['Naim',75],['İsmail',61],['Hüseyin Demir',73],['Ali Eren',77],['Yusuf Efe',72],['Atilla',73],['Arda Ada',68.5],['Kadir',66.5]],D='2026-12-05',ok=0,sk=[],bad=[];
+  L.forEach(function(e){
+    var tk=nTok(e[0]),hit=(db.athletes||[]).filter(function(x){return nMatch(tk,nTok(x.n));});
+    if(hit.length>1&&e[0]==='Ali Eren'){var h2=hit.filter(function(x){return /kaleci/i.test(String(x.p||x.pos||''));});if(h2.length===1)hit=h2;}
+    if(hit.length!==1){bad.push(e[0]+(hit.length?' (birden fazla)':' (yok)'));return;}
+    var id=hit[0].id,r=(db.records||[]).filter(function(q){return q.a===id&&q.d===D;})[0];
+    if(r&&r.v&&r.v.kilo!=null){sk.push(e[0]);return;}
+    if(!r){r={id:uid(),a:id,d:D,v:{}};db.records.push(r);}
+    if(!r.v)r.v={};r.v.kilo=e[1];ok++;
+  });
+  var msg='Kilo (5 Aralık): '+ok+' yazıldı'+(sk.length?', '+sk.length+' zaten vardı':'')+(bad.length?'. Eşleşmedi: '+bad.join(', '):'.');
+  db.kiloFix1={v:1,m:msg};
+  setTimeout(function(){try{toast(msg);}catch(e){}},9000);
+  return true;
+}
 /* Test kayıtlarının id'si Supabase'te uuid olmalı. Geçersiz id'li kayıtların id'sini düzelt (kayıt kaydedilemiyordu). */
 function fixRecIds(){
   var ch=false,re=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
