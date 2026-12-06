@@ -145,9 +145,30 @@ async function guRead(inp){
 function guCancel(){gu=null;render();}
 var guType='A';
 function guSetType(v){guType=v==='T'?'T':'A';render();}
+/* MSS: GPS'te (antrenman ya da maç) ulaşılan hız mevcut MSS'ten yüksekse MSS test kaydına yazılır. Düşükse hiçbir şey değişmez. 40 km/sa üstü cihaz hatası sayılıp atlanır. */
+function mssAuto(id,d,vm){
+  if(!(vm>0)||vm>40)return false;
+  vm=Math.round(vm*10)/10;
+  var cur=lastOn(id,'vmax','9999-12-31');
+  if(cur&&vm<=cur.v)return false;
+  var r=db.records.filter(function(q){return q.a===id&&q.d===d&&q.v;})[0];
+  if(r)r.v.vmax=vm;else db.records.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:id,d:d,v:{vmax:vm}});
+  return true;
+}
+/* Tek seferlik: mevcut GPS verilerinden her sporcunun en yüksek hızını (mevcut MSS'ten yüksekse) MSS olarak yaz. */
+function fixMss1(){
+  if(db.mssFix1)return false;
+  var n=0,best={};
+  (db.gps||[]).forEach(function(g){if(g.vm>0&&g.vm<=40&&(!best[g.a]||g.vm>best[g.a].vm))best[g.a]=g;});
+  Object.keys(best).forEach(function(id){if(ath(id)&&mssAuto(id,best[id].d,best[id].vm))n++;});
+  var msg='GPS en yüksek hızından '+n+' sporcunun MSS değeri güncellendi.';
+  db.mssFix1={v:1,n:n};
+  setTimeout(function(){try{toast(msg);}catch(e){}},9000);
+  return true;
+}
 function guDo(){
   if(!gu)return;
-  var mp=gu.map,pv=guPrev();
+  var msN=0;var mp=gu.map,pv=guPrev();
   if(!GUK.some(function(k){return mp[k]>=0;})){toast('En az bir yük sütunu seç.');return;}
   if(!pv.ok.length){toast('Eşleşen sporcu yok.');return;}
   var mx='';
@@ -181,10 +202,11 @@ function guDo(){
       db.gps.push(g);
     }
     if(x.d>mx)mx=x.d;
+    if(mssAuto(x.a.id,x.d,g.vm))msN++;
   });
   var n=pv.ok.length,sk=pv.un.length+pv.amb.length;
   gu=null;guType='A';if(mx)gpsDate=mx;gpsMode='day';save();go('gps');
-  toast(n+' sporcunun verisi yüklendi'+(sk?', '+sk+' isim eşleşmedi':''));
+  toast(n+' sporcunun verisi yüklendi'+(sk?', '+sk+' isim eşleşmedi':'')+(msN?', '+msN+' sporcunun MSS değeri güncellendi':''));
 }
 function guOpen(d){gpsDate=d;gpsMode='day';go('gps');}
 function vGpsUp(){
