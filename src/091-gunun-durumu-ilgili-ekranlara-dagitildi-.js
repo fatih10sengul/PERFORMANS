@@ -152,7 +152,7 @@ function mssAuto(id,d,vm){
   var cur=lastOn(id,'vmax','9999-12-31');
   if(cur&&vm<=cur.v)return false;
   var r=db.records.filter(function(q){return q.a===id&&q.d===d&&q.v;})[0];
-  if(r)r.v.vmax=vm;else db.records.push({id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:id,d:d,v:{vmax:vm}});
+  if(r)r.v.vmax=vm;else db.records.push({id:uid(),a:id,d:d,v:{vmax:vm}});
   return true;
 }
 /* Tek seferlik: mevcut GPS verilerinden her sporcunun en yüksek hızını (mevcut MSS'ten yüksekse) MSS olarak yaz. */

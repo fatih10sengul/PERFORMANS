@@ -21,7 +21,7 @@ function fixAtilla3(){
     var hasM=rs.some(function(q){return q.v.mas!=null;}),hasI=rs.some(function(q){return q.v.ift!=null;}),w=[];
     if(!hasM||!hasI){
       var t=rs.filter(function(q){return q.v.mas!=null||q.v.ift!=null;})[0];
-      if(!t){var mc={};(db.records||[]).forEach(function(q){if(q.v&&q.v.mas!=null)mc[q.d]=(mc[q.d]||0)+1;});var dd=Object.keys(mc).sort(function(x,y){return mc[y]-mc[x]||(x<y?1:-1);})[0]||today();t={id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),a:id,d:dd,v:{}};db.records.push(t);}
+      if(!t){var mc={};(db.records||[]).forEach(function(q){if(q.v&&q.v.mas!=null)mc[q.d]=(mc[q.d]||0)+1;});var dd=Object.keys(mc).sort(function(x,y){return mc[y]-mc[x]||(x<y?1:-1);})[0]||today();t={id:uid(),a:id,d:dd,v:{}};db.records.push(t);}
       if(!hasM){t.v.mas=17;w.push('MAS 17');}
       if(!hasI){t.v.ift=20.5;w.push('30-15 IFT 20,5');}
     }
@@ -30,6 +30,12 @@ function fixAtilla3(){
   db.atillaFix3={v:1,m:msg};
   setTimeout(function(){try{toast(msg);}catch(e){}},8000);
   return true;
+}
+/* Test kayıtlarının id'si Supabase'te uuid olmalı. Geçersiz id'li kayıtların id'sini düzelt (kayıt kaydedilemiyordu). */
+function fixRecIds(){
+  var ch=false,re=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  (db.records||[]).forEach(function(r){if(!re.test(String(r.id||''))){r.id=uid();ch=true;}});
+  return ch;
 }
 function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}
