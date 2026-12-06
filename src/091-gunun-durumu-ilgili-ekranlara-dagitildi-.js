@@ -249,11 +249,21 @@ vMe=function(){
   if(meSec==='home'){
     var sub={prog:'Bugünkü egzersizler',survey:'Anketini doldur',tests:'Son test sonuçların',gps:'Son 7 gün özeti',matches:'Maç istatistiklerin'};
     var lab={prog:'Programım',survey:'Günlük anket',tests:'Testlerim',gps:'GPS özetim',matches:'Maçlarım'};
-    return '<div class="hero" style="margin-bottom:16px"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>'+top+'<div class="hgrid">'+Object.keys(lab).filter(function(k){return ok.indexOf(k)>-1;}).map(function(k){return '<button type="button" class="hcard" onclick="mnGo(\''+k+'\')"><b style="font-size:17px">'+lab[k]+'</b></button>';}).join('')+'</div>';
+    return '<div class="hero" style="margin-bottom:16px"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>'+top+'<div class="hgrid hcol">'+Object.keys(lab).filter(function(k){return ok.indexOf(k)>-1;}).map(function(k){return '<button type="button" class="hcard" onclick="mnGo(\''+k+'\')"><b style="font-size:17px">'+lab[k]+'</b></button>';}).join('')+'</div>';
   }
   var a=ath(ME);
-  return '<h1 style="margin-bottom:0">'+esc(a.n.split(' ')[0])+'</h1>'+(secs[meSec]||'<div class="empty"><p>Bu bölüm için henüz veri yok.</p></div>');
+  var body=(secs[meSec]||'<div class="empty"><p>Bu bölüm için henüz veri yok.</p></div>').replace(/(<div class="tw"[^>]*>\s*)?<table[\s\S]*?<\/table>/g,function(m,pre){return pre?m:'<div class="tw">'+m+'</div>';});
+  return '<h1 style="margin-bottom:0">'+esc(a.n.split(' ')[0])+'</h1>'+body;
 };
+/* Sporcu ekranı düzeni: ana sayfa düğmeleri alt alta, tablolar sığdırılmaz, yana kaydırılır */
+(function(){var st=document.createElement('style');st.textContent=
+'.hgrid.hcol,.hgrid.hcol:last-child{grid-template-columns:1fr!important;gap:12px}.hgrid.hcol>.hcard{grid-column:auto!important;padding:20px 18px;min-height:64px}'+
+'#app.me .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:10px}'+
+'#app.me .tw table{width:max-content;min-width:100%;border-collapse:collapse}'+
+'#app.me .tw th,#app.me .tw td{white-space:nowrap!important;padding:9px 12px!important;font-size:14px;text-align:right}'+
+'#app.me .tw th:first-child,#app.me .tw td:first-child{text-align:left;position:sticky;left:0;background:var(--bg);z-index:1}'+
+'#app.me .tw td:first-child span,#app.me .tw td:first-child small{font-size:12px}';
+document.head.appendChild(st);})();
 
 var _vtCmp=vTeam;
 vTeam=function(){
