@@ -1530,7 +1530,7 @@ render();
 // ===== Faz 9: GPS Max Speed, günlük ve haftalık =====
 var vmMode='day',vmDate=null;
 function wkStartOf(d){return dAdd(d,-((wd(d)-4+7)%7));}
-function vmDays(aid){return db.gps.filter(function(g){return g.a===aid&&g.vm>0}).sort(function(x,y){return x.d<y.d?-1:1});}
+function vmDays(aid){return db.gps.filter(function(g){return g.a===aid&&g.vm>0&&g.vm<=40}).sort(function(x,y){return x.d<y.d?-1:1});}
 function vmBest(aid){var v=vmDays(aid).map(function(g){return g.vm});return v.length?Math.max.apply(null,v):null;}
 function vmMaxIn(aid,a,b){var v=vmDays(aid).filter(function(g){return g.d>=a&&g.d<=b}).map(function(g){return g.vm});return v.length?Math.max.apply(null,v):null;}
 function vmCur(aid){var ds=vmDays(aid);if(!ds.length)return null;var l=ds[ds.length-1].d;return vmMaxIn(aid,dAdd(l,-27),l);}
@@ -1588,7 +1588,9 @@ series=function(aid,key){
   var lastT=s[s.length-1].d,g=vmDays(aid).filter(function(x){return x.d>lastT});
   if(!g.length)return s;
   var by={};g.forEach(function(x){by[wkStartOf(x.d)]=x.d;});
-  var pts=Object.keys(by).sort().map(function(w){var d=by[w];return {d:d,v:vmMaxIn(aid,dAdd(d,-27),d),src:'gps'};}).filter(function(p){return p.v!=null});
+  /* MSS yalnızca yukarı gider: GPS'te ulaşılan en yüksek hız kalıcıdır, düşük bir gün değeri düşürmez. */
+  var run=s[s.length-1].v,pts=[];
+  Object.keys(by).sort().forEach(function(w){var d=by[w],v=vmMaxIn(aid,dAdd(d,-27),d);if(v!=null&&v>run){run=v;pts.push({d:d,v:v,src:'gps'});}});
   return s.concat(pts);
 };
 var _vpV=vProfile;
@@ -2214,7 +2216,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c21=fixMss1(),_c22=fixRecIds();if(_c22||_c21||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds();if(_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -4620,30 +4622,9 @@ async function guRead(inp){
 function guCancel(){gu=null;render();}
 var guType='A';
 function guSetType(v){guType=v==='T'?'T':'A';render();}
-/* MSS: GPS'te (antrenman ya da maç) ulaşılan hız mevcut MSS'ten yüksekse MSS test kaydına yazılır. Düşükse hiçbir şey değişmez. 40 km/sa üstü cihaz hatası sayılıp atlanır. */
-function mssAuto(id,d,vm){
-  if(!(vm>0)||vm>40)return false;
-  vm=Math.round(vm*10)/10;
-  var cur=lastOn(id,'vmax','9999-12-31');
-  if(cur&&vm<=cur.v)return false;
-  var r=db.records.filter(function(q){return q.a===id&&q.d===d&&q.v;})[0];
-  if(r)r.v.vmax=vm;else db.records.push({id:uid(),a:id,d:d,v:{vmax:vm}});
-  return true;
-}
-/* Tek seferlik: mevcut GPS verilerinden her sporcunun en yüksek hızını (mevcut MSS'ten yüksekse) MSS olarak yaz. */
-function fixMss1(){
-  if(db.mssFix1)return false;
-  var n=0,best={};
-  (db.gps||[]).forEach(function(g){if(g.vm>0&&g.vm<=40&&(!best[g.a]||g.vm>best[g.a].vm))best[g.a]=g;});
-  Object.keys(best).forEach(function(id){if(ath(id)&&mssAuto(id,best[id].d,best[id].vm))n++;});
-  var msg='GPS en yüksek hızından '+n+' sporcunun MSS değeri güncellendi.';
-  db.mssFix1={v:1,n:n};
-  setTimeout(function(){try{toast(msg);}catch(e){}},9000);
-  return true;
-}
 function guDo(){
   if(!gu)return;
-  var msN=0;var mp=gu.map,pv=guPrev();
+  var mp=gu.map,pv=guPrev();
   if(!GUK.some(function(k){return mp[k]>=0;})){toast('En az bir yük sütunu seç.');return;}
   if(!pv.ok.length){toast('Eşleşen sporcu yok.');return;}
   var mx='';
@@ -4677,11 +4658,10 @@ function guDo(){
       db.gps.push(g);
     }
     if(x.d>mx)mx=x.d;
-    if(mssAuto(x.a.id,x.d,g.vm))msN++;
   });
   var n=pv.ok.length,sk=pv.un.length+pv.amb.length;
   gu=null;guType='A';if(mx)gpsDate=mx;gpsMode='day';save();go('gps');
-  toast(n+' sporcunun verisi yüklendi'+(sk?', '+sk+' isim eşleşmedi':'')+(msN?', '+msN+' sporcunun MSS değeri güncellendi':''));
+  toast(n+' sporcunun verisi yüklendi'+(sk?', '+sk+' isim eşleşmedi':''));
 }
 function guOpen(d){gpsDate=d;gpsMode='day';go('gps');}
 function vGpsUp(){

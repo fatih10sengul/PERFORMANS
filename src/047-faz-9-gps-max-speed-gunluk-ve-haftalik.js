@@ -2,7 +2,7 @@
 // ===== Faz 9: GPS Max Speed, günlük ve haftalık =====
 var vmMode='day',vmDate=null;
 function wkStartOf(d){return dAdd(d,-((wd(d)-4+7)%7));}
-function vmDays(aid){return db.gps.filter(function(g){return g.a===aid&&g.vm>0}).sort(function(x,y){return x.d<y.d?-1:1});}
+function vmDays(aid){return db.gps.filter(function(g){return g.a===aid&&g.vm>0&&g.vm<=40}).sort(function(x,y){return x.d<y.d?-1:1});}
 function vmBest(aid){var v=vmDays(aid).map(function(g){return g.vm});return v.length?Math.max.apply(null,v):null;}
 function vmMaxIn(aid,a,b){var v=vmDays(aid).filter(function(g){return g.d>=a&&g.d<=b}).map(function(g){return g.vm});return v.length?Math.max.apply(null,v):null;}
 function vmCur(aid){var ds=vmDays(aid);if(!ds.length)return null;var l=ds[ds.length-1].d;return vmMaxIn(aid,dAdd(l,-27),l);}

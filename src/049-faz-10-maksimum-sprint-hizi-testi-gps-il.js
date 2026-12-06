@@ -8,7 +8,9 @@ series=function(aid,key){
   var lastT=s[s.length-1].d,g=vmDays(aid).filter(function(x){return x.d>lastT});
   if(!g.length)return s;
   var by={};g.forEach(function(x){by[wkStartOf(x.d)]=x.d;});
-  var pts=Object.keys(by).sort().map(function(w){var d=by[w];return {d:d,v:vmMaxIn(aid,dAdd(d,-27),d),src:'gps'};}).filter(function(p){return p.v!=null});
+  /* MSS yalnızca yukarı gider: GPS'te ulaşılan en yüksek hız kalıcıdır, düşük bir gün değeri düşürmez. */
+  var run=s[s.length-1].v,pts=[];
+  Object.keys(by).sort().forEach(function(w){var d=by[w],v=vmMaxIn(aid,dAdd(d,-27),d);if(v!=null&&v>run){run=v;pts.push({d:d,v:v,src:'gps'});}});
   return s.concat(pts);
 };
 var _vpV=vProfile;
