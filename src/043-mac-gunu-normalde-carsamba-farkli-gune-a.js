@@ -31,6 +31,17 @@ function fixAtilla3(){
   setTimeout(function(){try{toast(msg);}catch(e){}},8000);
   return true;
 }
+function fixBatu1(){
+  if(db.batuFix1)return false;
+  var L=(db.athletes||[]).filter(function(a){var t=nTok(a.n);return t.indexOf('batu')>-1&&t.indexOf('bayram')>-1;});
+  if(L.length!==1)return false;
+  var a=L[0],old=a.n,up=old===old.toLocaleUpperCase('tr'),ch=false;
+  if(nTok(old).indexOf('dasdemir')<0){a.n=up?'BATU BAYRAM DAŞDEMİR':'Batu Bayram Daşdemir';ch=true;}
+  (db.matches||[]).forEach(function(m){(m.pl||[]).forEach(function(p){var t=nTok(p.n);if(t.indexOf('batu')>-1&&t.indexOf('bayram')>-1&&t.indexOf('demirtas')>-1){p.n='Batu Bayram Daşdemir';ch=true;}});});
+  db.batuFix1=1;
+  if(ch)setTimeout(function(){try{toast('Batu Bayram Daşdemir: ad ve maç kayıtları düzeltildi');}catch(e){}},9000);
+  return true;
+}
 function fixKilo1(){
   if(db.kiloFix1)return false;
   var L=[['Erbay',68.5],['Akkaş',63],['Ahmet Yasir',64],['Yusuf Kaya',70],['Ege Bilge Başak',79],['Samet',69],['Batu',71],['Ömer',71.5],['Arda Yakup',71.5],['Yusuf İçcan',78],['Deniz',76],['Melih',65.5],['Naim',75],['İsmail',61],['Hüseyin Demir',73],['Ali Eren',77],['Yusuf Efe',72],['Atilla',73],['Arda Ada',68.5],['Kadir',66.5]],D='2026-12-05',ok=0,sk=[],bad=[];
@@ -54,7 +65,7 @@ function fixRecIds(){
   (db.records||[]).forEach(function(r){if(!re.test(String(r.id||''))){r.id=uid();ch=true;}});
   return ch;
 }
-function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
+function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DAŞDEMİR';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}
 function mdDel(d){db.mdExtra=mdX().filter(function(e){return e!==d;});save();render();}
 function mdPanel(){if(STAFF||ROLE!=='coach')return '';var x=mdX();return '<div class="grp" style="margin-top:14px"><b>Maç günü</b><p class="dim" style="margin:4px 0 8px">Normalde çarşamba. Bir hafta farklı güne alınırsa tarihini ekle, o haftanın günleri (MD+1, MD-3 vb.) ona göre kayar.</p><div class="row" style="gap:6px"><input type="date" id="md-x" aria-label="Maç tarihi"><button class="btn small" onclick="mdAdd()">Ekle</button></div>'+(x.length?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">'+x.map(function(d){return '<span class="pst"><b>'+esc(trDate(d))+'</b> <button class="item" style="padding:0 4px;border:0;display:inline" aria-label="Sil" onclick="mdDel(\''+d+'\')">✕</button></span>';}).join('')+'</div>':'')+'</div>';}

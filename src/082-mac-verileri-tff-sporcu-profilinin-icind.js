@@ -18,17 +18,17 @@ var MATCH_SEED=[
 ['Erbay Efe Helvacı',1,0,90,0,0],['Samet Dönmezer',1,0,90,0,0],['İsmail Manav',1,0,67,0,0],['Yusuf Efe Çağlar',1,0,90,0,0],['Dursun Naim Altun',1,0,46,0,0],['Melih Kurt',1,0,84,0,0],['Ahmet Aksoy',1,0,46,0,0],['Yusuf İçcan',1,0,90,0,0],['Ömer Faruk Kadimli',1,0,77,0,0],['Arda Yakup Yılmaz',1,0,90,2,0],['Deniz Emre Eren',1,0,90,0,0],
 ['Kadir Yağızhan Köse',0,46,90,0,0],['Yusuf Kaya',0,46,90,0,0],['Hüseyin Demir',0,67,90,0,0],['Batu Bayram Daşdemir',0,77,90,0,0],['Arda Ada Özkan',0,84,90,0,0]]},
 {tff:364007,d:'2026-11-04',opp:'Alanya 1221 Futbol Spor Kulübü',h:0,gf:4,ga:0,p:[
-['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['ARDA YAKUP YILMAZ',1,0,90,0,1],['İSMAİL MANAV',1,0,55,0,0],['YUSUF KAYA',1,0,68,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['DENİZ EMRE EREN',1,0,68,2,0],['KADİR YAĞIZHAN KÖSE',1,0,80,0,0],['YUSUF İÇCAN',1,0,90,0,0],['ÖMER FARUK KADİMLİ',1,0,90,0,0],['BATU BAYRAM DEMİRTAŞ',1,0,80,0,0],
+['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['ARDA YAKUP YILMAZ',1,0,90,0,1],['İSMAİL MANAV',1,0,55,0,0],['YUSUF KAYA',1,0,68,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['DENİZ EMRE EREN',1,0,68,2,0],['KADİR YAĞIZHAN KÖSE',1,0,80,0,0],['YUSUF İÇCAN',1,0,90,0,0],['ÖMER FARUK KADİMLİ',1,0,90,0,0],['Batu Bayram Daşdemir',1,0,80,0,0],
 ['DURSUN NAİM ALTUN',0,55,90,1,0],['YUSUF EFE ÇAĞLAR',0,68,90,0,0],['MELİH KURT',0,68,90,0,0],['ARDA ADA ÖZKAN',0,80,90,0,0],['AHMET AKKAŞ',0,80,90,0,0]]},
 {tff:364012,d:'2026-11-11',opp:'Yarımada Fk Spor Kulübü',h:1,gf:1,ga:2,p:[
-['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['YUSUF KAYA',1,0,45,0,0],['ARDA YAKUP YILMAZ',1,0,90,0,0],['DENİZ EMRE EREN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['BATU BAYRAM DEMİRTAŞ',1,0,67,0,0],['YUSUF İÇCAN',1,0,90,0,0],['İSMAİL MANAV',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],
+['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['YUSUF KAYA',1,0,45,0,0],['ARDA YAKUP YILMAZ',1,0,90,0,0],['DENİZ EMRE EREN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['Batu Bayram Daşdemir',1,0,67,0,0],['YUSUF İÇCAN',1,0,90,0,0],['İSMAİL MANAV',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],
 ['KAMİL ATİLLA ERDEN',0,45,90,0,0],['YUSUF EFE ÇAĞLAR',0,67,90,0,0],['DURSUN NAİM ALTUN',0,67,90,0,0]]},
 {tff:364017,d:'2026-11-18',opp:'Muğlaspor Kulübü',h:0,gf:1,ga:3,p:[
-['ERBAY EFE HELVACI',1,0,90,0,0],['DENİZ EMRE EREN',1,0,79,0,0],['ARDA YAKUP YILMAZ',1,0,46,0,0],['KAMİL ATİLLA ERDEN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['YUSUF EFE ÇAĞLAR',1,0,90,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['BATU BAYRAM DEMİRTAŞ',1,0,46,0,0],['YUSUF İÇCAN',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],['İSMAİL MANAV',1,0,62,0,0],
+['ERBAY EFE HELVACI',1,0,90,0,0],['DENİZ EMRE EREN',1,0,79,0,0],['ARDA YAKUP YILMAZ',1,0,46,0,0],['KAMİL ATİLLA ERDEN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['YUSUF EFE ÇAĞLAR',1,0,90,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['Batu Bayram Daşdemir',1,0,46,0,0],['YUSUF İÇCAN',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],['İSMAİL MANAV',1,0,62,0,0],
 ['CELAL AKKOYUN',0,46,90,0,0],['KADİR YAĞIZHAN KÖSE',0,46,90,0,0],['YUSUF KAYA',0,62,90,1,0],['DURSUN NAİM ALTUN',0,67,90,0,0],['AHMET AKKAŞ',0,79,90,0,0]]},
 {tff:364022,d:'2026-11-25',opp:'Isbaş Isparta 32 Spor Kulübü',h:0,gf:2,ga:1,p:[
 ['ERBAY EFE HELVACI',1,0,90,0,1],['SAMET DÖNMEZER',1,0,90,0,0],['ARDA YAKUP YILMAZ',1,0,90,0,0],['DURSUN NAİM ALTUN',1,0,66,0,1],['İSMAİL MANAV',1,0,86,1,1],['YUSUF KAYA',1,0,69,1,0],['YUSUF EFE ÇAĞLAR',1,0,90,0,1],['KAMİL ATİLLA ERDEN',1,0,86,0,0],['KADİR YAĞIZHAN KÖSE',1,0,90,0,0],['YUSUF İÇCAN',1,0,90,0,0],['ÖMER FARUK KADİMLİ',1,0,90,0,0],
-['DENİZ EMRE EREN',0,66,90,0,1],['MELİH KURT',0,69,90,0,0],['BATU BAYRAM DEMİRTAŞ',0,86,90,0,0],['AHMET AKKAŞ',0,86,90,0,0]]}
+['DENİZ EMRE EREN',0,66,90,0,1],['MELİH KURT',0,69,90,0,0],['Batu Bayram Daşdemir',0,86,90,0,0],['AHMET AKKAŞ',0,86,90,0,0]]}
 ];
 function seedMatches(){
   if(!Array.isArray(db.matches))db.matches=[];

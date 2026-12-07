@@ -1428,6 +1428,17 @@ function fixAtilla3(){
   setTimeout(function(){try{toast(msg);}catch(e){}},8000);
   return true;
 }
+function fixBatu1(){
+  if(db.batuFix1)return false;
+  var L=(db.athletes||[]).filter(function(a){var t=nTok(a.n);return t.indexOf('batu')>-1&&t.indexOf('bayram')>-1;});
+  if(L.length!==1)return false;
+  var a=L[0],old=a.n,up=old===old.toLocaleUpperCase('tr'),ch=false;
+  if(nTok(old).indexOf('dasdemir')<0){a.n=up?'BATU BAYRAM DAŞDEMİR':'Batu Bayram Daşdemir';ch=true;}
+  (db.matches||[]).forEach(function(m){(m.pl||[]).forEach(function(p){var t=nTok(p.n);if(t.indexOf('batu')>-1&&t.indexOf('bayram')>-1&&t.indexOf('demirtas')>-1){p.n='Batu Bayram Daşdemir';ch=true;}});});
+  db.batuFix1=1;
+  if(ch)setTimeout(function(){try{toast('Batu Bayram Daşdemir: ad ve maç kayıtları düzeltildi');}catch(e){}},9000);
+  return true;
+}
 function fixKilo1(){
   if(db.kiloFix1)return false;
   var L=[['Erbay',68.5],['Akkaş',63],['Ahmet Yasir',64],['Yusuf Kaya',70],['Ege Bilge Başak',79],['Samet',69],['Batu',71],['Ömer',71.5],['Arda Yakup',71.5],['Yusuf İçcan',78],['Deniz',76],['Melih',65.5],['Naim',75],['İsmail',61],['Hüseyin Demir',73],['Ali Eren',77],['Yusuf Efe',72],['Atilla',73],['Arda Ada',68.5],['Kadir',66.5]],D='2026-12-05',ok=0,sk=[],bad=[];
@@ -1451,7 +1462,7 @@ function fixRecIds(){
   (db.records||[]).forEach(function(r){if(!re.test(String(r.id||''))){r.id=uid();ch=true;}});
   return ch;
 }
-function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DEMİRTAŞ';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
+function seedMd(){var ch=false;if(!db.mdSeed){db.mdExtra=mdX().slice();db.mdSeed=1;ch=true;}if(!db.mdFix1){db.mdExtra=mdX().filter(function(e){return e!=='2026-12-04';});db.mdFix1=1;ch=true;}if(!db.batuFix){(db.athletes||[]).forEach(function(x){if(/^BATU BAYRAM DA[ŞS]DEM[İI]R$/i.test(String(x.n||'').trim())){x.n='BATU BAYRAM DAŞDEMİR';}});db.batuFix=1;ch=true;}if(!db.nameUp){(db.athletes||[]).forEach(function(x){if(x.n)x.n=String(x.n).replace(/\s+/g,' ').trim().toLocaleUpperCase('tr');});db.nameUp=1;ch=true;}if(!db.gkFix){(db.athletes||[]).forEach(function(x){var t=nTok(x.n||'');if(nMatch(nTok('ALİ EREN'),t)||nMatch(nTok('ERBAY EFE'),t))x.p='Kaleci';});db.gkFix=1;ch=true;}return ch;}
 function mdAdd(){var el=document.getElementById('md-x'),v=el&&el.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Tarih seç.');return;}var x=mdX().slice();if(x.indexOf(v)<0)x.push(v);db.mdExtra=x.sort();save();render();}
 function mdDel(d){db.mdExtra=mdX().filter(function(e){return e!==d;});save();render();}
 function mdPanel(){if(STAFF||ROLE!=='coach')return '';var x=mdX();return '<div class="grp" style="margin-top:14px"><b>Maç günü</b><p class="dim" style="margin:4px 0 8px">Normalde çarşamba. Bir hafta farklı güne alınırsa tarihini ekle, o haftanın günleri (MD+1, MD-3 vb.) ona göre kayar.</p><div class="row" style="gap:6px"><input type="date" id="md-x" aria-label="Maç tarihi"><button class="btn small" onclick="mdAdd()">Ekle</button></div>'+(x.length?'<div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">'+x.map(function(d){return '<span class="pst"><b>'+esc(trDate(d))+'</b> <button class="item" style="padding:0 4px;border:0;display:inline" aria-label="Sil" onclick="mdDel(\''+d+'\')">✕</button></span>';}).join('')+'</div>':'')+'</div>';}
@@ -2248,7 +2259,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1();if(_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1();if(_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -2885,7 +2896,7 @@ vProfile=function(){
 };
 
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('batuFix1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}
@@ -3768,17 +3779,17 @@ var MATCH_SEED=[
 ['Erbay Efe Helvacı',1,0,90,0,0],['Samet Dönmezer',1,0,90,0,0],['İsmail Manav',1,0,67,0,0],['Yusuf Efe Çağlar',1,0,90,0,0],['Dursun Naim Altun',1,0,46,0,0],['Melih Kurt',1,0,84,0,0],['Ahmet Aksoy',1,0,46,0,0],['Yusuf İçcan',1,0,90,0,0],['Ömer Faruk Kadimli',1,0,77,0,0],['Arda Yakup Yılmaz',1,0,90,2,0],['Deniz Emre Eren',1,0,90,0,0],
 ['Kadir Yağızhan Köse',0,46,90,0,0],['Yusuf Kaya',0,46,90,0,0],['Hüseyin Demir',0,67,90,0,0],['Batu Bayram Daşdemir',0,77,90,0,0],['Arda Ada Özkan',0,84,90,0,0]]},
 {tff:364007,d:'2026-11-04',opp:'Alanya 1221 Futbol Spor Kulübü',h:0,gf:4,ga:0,p:[
-['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['ARDA YAKUP YILMAZ',1,0,90,0,1],['İSMAİL MANAV',1,0,55,0,0],['YUSUF KAYA',1,0,68,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['DENİZ EMRE EREN',1,0,68,2,0],['KADİR YAĞIZHAN KÖSE',1,0,80,0,0],['YUSUF İÇCAN',1,0,90,0,0],['ÖMER FARUK KADİMLİ',1,0,90,0,0],['BATU BAYRAM DEMİRTAŞ',1,0,80,0,0],
+['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['ARDA YAKUP YILMAZ',1,0,90,0,1],['İSMAİL MANAV',1,0,55,0,0],['YUSUF KAYA',1,0,68,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['DENİZ EMRE EREN',1,0,68,2,0],['KADİR YAĞIZHAN KÖSE',1,0,80,0,0],['YUSUF İÇCAN',1,0,90,0,0],['ÖMER FARUK KADİMLİ',1,0,90,0,0],['Batu Bayram Daşdemir',1,0,80,0,0],
 ['DURSUN NAİM ALTUN',0,55,90,1,0],['YUSUF EFE ÇAĞLAR',0,68,90,0,0],['MELİH KURT',0,68,90,0,0],['ARDA ADA ÖZKAN',0,80,90,0,0],['AHMET AKKAŞ',0,80,90,0,0]]},
 {tff:364012,d:'2026-11-11',opp:'Yarımada Fk Spor Kulübü',h:1,gf:1,ga:2,p:[
-['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['YUSUF KAYA',1,0,45,0,0],['ARDA YAKUP YILMAZ',1,0,90,0,0],['DENİZ EMRE EREN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['BATU BAYRAM DEMİRTAŞ',1,0,67,0,0],['YUSUF İÇCAN',1,0,90,0,0],['İSMAİL MANAV',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],
+['ERBAY EFE HELVACI',1,0,90,0,0],['CELAL AKKOYUN',1,0,90,1,0],['YUSUF KAYA',1,0,45,0,0],['ARDA YAKUP YILMAZ',1,0,90,0,0],['DENİZ EMRE EREN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['Batu Bayram Daşdemir',1,0,67,0,0],['YUSUF İÇCAN',1,0,90,0,0],['İSMAİL MANAV',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],
 ['KAMİL ATİLLA ERDEN',0,45,90,0,0],['YUSUF EFE ÇAĞLAR',0,67,90,0,0],['DURSUN NAİM ALTUN',0,67,90,0,0]]},
 {tff:364017,d:'2026-11-18',opp:'Muğlaspor Kulübü',h:0,gf:1,ga:3,p:[
-['ERBAY EFE HELVACI',1,0,90,0,0],['DENİZ EMRE EREN',1,0,79,0,0],['ARDA YAKUP YILMAZ',1,0,46,0,0],['KAMİL ATİLLA ERDEN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['YUSUF EFE ÇAĞLAR',1,0,90,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['BATU BAYRAM DEMİRTAŞ',1,0,46,0,0],['YUSUF İÇCAN',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],['İSMAİL MANAV',1,0,62,0,0],
+['ERBAY EFE HELVACI',1,0,90,0,0],['DENİZ EMRE EREN',1,0,79,0,0],['ARDA YAKUP YILMAZ',1,0,46,0,0],['KAMİL ATİLLA ERDEN',1,0,90,0,0],['MELİH KURT',1,0,67,0,0],['YUSUF EFE ÇAĞLAR',1,0,90,0,0],['SAMET DÖNMEZER',1,0,90,0,0],['Batu Bayram Daşdemir',1,0,46,0,0],['YUSUF İÇCAN',1,0,90,0,1],['ÖMER FARUK KADİMLİ',1,0,90,0,1],['İSMAİL MANAV',1,0,62,0,0],
 ['CELAL AKKOYUN',0,46,90,0,0],['KADİR YAĞIZHAN KÖSE',0,46,90,0,0],['YUSUF KAYA',0,62,90,1,0],['DURSUN NAİM ALTUN',0,67,90,0,0],['AHMET AKKAŞ',0,79,90,0,0]]},
 {tff:364022,d:'2026-11-25',opp:'Isbaş Isparta 32 Spor Kulübü',h:0,gf:2,ga:1,p:[
 ['ERBAY EFE HELVACI',1,0,90,0,1],['SAMET DÖNMEZER',1,0,90,0,0],['ARDA YAKUP YILMAZ',1,0,90,0,0],['DURSUN NAİM ALTUN',1,0,66,0,1],['İSMAİL MANAV',1,0,86,1,1],['YUSUF KAYA',1,0,69,1,0],['YUSUF EFE ÇAĞLAR',1,0,90,0,1],['KAMİL ATİLLA ERDEN',1,0,86,0,0],['KADİR YAĞIZHAN KÖSE',1,0,90,0,0],['YUSUF İÇCAN',1,0,90,0,0],['ÖMER FARUK KADİMLİ',1,0,90,0,0],
-['DENİZ EMRE EREN',0,66,90,0,1],['MELİH KURT',0,69,90,0,0],['BATU BAYRAM DEMİRTAŞ',0,86,90,0,0],['AHMET AKKAŞ',0,86,90,0,0]]}
+['DENİZ EMRE EREN',0,66,90,0,1],['MELİH KURT',0,69,90,0,0],['Batu Bayram Daşdemir',0,86,90,0,0],['AHMET AKKAŞ',0,86,90,0,0]]}
 ];
 function seedMatches(){
   if(!Array.isArray(db.matches))db.matches=[];
