@@ -88,7 +88,7 @@ function polParse(rows){
     z4:ix(function(x){return /^Hız alanında mesafe 4/.test(x);}),z5:ix(function(x){return /^Hız alanında mesafe 5/.test(x);}),
     pl:ix(function(x){return x==='Kas ağırlığı';}),hr:ix(function(x){return /^HR ort\. \[bpm\]/.test(x);}),at:ix(function(x){return x==='Ataklar';}),hrv:ix(function(x){return /^HRV/.test(x);})};
   var ac=[],dc=[];
-  h.forEach(function(x,i){if(!/^Hızlanma sayısı/.test(x))return;var n=x.match(/-?\d+(?:\.\d+)?/g);if(!n||n.length<2)return;var lo=parseFloat(n[0]),hi=parseFloat(n[1]);if(lo>=2)ac.push(i);else if(hi<=-2)dc.push(i);});
+  h.forEach(function(x,i){if(!/^Hızlanma sayısı/.test(x))return;var n=x.match(/-?\d+(?:\.\d+)?/g);if(!n||n.length<2)return;var lo=parseFloat(n[0]),hi=parseFloat(n[1]);if(lo>=3)ac.push(i);else if(hi<=-3)dc.push(i);});
   if(c.nm<0||c.st<0||c.du<0)return [];
   var body=rows.slice(1).filter(function(r){return String(r[c.nm]||'').trim();});
   if(c.ph>=0){var w=body.filter(function(r){return /bütün|whole|entire|tüm/i.test(String(r[c.ph]||''));});if(w.length)body=w;}
