@@ -155,6 +155,7 @@ function txDo(){
       var ex=db.records.filter(function(r){return r.a===a.id&&r.d===x.d})[0];
       if(ex){Object.keys(x.v).forEach(function(k){if(ex.v[k]==null||txOver||k==='kilo'||k==='boy'||Math.abs(ex.v[k]-x.v[k])<=1e-9)ex.v[k]=x.v[k];else kept++;});upd++;}
       else{db.records.push({id:uid(),a:a.id,d:x.d,v:x.v});ins++;}
+      var _rr=db.records.filter(function(r){return r.a===a.id&&r.d===x.d})[0];if(_rr&&_rr.v.skG&&_rr.v.skK&&_rr.v.skU)_rr.v.yas=ageAt(a,x.d);
     }
     if(Object.keys(x.sv).length){
       var es=SV().filter(function(r){return r.a===a.id&&r.d===x.d})[0];
