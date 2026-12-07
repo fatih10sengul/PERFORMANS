@@ -211,6 +211,7 @@ function saveEntry(){
   if(bad){ toast('Değerler sıfırdan büyük bir sayı olmalı.'); return; }
   if(!Object.keys(v).length){ toast('En az bir değer gir.'); return; }
   var d=document.getElementById('ed').value||today();
+  if(v.skG&&v.skK&&v.skU){var _sa=ath(entryA);v.yas=_sa&&_sa.bd?exactAge(_sa.bd):(_sa&&_sa.y?age(_sa.y):17);}
   db.records.push({id:uid(), a:entryA, d:d, v:v});
   save(); toast('Test kaydedildi'); go('profile', entryA);
 }

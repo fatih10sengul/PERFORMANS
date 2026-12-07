@@ -327,6 +327,7 @@ function saveEntry(){
   if(bad){ toast('Değerler sıfırdan büyük bir sayı olmalı.'); return; }
   if(!Object.keys(v).length){ toast('En az bir değer gir.'); return; }
   var d=document.getElementById('ed').value||today();
+  if(v.skG&&v.skK&&v.skU){var _sa=ath(entryA);v.yas=_sa&&_sa.bd?exactAge(_sa.bd):(_sa&&_sa.y?age(_sa.y):17);}
   db.records.push({id:uid(), a:entryA, d:d, v:v});
   save(); toast('Test kaydedildi'); go('profile', entryA);
 }
@@ -2391,9 +2392,11 @@ function xlPanel(){
 // ---- Excel / CSV'den toplu test ekleme
 var txOpen=false,txRows=null,txMap=null,txNm=-1,txSn=-1,txDt=-1,txPs=-1,txBd=-1,txAdd=true;
 M.boy=['Boy','cm','none',0];M.kilo=['Kilo','kg','none',1];M.vki=['VKİ (BMI)','kg/m²','none',1];
-T.push({n:'Vücut ölçüleri',f:[['boy','Boy','cm'],['kilo','Kilo','kg']],m:['boy','kilo','vki']});
+M.skG=['Göğüs kıvrımı','mm','none',1];M.skK=['Karın kıvrımı','mm','none',1];M.skU=['Uyluk kıvrımı','mm','none',1];M.yag=['Yağ oranı','%','none',1];
+T.push({n:'Vücut ölçüleri',f:[['boy','Boy','cm'],['kilo','Kilo','kg'],['skG','Göğüs kıvrımı (kaliper)','mm'],['skK','Karın kıvrımı (kaliper)','mm'],['skU','Uyluk kıvrımı (kaliper)','mm']],m:['boy','kilo','vki','yag']});
 var _dvB=derive;
-derive=function(v){var o=_dvB(v);if(v.boy&&v.kilo){var m=v.boy/100;o.vki=v.kilo/(m*m);}return o;};
+derive=function(v){var o=_dvB(v);if(v.boy&&v.kilo){var m=v.boy/100;o.vki=v.kilo/(m*m);}
+  if(v.skG>0&&v.skK>0&&v.skU>0){var S=v.skG+v.skK+v.skU,ag=v.yas||17,bdn=1.10938-0.0008267*S+0.0000016*S*S-0.0002574*ag;o.yag=495/bdn-450;}return o;};
 function exactAge(bd){var p=bd.split('-'),n=new Date(),a=n.getFullYear()-parseInt(p[0],10);if(n.getMonth()+1<parseInt(p[1],10)||(n.getMonth()+1===parseInt(p[1],10)&&n.getDate()<parseInt(p[2],10)))a--;return a;}
 function txBirth(v){
   if(v==null||v==='')return null;
