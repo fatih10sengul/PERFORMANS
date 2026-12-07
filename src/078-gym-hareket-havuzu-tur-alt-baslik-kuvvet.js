@@ -1,5 +1,5 @@
 // ---- GYM: hareket havuzu (tür > alt başlık; Kuvvet hareket tipine veya kas grubuna göre)
-SETK.push('exPool');SETK.push('exCats');SETK.push('poolV');SETK.push('poolSeed');SETK.push('poolRen1');
+SETK.push('exPool');SETK.push('exCats');SETK.push('poolV');SETK.push('poolSeed');SETK.push('poolRen1');SETK.push('avgEx');
 var POOLT=['Aktivasyon egzersizleri','Kuvvet','Upper body','Kontrast','Pliometrik / Power','Core','Mobilite'];
 var POOLS={'Kuvvet':['Diz baskın','Kalça baskın'],'Upper body':['İtiş','Çekiş'],'Core':['Stabilizasyon','Kuvvet','Power']};
 var POOLM=['Quadriceps','Hamstring','Kalça','Baldır','Groin'];

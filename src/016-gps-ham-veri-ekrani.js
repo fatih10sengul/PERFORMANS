@@ -4,6 +4,9 @@ var gpsDate=null, WD=['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'], MDT={3:'MD',4
 function wd(d){return new Date(d+'T12:00:00Z').getUTCDay();}
 function dlabel(d){var w=wd(d);return trDate(d)+' '+WD[w]+' ('+mdLab(d)+')';}
 function n0(x){return x==null?'-':Math.round(x).toLocaleString('tr-TR');}
+function exAv(aid,d){var e=db.avgEx&&db.avgEx[d];return !!(e&&e.indexOf(aid)>-1);}
+function exTog(aid,d){db.avgEx=db.avgEx||{};var e=db.avgEx[d]=db.avgEx[d]||[],i=e.indexOf(aid);if(i>-1)e.splice(i,1);else e.push(aid);if(!e.length)delete db.avgEx[d];save();render();}
+function exTag(g){if(typeof STAFF!=='undefined'&&(STAFF||ROLE==='athlete'))return '';var on=exAv(g.a,g.d);return ' <button class="btn small ghost" style="padding:1px 8px;font-size:11px;margin-left:4px'+(on?';border-color:var(--accent);color:var(--accent)':'')+'" onclick="exTog(\''+g.a+'\',\''+g.d+'\')">'+(on?'Ortalama dışı ✓':'Ortalama dışı')+'</button>';}
 function gTlTag(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return '';return ' <span class="dim" style="font-size:11px;white-space:nowrap">'+(m.td!=null?'+ telafi':'telafi')+'</span>';}
 function vGps(){
   var h='<h1>GPS verileri</h1><p class="sub">Günlük ham değerler, sporcu bazında</p>';
@@ -13,14 +16,14 @@ function vGps(){
   h+='<label for="gd">Seans günü</label><select id="gd" onchange="gpsDate=this.value;render()">'+dates.map(function(d){return '<option value="'+d+'"'+(d===gpsDate?' selected':'')+'>'+dlabel(d)+'</option>';}).join('')+'</select>';
   var rows=db.gps.filter(function(g){return g.d===gpsDate}).map(function(g){return {a:db.athletes.find(function(x){return x.id===g.a}),g:g}}).filter(function(r){return r.a});
   rows.sort(function(x,y){return (y.g.td||0)-(x.g.td||0)});
-  function avg(k){var v=rows.filter(function(r){return r.g[k]!=null}).map(function(r){return r.g[k]});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null;}
+  function avg(k){var v=rows.filter(function(r){return r.g[k]!=null&&!exAv(r.g.a,r.g.d)}).map(function(r){return r.g[k]});return v.length?v.reduce(function(a,b){return a+b},0)/v.length:null;}
   h+='<div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Total Dist. (m)</th><th>HSR (m)</th><th>Sprint (m)</th><th>PL</th><th>ACC</th><th>DEC</th><th>Sprint sayısı</th><th>HRV</th><th>Avg HR</th><th>Max Speed</th></tr></thead><tbody>';
   h+='<tr class="avg"><td>Takım ortalaması</td><td>'+n0(avg('td'))+'</td><td>'+n0(avg('hsr'))+'</td><td>'+n0(avg('spr'))+'</td><td>'+n0(avg('pl'))+'</td>'+['acc','dec','rs','hrv','hr'].map(function(k){return '<td>'+n0(avg(k))+'</td>'}).join('')+'<td>'+(avg('vm')==null?'-':avg('vm').toFixed(1))+'</td></tr>';
-  rows.forEach(function(r){h+='<tr><td><button class="back" style="margin:0;padding:0;color:var(--ink)" onclick="go(\'profile\',\''+r.a.id+'\')">'+esc(r.a.n)+'</button>'+gTlTag(r.g)+'</td><td>'+n0(r.g.td)+'</td><td>'+n0(r.g.hsr)+'</td><td>'+n0(r.g.spr)+'</td><td>'+n0(r.g.pl)+'</td>'+['acc','dec','rs','hrv','hr'].map(function(k){return '<td>'+n0(r.g[k])+'</td>'}).join('')+'<td>'+(r.g.vm==null?'-':'<b>'+r.g.vm.toFixed(1)+'</b>')+'</td></tr>';});
+  rows.forEach(function(r){h+='<tr><td><button class="back" style="margin:0;padding:0;color:var(--ink)" onclick="go(\'profile\',\''+r.a.id+'\')">'+esc(r.a.n)+'</button>'+gTlTag(r.g)+exTag(r.g)+'</td><td>'+n0(r.g.td)+'</td><td>'+n0(r.g.hsr)+'</td><td>'+n0(r.g.spr)+'</td><td>'+n0(r.g.pl)+'</td>'+['acc','dec','rs','hrv','hr'].map(function(k){return '<td>'+n0(r.g[k])+'</td>'}).join('')+'<td>'+(r.g.vm==null?'-':'<b>'+r.g.vm.toFixed(1)+'</b>')+'</td></tr>';});
   h+='</tbody></table></div><p class="dim" style="margin-top:8px">HSR: High Speed Running, PL: kas yükü (Polar muscle load), ACC/DEC: count (>3 m/s²), Sprint sayısı: Polar cihazının saydığı sprint adedi, HRV: rMSSD (ms), Avg HR: ortalama nabız. Maç günü çarşamba, MD etiketleri ona göre.</p>';
   // takım günlük ortalama, son 28 gün
   var end=new Date(dates[0]+'T00:00:00Z'),days=[];
-  for(var i=27;i>=0;i--){var d=new Date(end);d.setUTCDate(d.getUTCDate()-i);var k=d.toISOString().slice(0,10),v=db.gps.filter(function(g){return g.d===k&&g.td!=null});days.push(v.length?v.reduce(function(a,g){return a+g.td},0)/v.length:0);}
+  for(var i=27;i>=0;i--){var d=new Date(end);d.setUTCDate(d.getUTCDate()-i);var k=d.toISOString().slice(0,10),v=db.gps.filter(function(g){return g.d===k&&g.td!=null&&!exAv(g.a,g.d)});days.push(v.length?v.reduce(function(a,g){return a+g.td},0)/v.length:0);}
   h+='<div class="grp"><h2>Takım günlük Total Distance ortalaması</h2><div style="padding:12px 0">'+bars(days)+'<span class="dim">Son 28 gün, parlak çubuklar son 7 gün</span></div></div>';
   return h;
 }

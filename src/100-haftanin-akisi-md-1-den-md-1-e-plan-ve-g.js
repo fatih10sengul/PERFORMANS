@@ -8,7 +8,7 @@ function vFlow(){
   var tg=TG(),i,out='';
   for(i=0;i<7;i++){
     var d=dAdd(st0,i),lab=mdLab(d),isT=d===td,fut=d>td,tt=lab==='MD+1'?undefined:tg[lab];
-    var rows=ath0.map(function(a){return {a:a,rec:db.gps.filter(function(g){return g.a===a.id&&g.d===d})[0],rf:refT(a.id,d)};}).filter(function(r){return r.rec&&r.rf;});
+    var rows=ath0.map(function(a){return {a:a,rec:db.gps.filter(function(g){return g.a===a.id&&g.d===d})[0],rf:refT(a.id,d)};}).filter(function(r){return r.rec&&r.rf&&!exAv(r.a.id,d);});
     var head='<div class="fl-h"><b>'+lab+'</b><span>'+WD[wd(d)]+' '+d.slice(8)+'.'+d.slice(5,7)+'</span>'+(isT?'<em class="fl-t">BUGÜN</em>':'')+'</div>';
     var body='';
     if(lab==='MD')body='<p class="fl-n">Maç günü, referans gün. Hedef yok.</p>';

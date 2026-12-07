@@ -32,7 +32,7 @@ function vTarget(){
   h+='<label for="td-r">Referans (maç günü %100)</label><select id="td-r" onchange="refMode=this.value;render()"><option value="max"'+(refMode==='max'?' selected':'')+'>En yüksek maç değeri (tüm maçlar)</option><option value="max3"'+(refMode==='max3'?' selected':'')+'>Son 3 maçın en yükseği</option><option value="last"'+(refMode==='last'?' selected':'')+'>Son maç</option></select><p class="dim" style="margin:6px 0 0">Referans, sporcunun kendi maç günü değerleridir. Tek bir olağanüstü maç referansı yükseltirse son 3 maç seçeneğini dene.</p>'+mdPanel();
   if(!tt){h+='<p style="margin-top:16px"><b>'+dlabel(tgDate)+':</b> '+(lab==='MD'?'maç günü, referans gündür, hedef yok.':lab==='MD+1'?'sahaya çıkılmaz: gym (roller, mobilizasyon, üst vücut), saha hedefi yok.':lab==='MD+2'?'izin (OFF) günü, hedef yok.':'bu gün için hedef tanımlı değil.')+'</p>';}
   else{
-    var rows=act().map(function(a){return {a:a,rec:db.gps.filter(function(g){return g.a===a.id&&g.d===tgDate})[0],rf:refT(a.id,tgDate)}}).filter(function(r){return r.rec}),cnt={ok:0,low:0,high:0};
+    var rows=act().map(function(a){return {a:a,rec:db.gps.filter(function(g){return g.a===a.id&&g.d===tgDate})[0],rf:refT(a.id,tgDate)}}).filter(function(r){return r.rec&&!exAv(r.a.id,tgDate)}),cnt={ok:0,low:0,high:0};
     function pc(r,k){return r.rf&&r.rf[k]&&r.rec[k]!=null?r.rec[k]/r.rf[k]*100:null;}
     rows.forEach(function(r){TV.forEach(function(t){var p=pc(r,t[0]);if(p!=null)cnt[stOf(lab,t[0],p)]++;});});
     h+='<div class="stats"><div><span class="num c-ok">'+cnt.ok+'</span><small>Hedefte</small></div><div><span class="num c-low">'+cnt.low+'</span><small>Eksik</small></div><div><span class="num c-bad">'+cnt.high+'</span><small>Fazla</small></div></div>';

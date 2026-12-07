@@ -300,7 +300,7 @@ function gpsRep(){
   var L={td:'Total Dist. (m)',hsr:'HSR (m)',spr:'Sprint (m)',pl:'PL',acc:'ACC',dec:'DEC',rs:'Sprint sayısı',hrv:'HRV',hr:'Ort. HR',vm:'Maks hız',min:'Dk'};
   var f=function(k,v){return v==null?'-':k==='vm'?Number(v).toFixed(1).replace('.',','):n0(v);};
   var use=K.filter(function(k){return rows.some(function(r){return r.g[k]!=null;});});
-  var avg=function(k){var v=rows.filter(function(r){return r.g[k]!=null;}).map(function(r){return r.g[k];});return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;};
+  var avg=function(k){var v=rows.filter(function(r){return r.g[k]!=null&&!exAv(r.g.a,r.g.d);}).map(function(r){return r.g[k];});return v.length?v.reduce(function(a,b){return a+b;},0)/v.length:null;};
   var ms=gpsMissing();
   return RS+'<style>.r.gp{padding:26px 22px}.r.gp h1{font-size:30px}.r.gp th,.r.gp td{padding:3px 2px;font-size:9px}.r.gp th{font-size:8px}.r.gp .ft{margin-top:12px}</style><div class="r gp"><h1>GPS verileri</h1><div class="m">'+trDate(gpsDate)+' · '+rows.length+' sporcu</div>'+
     '<table style="margin-top:12px"><thead><tr><th>Sporcu</th>'+use.map(function(k){return '<th>'+L[k]+'</th>';}).join('')+'</tr></thead><tbody>'+
