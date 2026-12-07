@@ -4201,7 +4201,7 @@ function mxPlayer(a){
     '<div class="tw"><table class="tb" style="min-width:430px"><thead><tr><th>Maç</th><th>Durum</th><th>Dk</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody>'+tr+'</tbody></table></div>'+
     '<p class="dim" style="margin:6px 0 0">↓ çıktı, ↑ girdi. Asist bilgisini TFF yayınlamaz, buradan elle girebilirsin.</p>';
 }
-(function(){var st=document.createElement('style');st.textContent=".mxp th,.mxp td{text-align:center!important;padding-left:6px!important;padding-right:6px!important}.mxp th:first-child,.mxp td:first-child{text-align:left!important}";document.head.appendChild(st);})();
+(function(){var st=document.createElement('style');st.textContent=".mxp th,.mxp td{text-align:center!important;padding-left:6px!important;padding-right:6px!important}.mxp th:first-child,.mxp td:first-child{text-align:left!important}.mxp th button{display:block!important;width:100%;text-align:inherit!important}";document.head.appendChild(st);})();
 function mxTable(){
   var rows=db.athletes.map(function(a){var t=mStat(a).t;return {a:a,n:a.n,m:t.m,s:t.s,min:t.min,g:t.g,as:t.a,y:t.y};});
   rows.sort(function(x,y){var u=x[mxSort],v=y[mxSort];var c=mxSort==='n'?String(u).localeCompare(String(v),'tr'):(u-v);return (c*mxDir)||x.n.localeCompare(y.n,'tr');});
