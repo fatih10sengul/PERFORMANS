@@ -41,11 +41,12 @@ function mxPlayer(a){
     '<div class="tw"><table class="tb" style="min-width:430px"><thead><tr><th>Maç</th><th>Durum</th><th>Dk</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody>'+tr+'</tbody></table></div>'+
     '<p class="dim" style="margin:6px 0 0">↓ çıktı, ↑ girdi. Asist bilgisini TFF yayınlamaz, buradan elle girebilirsin.</p>';
 }
+(function(){var st=document.createElement('style');st.textContent=".mxp th,.mxp td{text-align:center!important;padding-left:6px!important;padding-right:6px!important}.mxp th:first-child,.mxp td:first-child{text-align:left!important}";document.head.appendChild(st);})();
 function mxTable(){
   var rows=db.athletes.map(function(a){var t=mStat(a).t;return {a:a,n:a.n,m:t.m,s:t.s,min:t.min,g:t.g,as:t.a,y:t.y};});
   rows.sort(function(x,y){var u=x[mxSort],v=y[mxSort];var c=mxSort==='n'?String(u).localeCompare(String(v),'tr'):(u-v);return (c*mxDir)||x.n.localeCompare(y.n,'tr');});
   var th=function(k,l){return '<th><button class="item" style="padding:0;border:0;font-weight:600;color:var(--muted);display:inline" onclick="mxSortBy(\''+k+'\')">'+l+(mxSort===k?(mxDir>0?' ▲':' ▼'):'')+'</button></th>';};
-  return '<div class="tw"><table class="tb" style="min-width:340px"><thead><tr>'+th('n','Sporcu')+th('m','Maç')+th('s','İlk 11')+th('min','Dk')+th('g','Gol')+th('as','Asist')+th('y','Sarı')+'</tr></thead><tbody>'+
+  return '<div class="tw"><table class="tb mxp" style="min-width:340px"><thead><tr>'+th('n','Sporcu')+th('m','Maç')+th('s','İlk 11')+th('min','Dk')+th('g','Gol')+th('as','Asist')+th('y','Sarı')+'</tr></thead><tbody>'+
     rows.map(function(r){return '<tr><td><button class="item" style="padding:0;border:0;display:inline;font-weight:600;text-decoration:underline" onclick="mxPl(\''+r.a.id+'\')">'+esc(r.n)+'</button></td><td>'+r.m+'</td><td>'+r.s+'</td><td>'+r.min+'</td><td>'+r.g+'</td><td>'+r.as+'</td><td>'+r.y+'</td></tr>'+(mxP===r.a.id?'<tr><td colspan="7" style="padding:4px 2px 10px"><div class="mxin">'+mxPlayer(r.a)+'</div></td></tr>':'');}).join('')+'</tbody></table></div>'+
     (rows.length?'':'<p class="dim">Sporcu listesi boş.</p>');
 }
