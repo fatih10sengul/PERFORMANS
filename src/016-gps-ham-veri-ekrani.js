@@ -6,7 +6,7 @@ function dlabel(d){var w=wd(d);return trDate(d)+' '+WD[w]+' ('+mdLab(d)+')';}
 function n0(x){return x==null?'-':Math.round(x).toLocaleString('tr-TR');}
 var gSk={k:'td',d:-1};
 function gSet(k){if(gSk.k===k)gSk.d=-gSk.d;else{gSk.k=k;gSk.d=k==='n'?1:-1;}render();}
-function mpmV(g){return g&&g.td>0&&g.min>0?g.td/g.min:null;}
+function mpmV(g){var v=g&&g.a?mview(g):g;return v&&v.td>0&&v.min>0?v.td/v.min:null;}
 function gHead(){var C=[['n','Sporcu'],['td','Total Dist. (m)'],['mpm','m/dk'],['hsr','HSR (m)'],['spr','Sprint (m)'],['pl','PL'],['acc','ACC'],['dec','DEC'],['rs','Sprint sayısı'],['hrv','HRV'],['hr','Avg HR'],['vm','Max Speed']];
   return '<thead><tr>'+C.map(function(c){var on=gSk.k===c[0];return '<th style="cursor:pointer" onclick="gSet(\''+c[0]+'\')">'+c[1]+(on?'<span style="font-size:6px;margin-left:1px;opacity:.7;vertical-align:middle">'+(gSk.d<0?'▼':'▲')+'</span>':'')+'</th>';}).join('')+'</tr></thead>';}
 function exAv(aid,d){var e=db.avgEx&&db.avgEx[d];return !!(e&&e.indexOf(aid)>-1);}
