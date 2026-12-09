@@ -1,5 +1,5 @@
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('batuFix1');SETK.push('acc3Fix');SETK.push('tlFix1');SETK.push('denizTl1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('batuFix1');SETK.push('acc3Fix');SETK.push('tlFix1');SETK.push('denizTl1');SETK.push('minFix1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}
