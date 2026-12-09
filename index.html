@@ -1451,6 +1451,37 @@ function fixTl1(){
   if(n)setTimeout(function(){toast('Telafi etiketi: '+n+' boş kayıt temizlendi');},14000);
   return true;
 }
+function fixDenizTl1(){
+  if(db.denizTl1)return false;
+  var D='2026-12-09';
+  function find(ws){return db.athletes.filter(function(a){var t=nTok(a.n);return ws.every(function(w){return t.indexOf(w)>-1;});})[0];}
+  var B=find(['batu','bayram']),E=find(['deniz','emre']);
+  if(!B||!E)return false;
+  var gb=db.gps.find(function(y){return y.a===B.id&&y.d===D;});
+  if(!gb)return false;
+  db.gpsMt=db.gpsMt||{};
+  var kb=B.id+'|'+D,ke=E.id+'|'+D,mb=db.gpsMt[kb];
+  var g0=db.gps.find(function(y){return y.a===E.id&&y.d===D;});
+  if(db.gpsMt[ke]&&g0&&!(g0.td>0||g0.pl>0)){db.gps=db.gps.filter(function(y){return y!==g0;});delete db.gpsMt[ke];}
+  if(db.gpsMt[ke]){db.denizTl1={skip:1};return true;}
+  var tl={},only=!mb||!Object.keys(mb).length;
+  GSUM.forEach(function(k){var v=only?(gb[k]||0):Math.max(0,(gb[k]||0)-(mb[k]||0));if(v>0)tl[k]=v;});
+  if(!tl.td){db.denizTl1={skip:2};return true;}
+  if(only){['vm','hr','hrv'].forEach(function(k){if(gb[k]!=null)tl[k]=gb[k];});}
+  var ge=db.gps.find(function(y){return y.a===E.id&&y.d===D;});
+  if(ge){
+    var me={};GMET.forEach(function(k){if(ge[k]!=null)me[k]=ge[k];});
+    GSUM.forEach(function(k){if(tl[k])ge[k]=(ge[k]||0)+tl[k];});
+    if(tl.vm!=null&&tl.vm>(ge.vm||0))ge.vm=tl.vm;
+    db.gpsMt[ke]=me;
+  }else{
+    var ng={id:uid(),a:E.id,d:D};Object.keys(tl).forEach(function(k){ng[k]=tl[k];});
+    db.gps.push(ng);db.gpsMt[ke]={};
+  }
+  db.denizTl1={ok:1};
+  setTimeout(function(){toast('Deniz Emre Eren: telafi verisi eklendi (Batu ile aynı)');},16000);
+  return true;
+}
 function fixAcc3(){
   if(db.acc3Fix)return false;
   var R=[["AHMET AKKAŞ","2026-12-06",78,61,24,16],["NAİM DURSUN ALTUN","2026-12-06",80,90,30,17],["EGE BİLGE BAŞAK","2026-12-06",62,35,13,10],["HÜSEYİN DEMİR","2026-12-06",69,78,18,16],["BATU BAYRAM DAŞDEMİR","2026-12-06",79,61,20,18],["SAMET DÖNMEZER","2026-12-06",93,58,26,16],["ATİLLA ERDEN","2026-12-06",88,90,24,20],["DENİZ EMRE EREN","2026-12-06",64,64,16,11],["ÖMER FARUK KADİMLİ","2026-12-06",91,67,31,13],["YUSUF KAYA","2026-12-06",94,79,33,24],["MELİH KURT","2026-12-06",88,74,27,14],["İSMAİL MANAV","2026-12-06",90,67,30,20],["AHMET YASİR","2026-12-06",94,75,23,13],["KADİR YAĞIZHAN","2026-12-06",76,68,19,15],["ARDA YAKUP YILMAZ","2026-12-06",117,119,50,36],["YUSUF EFE ÇAĞLAR","2026-12-06",99,84,24,16],["ARDA ADA ÖZKAN","2026-12-06",90,73,20,10],["YUSUF İÇCAN","2026-12-06",57,61,15,14],["AHMET AKKAŞ","2026-12-04",50,42,16,10],["NAİM DURSUN ALTUN","2026-12-04",64,64,17,13],["EGE BİLGE BAŞAK","2026-12-04",36,25,8,2],["BATU BAYRAM DAŞDEMİR","2026-12-04",41,54,14,12],["SAMET DÖNMEZER","2026-12-04",65,58,22,15],["ATİLLA ERDEN","2026-12-04",54,64,15,23],["DENİZ EMRE EREN","2026-12-04",49,46,17,12],["ÖMER FARUK KADİMLİ","2026-12-04",72,55,26,12],["YUSUF KAYA","2026-12-04",64,60,23,15],["MELİH KURT","2026-12-04",62,61,16,13],["İSMAİL MANAV","2026-12-04",59,62,22,22],["AHMET YASİR","2026-12-04",59,57,18,12],["KADİR YAĞIZHAN","2026-12-04",60,62,18,22],["ARDA YAKUP YILMAZ","2026-12-04",76,65,39,22],["YUSUF EFE ÇAĞLAR","2026-12-04",73,57,18,9],["ARDA ADA ÖZKAN","2026-12-04",53,50,21,9],["YUSUF İÇCAN","2026-12-04",55,48,16,13],["AHMET AKKAŞ","2026-12-07",75,57,19,18],["CELAL AKKOYUN","2026-12-07",3,3,1,0],["NAİM DURSUN ALTUN","2026-12-07",85,68,19,17],["EGE BİLGE BAŞAK","2026-12-07",59,36,8,5],["HÜSEYİN DEMİR","2026-12-07",82,60,21,22],["BATU BAYRAM DAŞDEMİR","2026-12-07",63,49,21,18],["SAMET DÖNMEZER","2026-12-07",75,55,16,20],["ATİLLA ERDEN","2026-12-07",64,59,21,12],["DENİZ EMRE EREN","2026-12-07",83,55,12,7],["ÖMER FARUK KADİMLİ","2026-12-07",82,52,19,8],["YUSUF KAYA","2026-12-07",74,62,19,18],["MELİH KURT","2026-12-07",101,68,26,18],["İSMAİL MANAV","2026-12-07",94,65,31,26],["AHMET YASİR","2026-12-07",85,75,12,12],["KADİR YAĞIZHAN","2026-12-07",77,57,19,16],["ARDA YAKUP YILMAZ","2026-12-07",91,68,35,26],["YUSUF EFE ÇAĞLAR","2026-12-07",95,56,18,11],["ARDA ADA ÖZKAN","2026-12-07",76,72,18,18],["YUSUF İÇCAN","2026-12-07",54,46,13,14]],ok=0,sk=0,bad=[],seen={};
@@ -2299,7 +2330,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3(),_c26=fixTl1();if(_c26||_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3(),_c26=fixTl1(),_c27=fixDenizTl1();if(_c27||_c26||_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -2941,7 +2972,7 @@ vProfile=function(){
 };
 
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('batuFix1');SETK.push('acc3Fix');SETK.push('tlFix1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('batuFix1');SETK.push('acc3Fix');SETK.push('tlFix1');SETK.push('denizTl1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}
