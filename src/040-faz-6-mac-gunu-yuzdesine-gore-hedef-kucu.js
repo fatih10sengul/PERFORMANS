@@ -47,7 +47,7 @@ function vTarget(){
     if(!rf)h+='<p class="dim">Bu sporcu için maç günü kaydı yok, referans hesaplanamıyor.</p>';
     else h+='<div class="tw"><table class="tb" style="min-width:420px"><thead><tr><th>Değişken</th>'+cols.map(function(c){return '<th>'+c.L+'</th>'}).join('')+'</tr></thead><tbody>'+TV.map(function(t){return '<tr><td>'+t[2]+'</td>'+cols.map(function(c){var p=c.rec&&c.rec[t[0]]!=null&&rf[t[0]]?c.rec[t[0]]/rf[t[0]]*100:null,r=effT(c.L,t[0]).map(fr);return p==null?'<td class="dim">-<br><span style="font-size:11px">'+r[0]+'-'+r[1]+'</span></td>':tcell(c.L,t[0],p).replace('</td>','<br><span class="dim" style="font-size:11px">'+r[0]+'-'+r[1]+'</span></td>')}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="dim" style="margin:8px 0 0">Her satırda gerçekleşen %, altında hedef aralığı. Gün sütunları '+trDate(tgDate)+' tarihine kadar olan son 7 günden alınır.</p>'+absTable(a,rf);
   }
-  h+='<div class="row" style="margin-top:18px"><button class="btn small ghost" onclick="tgEdit=!tgEdit;render()">'+(tgEdit?'Hedef tablosunu kapat':'Hedef tablosunu göster ve düzenle')+'</button></div>';
+  h+='<div class="row" style="margin-top:18px"><button class="btn small ghost" onclick="tgEdit=!tgEdit;render()">'+(tgEdit?'Hedef tablosunu kapat':'Hedef tablosunu göster ve düzenle')+'</button><button class="btn small ghost" style="margin-left:8px" onclick="tgPdf()">Haftalık hedef PDF</button></div>';
   if(tgEdit)h+='<div class="form"><div class="row" style="gap:6px;margin:10px 0">'+TDAYS.map(function(L){return '<button class="btn small'+(L===tgDay?'':' ghost')+'" onclick="tgDay=\''+L+'\';render()">'+L+'</button>'}).join('')+'</div><div class="tw"><table class="tb" style="min-width:300px"><thead><tr><th>Değişken</th><th>En az %</th><th>En çok %</th></tr></thead><tbody>'+TV.map(function(t){var r=TG()[tgDay][t[0]];return '<tr><td>'+t[1]+'</td>'+[0,1].map(function(i){return '<td><input type="number" inputmode="numeric" aria-label="'+t[2]+' '+(i?'en çok':'en az')+'" value="'+r[i]+'" style="width:76px;min-height:38px;padding:6px" onchange="tgSet(\''+tgDay+'\',\''+t[0]+'\','+i+',this.value)"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="dim" style="margin:8px 0 0">Maç günü %100, MD+2 izin günü. Fotoğraftaki tablonun MD+2 değerleri MD+1 gününe, MD+3 değerleri MD-4 gününe atandı. Burada gördüğün değerler ayar uygulanmamış temel hedeflerdir.</p></div>';
   return h;
 }
@@ -58,6 +58,25 @@ function absTable(a,rf){
     var lo=ad*tg[0]/100,hi=ad*tg[1]/100,v=rec&&rec[k]!=null?rec[k]:null,st=v==null?null:(v<lo?'low':v>hi?'high':'ok');
     return '<tr><td>'+t[2]+'</td><td>'+n0(ad)+'</td><td>'+n0(lo)+'-'+n0(hi)+'</td><td class="'+(st?ST[st][1]:'dim')+'">'+(v==null?'-':'<b>'+n0(v)+'</b>')+(st&&st!=='ok'?'<br><span style="font-size:11px">'+ST[st][0]+'</span>':'')+'</td></tr>';}).join('');
   return '<h3 class="ct">'+esc(a.n)+': '+dlabel(tgDate)+' hedefi (mutlak değer)</h3><div class="tw"><table class="tb" style="min-width:420px"><thead><tr><th>Değişken</th><th>Maç referansı</th><th>Hedef aralığı</th><th>Gerçekleşen</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="dim" style="margin:6px 0 0">Hedef aralığı = maç referansı x gün yüzdesi.</p>';
+}
+function tgRep(){
+  var hl=act().slice().sort(function(x,y){return x.n.localeCompare(y.n,'tr');}),rows=hl.map(function(a){return {a:a,rf:refT(a.id)};});
+  var have=rows.filter(function(r){return r.rf;}),no=rows.filter(function(r){return !r.rf;});
+  var rm=refMode==='max3'?'Son 3 maçın en yükseği':refMode==='last'?'Son maç':'En yüksek maç değeri (tüm maçlar)';
+  var h=RS+'<style>.r.tg{padding:26px 22px}.r.tg h1{font-size:30px}.r.tg th,.r.tg td{padding:4px 3px;font-size:11px}.r.tg .ft{margin-top:12px}</style><div class="r tg"><h1>Haftalık hedefler</h1><div class="m">FETHİYESPOR U19 · '+trDate(today())+' · '+have.length+' sporcu · Referans: '+esc(rm)+'</div>';
+  TV.forEach(function(t){
+    var k=t[0];
+    h+='<h2>'+esc(t[1])+(t[3]?' ('+t[3]+')':'')+'</h2><table><thead><tr><th style="text-align:left">Sporcu</th><th>Maç referansı</th>'+TDAYS.map(function(L){return '<th>'+L+'</th>';}).join('')+'</tr></thead><tbody>'+
+      have.map(function(r){var ad=r.rf[k];
+        return '<tr><td style="text-align:left">'+esc(r.a.n)+'</td><td>'+(ad?n0(ad):'-')+'</td>'+TDAYS.map(function(L){var tg=effT(L,k);return '<td>'+(ad&&tg?n0(ad*tg[0]/100)+'-'+n0(ad*tg[1]/100):'-')+'</td>';}).join('')+'</tr>';}).join('')+'</tbody></table>';
+  });
+  if(no.length)h+='<div class="m" style="margin-top:10px">Maç referansı olmayan (hedef hesaplanamadı): '+no.map(function(r){return esc(r.a.n);}).join(', ')+'</div>';
+  h+='<div class="ft">Hedef aralığı = sporcunun maç referansı × gün yüzdesi. MD-4 ... MD-1 maça kalan günü gösterir. MD+1 ve MD+2 günlerinde saha hedefi yoktur. Sakat sporcular listede yok. FETHİYESPOR U19 performans paneli.</div></div>';
+  return h;
+}
+function tgPdf(){
+  if(!act().some(function(a){return refT(a.id);})){toast('Hedef için maç referansı yok.');return;}
+  makePdf(tgRep(),'Haftalik-hedefler-'+today()+'.pdf');
 }
 function tgSet(L,k,i,v){var n=parseFloat(v);if(!isFinite(n)||n<0)return;TG()[L][k][i]=n;save();toast('Hedef güncellendi');}
 
