@@ -1755,7 +1755,8 @@ function setNorm(v){db.refNorm=(v==='on');save();render();}
 function setMinTh(v){db.minTh=parseInt(v,10)||45;save();render();}
 function mrecs(aid,upTo){return db.gps.filter(function(g){return g.a===aid&&isMR(g)}).map(mview).filter(function(g){return g.td>0&&(!upTo||g.d<=upTo)}).sort(function(x,y){return x.d<y.d?1:-1});}
 function hasMin(g){return g.min>0;}
-function pm90(g,k){if(g[k]==null)return null;return (normOn()&&hasMin(g))?g[k]/g.min*90:g[k];}
+function n90(g,k){return g.min>=90?g[k]:g[k]/g.min*90;}
+function pm90(g,k){if(g[k]==null)return null;return (normOn()&&hasMin(g))?n90(g,k):g[k];}
 function mEligible(g){return !normOn()||!hasMin(g)||g.min>=minTh();}
 function ownRef(aid,upTo){
   var ms=mrecs(aid,upTo).filter(mEligible);if(!ms.length)return null;
@@ -1812,7 +1813,7 @@ function minBlock(a){
   var own=ownRef(a.id),src=own?'kendi maçlarından':(normOn()&&posRef(a.id)?'pozisyon ortalaması ('+esc(a.p)+')':'yok');
   var h='<div class="grp"><h2>Maç dakikaları</h2><p style="margin:6px 0">Dakikası girilen maç: <b>'+nm+'</b> / '+ms.length+' · Toplam: <b>'+n0(tot)+' dk</b>'+(nm?' · Ortalama: <b>'+Math.round(tot/nm)+' dk</b>':'')+'<br><span class="dim">Referans kaynağı: '+src+'</span></p>';
   h+='<div class="tw"><table class="tb" style="min-width:420px"><thead><tr><th>Maç</th><th>Dk</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>ACC</th><th>DEC</th></tr></thead><tbody>'+ms.slice(0,8).map(function(g){
-    var ok=hasMin(g);function c(k){if(g[k]==null)return '<td class="dim">-</td>';return '<td><b>'+n0(g[k])+'</b>'+(ok?'<br><span class="dim" style="font-size:11px;white-space:nowrap">/90: '+n0(g[k]/g.min*90)+'</span>':'')+'</td>'}
+    var ok=hasMin(g);function c(k){if(g[k]==null)return '<td class="dim">-</td>';return '<td><b>'+n0(g[k])+'</b>'+(ok&&g.min<90?'<br><span class="dim" style="font-size:11px;white-space:nowrap">/90: '+n0(n90(g,k))+'</span>':'')+'</td>'}
     return '<tr><td>'+trDate(g.d)+'</td><td>'+(ok?g.min:'-')+(ok&&g.min<minTh()&&normOn()?' <span class="dim">(kısa)</span>':'')+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+'</tr>';}).join('')+'</tbody></table></div><p class="dim" style="margin:6px 0 0">Kalın sayı sporcunun kendi ham değeri. Altındaki "/90" değeri, dakikaya oranlanıp 90 dakikaya çevrilmiş halidir. Dakikası boş maçlarda sadece ham değer görünür.</p></div>';
   return h;
 }
@@ -1825,14 +1826,15 @@ vProfile=function(){
 };
 // GPS sekmesi: maç günü kartı
 function matchCard(date){
-  var rows=db.gps.filter(function(g){return g.d===date&&ath(g.a)}).map(mview).filter(function(g){return g.td!=null}).sort(function(x,y){return (y.td||0)-(x.td||0)});
-  var anyMin=db.gps.some(hasMin);
+  var rows=db.gps.filter(function(g){return g.d===date&&ath(g.a)}).map(function(g){var mt=db.gpsMt&&db.gpsMt[g.a+'|'+g.d],v=mview(g),tl=0;if(mt)tl=mt.td!=null?Math.max(0,(g.td||0)-mt.td):(g.td||0);v._tl=tl;return v;}).filter(function(g){return g.td!=null||g._tl>0}).sort(function(x,y){return (y.td||0)-(x.td||0)||(y._tl||0)-(x._tl||0)});
+  var anyMin=db.gps.some(hasMin),anyTl=rows.some(function(g){return g._tl>0});
   var h='<div class="grp"><h2>Maç dakikaları: '+dlabel(date)+'</h2>';
-  h+='<div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Dk</th><th>Total Dist.</th><th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th><th>PL / 90</th></tr></thead><tbody>';
+  h+='<div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Dk</th><th>Total Dist.</th>'+(anyTl?'<th style="color:#e5484d">Telafi TD</th>':'')+'<th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th><th>PL / 90</th></tr></thead><tbody>';
   rows.forEach(function(g){var ok=hasMin(g),a=ath(g.a);
-    function c(k){return '<td>'+(ok&&g[k]!=null?n0(g[k]/g.min*90):'-')+'</td>'}
-    h+='<tr><td>'+esc(a.n)+'</td><td><input type="number" min="0" max="130" inputmode="numeric" value="'+(ok?g.min:'')+'" placeholder="dk" aria-label="'+esc(a.n)+' dakika" style="width:64px;padding:6px" onchange="setMin(\''+g.id+'\',this.value)"></td><td>'+n0(g.td)+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+c('pl')+'</tr>';});
-  h+='</tbody></table></div><p class="dim" style="margin-top:8px">Oynanan dakikayı yaz, 90 dakikaya çevrilen değerler yanında görünür. CSV içe aktarırken "Süre (dakika)" sütununu eşleştirirsen dakikalar kendiliğinden gelir.</p>';
+    function c(k){return '<td>'+(ok&&g[k]!=null?n0(n90(g,k)):'-')+'</td>'}
+    var tlc=anyTl?'<td style="color:#e5484d;font-weight:700">'+(g._tl>0?n0(g._tl):'-')+'</td>':'';
+    h+='<tr><td>'+esc(a.n)+'</td><td>'+(g.td!=null?'<input type="number" min="0" max="130" inputmode="numeric" value="'+(ok?g.min:'')+'" placeholder="dk" aria-label="'+esc(a.n)+' dakika" style="width:64px;padding:6px" onchange="setMin(\''+g.id+'\',this.value)">':'<span class="dim">-</span>')+'</td><td>'+(g.td!=null?n0(g.td):'-')+'</td>'+tlc+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+c('pl')+'</tr>';});
+  h+='</tbody></table></div><p class="dim" style="margin-top:8px">Oynanan dakikayı yaz. 90 dakikadan az oynayanların değerleri 90 dakikaya çevrilir, 90 ve üstü olanlarda ham değer kullanılır. Telafi yapanların değeri ayrı kırmızı sütunda görünür. CSV içe aktarırken "Süre (dakika)" sütununu eşleştirirsen dakikalar kendiliğinden gelir.</p>';
   // sezon dakikaları
   var st=db.athletes.map(function(a){var ms=mrecs(a.id),mm=ms.filter(hasMin);return {a:a,n:ms.length,k:mm.length,t:mm.reduce(function(s,g){return s+g.min},0)}}).filter(function(r){return r.n}).sort(function(x,y){return y.t-x.t});
   if(anyMin)h+='<h3 class="ct">Sezon dakikaları</h3><div class="tw"><table class="tb"><thead><tr><th>Sporcu</th><th>Maç</th><th>Toplam dk</th><th>Ort. dk</th></tr></thead><tbody>'+st.map(function(r){return '<tr><td>'+esc(r.a.n)+(isInj(r.a)?' <span class="dim">(sakat)</span>':'')+'</td><td>'+r.k+'</td><td>'+n0(r.t)+'</td><td>'+(r.k?Math.round(r.t/r.k):'-')+'</td></tr>'}).join('')+'</tbody></table></div>';
@@ -1854,7 +1856,7 @@ var _ar12=athRep;
 athRep=function(a){
   var h=_ar12(a),ms=mrecs(a.id).filter(hasMin).slice(0,6);
   if(!ms.length)return h;
-  var t='<h2>Maç dakikaları (90 dk değerleri)</h2><table><thead><tr><th>Maç</th><th>Dk</th><th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th></tr></thead><tbody>'+ms.map(function(g){function c(k){return '<td>'+n0(g[k]/g.min*90)+'</td>'}return '<tr><td>'+trDate(g.d)+'</td><td>'+g.min+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+'</tr>'}).join('')+'</tbody></table>';
+  var t='<h2>Maç dakikaları (90 dk değerleri)</h2><table><thead><tr><th>Maç</th><th>Dk</th><th>TD / 90</th><th>HSR / 90</th><th>Sprint / 90</th><th>ACC / 90</th><th>DEC / 90</th></tr></thead><tbody>'+ms.map(function(g){function c(k){return '<td>'+n0(n90(g,k))+'</td>'}return '<tr><td>'+trDate(g.d)+'</td><td>'+g.min+'</td>'+c('td')+c('hsr')+c('spr')+c('acc')+c('dec')+'</tr>'}).join('')+'</tbody></table>';
   var k=h.lastIndexOf('<div class="ft">');
   return k>-1?h.slice(0,k)+t+h.slice(k):h+t;
 };
