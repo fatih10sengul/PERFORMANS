@@ -31,6 +31,23 @@ function fixAtilla3(){
   setTimeout(function(){try{toast(msg);}catch(e){}},8000);
   return true;
 }
+function fixTl1(){
+  if(db.tlFix1)return false;
+  var n=0,mt=db.gpsMt||{};
+  Object.keys(mt).forEach(function(key){
+    var g=db.gps.find(function(y){return y.a+'|'+y.d===key;}),m=mt[key];
+    if(!g){delete mt[key];return;}
+    if(!m||!Object.keys(m).length){
+      if(!(g.td>0||g.pl>0||g.hsr>0||g.acc>0)){db.gps=db.gps.filter(function(y){return y!==g;});delete mt[key];n++;}
+      return;
+    }
+    var same=GSUM.every(function(k){return m[k]==null||(g[k]||0)===m[k];});
+    if(same){delete mt[key];n++;}
+  });
+  db.tlFix1={ok:n};
+  if(n)setTimeout(function(){toast('Telafi etiketi: '+n+' boş kayıt temizlendi');},14000);
+  return true;
+}
 function fixAcc3(){
   if(db.acc3Fix)return false;
   var R=[["AHMET AKKAŞ","2026-12-06",78,61,24,16],["NAİM DURSUN ALTUN","2026-12-06",80,90,30,17],["EGE BİLGE BAŞAK","2026-12-06",62,35,13,10],["HÜSEYİN DEMİR","2026-12-06",69,78,18,16],["BATU BAYRAM DAŞDEMİR","2026-12-06",79,61,20,18],["SAMET DÖNMEZER","2026-12-06",93,58,26,16],["ATİLLA ERDEN","2026-12-06",88,90,24,20],["DENİZ EMRE EREN","2026-12-06",64,64,16,11],["ÖMER FARUK KADİMLİ","2026-12-06",91,67,31,13],["YUSUF KAYA","2026-12-06",94,79,33,24],["MELİH KURT","2026-12-06",88,74,27,14],["İSMAİL MANAV","2026-12-06",90,67,30,20],["AHMET YASİR","2026-12-06",94,75,23,13],["KADİR YAĞIZHAN","2026-12-06",76,68,19,15],["ARDA YAKUP YILMAZ","2026-12-06",117,119,50,36],["YUSUF EFE ÇAĞLAR","2026-12-06",99,84,24,16],["ARDA ADA ÖZKAN","2026-12-06",90,73,20,10],["YUSUF İÇCAN","2026-12-06",57,61,15,14],["AHMET AKKAŞ","2026-12-04",50,42,16,10],["NAİM DURSUN ALTUN","2026-12-04",64,64,17,13],["EGE BİLGE BAŞAK","2026-12-04",36,25,8,2],["BATU BAYRAM DAŞDEMİR","2026-12-04",41,54,14,12],["SAMET DÖNMEZER","2026-12-04",65,58,22,15],["ATİLLA ERDEN","2026-12-04",54,64,15,23],["DENİZ EMRE EREN","2026-12-04",49,46,17,12],["ÖMER FARUK KADİMLİ","2026-12-04",72,55,26,12],["YUSUF KAYA","2026-12-04",64,60,23,15],["MELİH KURT","2026-12-04",62,61,16,13],["İSMAİL MANAV","2026-12-04",59,62,22,22],["AHMET YASİR","2026-12-04",59,57,18,12],["KADİR YAĞIZHAN","2026-12-04",60,62,18,22],["ARDA YAKUP YILMAZ","2026-12-04",76,65,39,22],["YUSUF EFE ÇAĞLAR","2026-12-04",73,57,18,9],["ARDA ADA ÖZKAN","2026-12-04",53,50,21,9],["YUSUF İÇCAN","2026-12-04",55,48,16,13],["AHMET AKKAŞ","2026-12-07",75,57,19,18],["CELAL AKKOYUN","2026-12-07",3,3,1,0],["NAİM DURSUN ALTUN","2026-12-07",85,68,19,17],["EGE BİLGE BAŞAK","2026-12-07",59,36,8,5],["HÜSEYİN DEMİR","2026-12-07",82,60,21,22],["BATU BAYRAM DAŞDEMİR","2026-12-07",63,49,21,18],["SAMET DÖNMEZER","2026-12-07",75,55,16,20],["ATİLLA ERDEN","2026-12-07",64,59,21,12],["DENİZ EMRE EREN","2026-12-07",83,55,12,7],["ÖMER FARUK KADİMLİ","2026-12-07",82,52,19,8],["YUSUF KAYA","2026-12-07",74,62,19,18],["MELİH KURT","2026-12-07",101,68,26,18],["İSMAİL MANAV","2026-12-07",94,65,31,26],["AHMET YASİR","2026-12-07",85,75,12,12],["KADİR YAĞIZHAN","2026-12-07",77,57,19,16],["ARDA YAKUP YILMAZ","2026-12-07",91,68,35,26],["YUSUF EFE ÇAĞLAR","2026-12-07",95,56,18,11],["ARDA ADA ÖZKAN","2026-12-07",76,72,18,18],["YUSUF İÇCAN","2026-12-07",54,46,13,14]],ok=0,sk=0,bad=[],seen={};

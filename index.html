@@ -587,7 +587,7 @@ function gHead(){var C=[['n','Sporcu'],['td','Total Dist. (m)'],['mpm','m/dk'],[
 function exAv(aid,d){var e=db.avgEx&&db.avgEx[d];return !!(e&&e.indexOf(aid)>-1);}
 function exTog(aid,d){db.avgEx=db.avgEx||{};var e=db.avgEx[d]=db.avgEx[d]||[],i=e.indexOf(aid);if(i>-1)e.splice(i,1);else e.push(aid);if(!e.length)delete db.avgEx[d];save();render();}
 function exTag(g){if(typeof STAFF!=='undefined'&&(STAFF||ROLE==='athlete'))return '';var on=exAv(g.a,g.d);return ' <button class="btn small ghost" style="padding:1px 8px;font-size:11px;margin-left:4px'+(on?';border-color:var(--accent);color:var(--accent)':'')+'" onclick="exTog(\''+g.a+'\',\''+g.d+'\')">'+(on?'Ortalama dışı ✓':'Ortalama dışı')+'</button>';}
-function gTlTag(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return '';return ' <span class="dim" style="font-size:11px;white-space:nowrap">'+(m.td!=null?'+ telafi':'telafi')+'</span>';}
+function gTlTag(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return '';return ' <span style="font-size:10px;font-weight:800;color:#e5484d;white-space:nowrap;letter-spacing:.3px">'+(m.td!=null?'+ TELAFİ':'TELAFİ')+'</span>';}
 function vGps(){
   var h='<h1>GPS verileri</h1><p class="sub">Günlük ham değerler, sporcu bazında</p>';
   var dates=Object.keys(db.gps.reduce(function(o,g){o[g.d]=1;return o;},{})).sort().reverse();
@@ -1432,6 +1432,23 @@ function fixAtilla3(){
   }
   db.atillaFix3={v:1,m:msg};
   setTimeout(function(){try{toast(msg);}catch(e){}},8000);
+  return true;
+}
+function fixTl1(){
+  if(db.tlFix1)return false;
+  var n=0,mt=db.gpsMt||{};
+  Object.keys(mt).forEach(function(key){
+    var g=db.gps.find(function(y){return y.a+'|'+y.d===key;}),m=mt[key];
+    if(!g){delete mt[key];return;}
+    if(!m||!Object.keys(m).length){
+      if(!(g.td>0||g.pl>0||g.hsr>0||g.acc>0)){db.gps=db.gps.filter(function(y){return y!==g;});delete mt[key];n++;}
+      return;
+    }
+    var same=GSUM.every(function(k){return m[k]==null||(g[k]||0)===m[k];});
+    if(same){delete mt[key];n++;}
+  });
+  db.tlFix1={ok:n};
+  if(n)setTimeout(function(){toast('Telafi etiketi: '+n+' boş kayıt temizlendi');},14000);
   return true;
 }
 function fixAcc3(){
@@ -2280,7 +2297,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3();if(_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3(),_c26=fixTl1();if(_c26||_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -2922,7 +2939,7 @@ vProfile=function(){
 };
 
 // ---- HIIT mesafe hesaplama (ASR tabanlı), tarih raporları ve yedek
-SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('batuFix1');SETK.push('acc3Fix');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
+SETK.push('mdExtra');SETK.push('gpsMt');SETK.push('atillaFix3');SETK.push('kiloFix1');SETK.push('batuFix1');SETK.push('acc3Fix');SETK.push('tlFix1');SETK.push('mssFix1');SETK.push('mdSeed');SETK.push('mdFix1');SETK.push('batuFix');SETK.push('nameUp');SETK.push('gkFix');SETK.push('hiit');SETK.push('hopPurge');SETK.push('hopSeed');SETK.push('jumpSeed');SETK.push('jumpSeed2');SETK.push('jumpSeed3');SETK.push('masSeed');SETK.push('masUndone');
 var HG=['-','Grup 1 – Dayanıklılık','Grup 2 – Hibrit','Grup 3 – Hız'],HGM=['-','Grup 1 – Düşük MAS','Grup 2 – Orta MAS','Grup 3 – Yüksek MAS'];
 function hiitMas(){return hiitCfg().method==='mas';}
 function HGN(g){return (hiitMas()?HGM:HG)[g];}
@@ -4618,16 +4635,18 @@ function guMatch(name){
   return {t:'none'};
 }
 function guPrev(){
-  var mp=gu.map,ok=[],un={},amb={},bad=0,over=0,have={};
+  var mp=gu.map,ok=[],un={},amb={},bad=0,over=0,have={},empty=0;
   db.gps.forEach(function(g){have[g.a+'|'+g.d]=1;});
   gu.rows.slice(1).forEach(function(r){
     var nm=mp.ath>=0?String(r[mp.ath]||'').trim():'',d=mp.date>=0?pDate(r[mp.date]):gu.fdate;
     if(!nm||!d){bad++;return;}
+    var any=false;['td','hsr','spr','pl','rs','acc','dec','vm'].forEach(function(k){if(mp[k]>=0&&(pNum(r[mp[k]])||0)>0)any=true;});
+    if(!any){empty++;return;}
     var x=guMatch(nm);
     if(x.t==='ok'){ok.push({a:x.a,r:r,d:d});if(have[x.a.id+'|'+d])over++;}
     else if(x.t==='amb')amb[nm]=1;else un[nm]=1;
   });
-  return {ok:ok,un:Object.keys(un),amb:Object.keys(amb),bad:bad,over:over};
+  return {ok:ok,un:Object.keys(un),amb:Object.keys(amb),bad:bad,over:over,empty:empty};
 }
 function guMap(k,v){gu.map[k]=parseInt(v,10);render();}
 function guDate(v){gu.fdate=v;render();}
@@ -4745,7 +4764,7 @@ function guDo(){
   });
   var n=pv.ok.length,sk=pv.un.length+pv.amb.length;
   gu=null;guType='A';if(mx)gpsDate=mx;gpsMode='day';save();go('gps');
-  toast(n+' sporcunun verisi yüklendi'+(sk?', '+sk+' isim eşleşmedi':''));
+  toast(n+' sporcunun verisi yüklendi'+(pv.empty?', '+pv.empty+' boş satır atlandı':'')+(sk?', '+sk+' isim eşleşmedi':''));
 }
 function guOpen(d){gpsDate=d;gpsMode='day';go('gps');}
 function vGpsUp(){

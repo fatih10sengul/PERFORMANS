@@ -57,16 +57,18 @@ function guMatch(name){
   return {t:'none'};
 }
 function guPrev(){
-  var mp=gu.map,ok=[],un={},amb={},bad=0,over=0,have={};
+  var mp=gu.map,ok=[],un={},amb={},bad=0,over=0,have={},empty=0;
   db.gps.forEach(function(g){have[g.a+'|'+g.d]=1;});
   gu.rows.slice(1).forEach(function(r){
     var nm=mp.ath>=0?String(r[mp.ath]||'').trim():'',d=mp.date>=0?pDate(r[mp.date]):gu.fdate;
     if(!nm||!d){bad++;return;}
+    var any=false;['td','hsr','spr','pl','rs','acc','dec','vm'].forEach(function(k){if(mp[k]>=0&&(pNum(r[mp[k]])||0)>0)any=true;});
+    if(!any){empty++;return;}
     var x=guMatch(nm);
     if(x.t==='ok'){ok.push({a:x.a,r:r,d:d});if(have[x.a.id+'|'+d])over++;}
     else if(x.t==='amb')amb[nm]=1;else un[nm]=1;
   });
-  return {ok:ok,un:Object.keys(un),amb:Object.keys(amb),bad:bad,over:over};
+  return {ok:ok,un:Object.keys(un),amb:Object.keys(amb),bad:bad,over:over,empty:empty};
 }
 function guMap(k,v){gu.map[k]=parseInt(v,10);render();}
 function guDate(v){gu.fdate=v;render();}
@@ -184,7 +186,7 @@ function guDo(){
   });
   var n=pv.ok.length,sk=pv.un.length+pv.amb.length;
   gu=null;guType='A';if(mx)gpsDate=mx;gpsMode='day';save();go('gps');
-  toast(n+' sporcunun verisi yüklendi'+(sk?', '+sk+' isim eşleşmedi':''));
+  toast(n+' sporcunun verisi yüklendi'+(pv.empty?', '+pv.empty+' boş satır atlandı':'')+(sk?', '+sk+' isim eşleşmedi':''));
 }
 function guOpen(d){gpsDate=d;gpsMode='day';go('gps');}
 function vGpsUp(){

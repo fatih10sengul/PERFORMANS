@@ -12,7 +12,7 @@ function gHead(){var C=[['n','Sporcu'],['td','Total Dist. (m)'],['mpm','m/dk'],[
 function exAv(aid,d){var e=db.avgEx&&db.avgEx[d];return !!(e&&e.indexOf(aid)>-1);}
 function exTog(aid,d){db.avgEx=db.avgEx||{};var e=db.avgEx[d]=db.avgEx[d]||[],i=e.indexOf(aid);if(i>-1)e.splice(i,1);else e.push(aid);if(!e.length)delete db.avgEx[d];save();render();}
 function exTag(g){if(typeof STAFF!=='undefined'&&(STAFF||ROLE==='athlete'))return '';var on=exAv(g.a,g.d);return ' <button class="btn small ghost" style="padding:1px 8px;font-size:11px;margin-left:4px'+(on?';border-color:var(--accent);color:var(--accent)':'')+'" onclick="exTog(\''+g.a+'\',\''+g.d+'\')">'+(on?'Ortalama dışı ✓':'Ortalama dışı')+'</button>';}
-function gTlTag(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return '';return ' <span class="dim" style="font-size:11px;white-space:nowrap">'+(m.td!=null?'+ telafi':'telafi')+'</span>';}
+function gTlTag(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return '';return ' <span style="font-size:10px;font-weight:800;color:#e5484d;white-space:nowrap;letter-spacing:.3px">'+(m.td!=null?'+ TELAFİ':'TELAFİ')+'</span>';}
 function vGps(){
   var h='<h1>GPS verileri</h1><p class="sub">Günlük ham değerler, sporcu bazında</p>';
   var dates=Object.keys(db.gps.reduce(function(o,g){o[g.d]=1;return o;},{})).sort().reverse();
