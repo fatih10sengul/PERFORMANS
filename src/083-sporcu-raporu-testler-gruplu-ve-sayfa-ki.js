@@ -30,6 +30,7 @@ athRep=function(a){
   if(rest.indexOf('<div style="margin-top:10px">')===0&&k>-1)rest='<div class="keep">'+rest.slice(0,k+12)+'</div>'+rest.slice(k+12);
   var r=h.slice(0,i)+sec+rest,y=r.indexOf('<h2>Yük ve risk</h2>');
   if(y>-1){var y2=r.indexOf('</table>',y);if(y2>-1)r=r.slice(0,y)+'<div class="keep">'+r.slice(y,y2+8)+'</div>'+r.slice(y2+8);}
+  r=r.replace('<svg viewBox="0 0 340 330" width="100%" style="max-width:380px;display:block;margin:0 auto"','<svg viewBox="0 0 340 330" width="380" height="369" style="display:block;margin:0 auto"');
   return r;
 };
 
