@@ -35,7 +35,7 @@ async function makePdf(html,filename){
     if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     var box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;font-family:"IBM Plex Sans",Arial,sans-serif';box.innerHTML=html;document.body.appendChild(box);
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    var bk=[],br=box.getBoundingClientRect();box.querySelectorAll('tr,h2,h3,.rank,.m,.ft').forEach(function(e){bk.push(Math.round((e.getBoundingClientRect().top-br.top)*2));});
+    var bk=[],br=box.getBoundingClientRect();box.querySelectorAll('tr,h2,h3,.rank,.m,.ft,.keep').forEach(function(e){if(e.closest('.keep')&&!e.classList.contains('keep'))return;if(e.tagName==='TR'&&(e.parentNode.tagName==='THEAD'||!e.previousElementSibling))return;bk.push(Math.round((e.getBoundingClientRect().top-br.top)*2));});
     var cv=await html2canvas(box,{scale:2,backgroundColor:'#ffffff'});document.body.removeChild(box);
     var pdf=new window.jspdf.jsPDF('p','pt','a4'),pw=595.28,ph=841.89,sc=pw/cv.width,plan=pdfPlan(cv.height,ph/sc,bk),ps=sc*plan.f,dw=cv.width*ps,dx=(pw-dw)/2;
     plan.pages.forEach(function(g,pg){var hh=Math.round(g.h),t=document.createElement('canvas');t.width=cv.width;t.height=hh;var cx=t.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,t.width,hh);cx.drawImage(cv,0,Math.round(g.y),cv.width,hh,0,0,cv.width,hh);if(pg)pdf.addPage();pdf.addImage(t.toDataURL('image/jpeg',.92),'JPEG',dx,0,dw,hh*ps);});

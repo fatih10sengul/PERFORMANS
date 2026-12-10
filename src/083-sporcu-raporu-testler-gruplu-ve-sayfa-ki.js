@@ -1,0 +1,21 @@
+// ---- Sporcu raporu: testler gruplu ve sayfa kırılmasına dayanıklı tablo
+var _arT=athRep;
+athRep=function(a){
+  var h=_arT(a),i=h.indexOf('<h2>Testler</h2>');if(i<0)return h;
+  var j=h.indexOf('</table>',i);if(j<0)return h;j+=8;
+  var sec='<style>.r .tt{table-layout:fixed}.r .tt th:first-child{width:34%}.r .tt th,.r .tt td{padding:3px 4px;font-size:11px}.r h3.tg{font-size:13px;margin:14px 0 4px;color:#12212B}.r .keep{margin:0}</style>',first=true;
+  T.forEach(function(g){
+    var rows=g.m.map(function(k){
+      var s=series(a.id,k);if(!s.length)return '';
+      var l=s[s.length-1],pv=s.length>1?s[s.length-2]:null,dl='-',col='#5B6B75';
+      if(pv){var d=l.v-pv.v;dl=(d>0?'+':'')+d.toFixed(M[k][3]);if(Math.abs(d)>1e-9&&M[k][2]!=='none'){var gd=M[k][2]==='high'?d>0:d<0;col=gd?'#0E7A55':'#B3261E';}}
+      return '<tr><td style="text-align:left">'+esc(M[k][0])+'</td><td><b>'+fmt(k,l.v)+'</b> '+esc(M[k][1]||'')+'</td><td>'+(pv?fmt(k,pv.v):'-')+'</td><td style="color:'+col+'">'+dl+'</td><td>'+trDate(l.d)+'</td></tr>';
+    }).join('');
+    if(!rows)return;
+    sec+='<div class="keep">'+(first?'<h2>Testler</h2>':'')+'<h3 class="tg">'+esc(g.n)+'</h3><table class="tt"><thead><tr><th style="text-align:left">Ölçüm</th><th>Son değer</th><th>Önceki</th><th>Değişim</th><th>Test tarihi</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    first=false;
+  });
+  if(first)return h;
+  return h.slice(0,i)+sec+h.slice(j);
+};
+

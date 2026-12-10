@@ -724,7 +724,7 @@ async function makePdf(html,filename){
     if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
     var box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;font-family:"IBM Plex Sans",Arial,sans-serif';box.innerHTML=html;document.body.appendChild(box);
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    var bk=[],br=box.getBoundingClientRect();box.querySelectorAll('tr,h2,h3,.rank,.m,.ft').forEach(function(e){bk.push(Math.round((e.getBoundingClientRect().top-br.top)*2));});
+    var bk=[],br=box.getBoundingClientRect();box.querySelectorAll('tr,h2,h3,.rank,.m,.ft,.keep').forEach(function(e){if(e.closest('.keep')&&!e.classList.contains('keep'))return;if(e.tagName==='TR'&&(e.parentNode.tagName==='THEAD'||!e.previousElementSibling))return;bk.push(Math.round((e.getBoundingClientRect().top-br.top)*2));});
     var cv=await html2canvas(box,{scale:2,backgroundColor:'#ffffff'});document.body.removeChild(box);
     var pdf=new window.jspdf.jsPDF('p','pt','a4'),pw=595.28,ph=841.89,sc=pw/cv.width,plan=pdfPlan(cv.height,ph/sc,bk),ps=sc*plan.f,dw=cv.width*ps,dx=(pw-dw)/2;
     plan.pages.forEach(function(g,pg){var hh=Math.round(g.h),t=document.createElement('canvas');t.width=cv.width;t.height=hh;var cx=t.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,t.width,hh);cx.drawImage(cv,0,Math.round(g.y),cv.width,hh,0,0,cv.width,hh);if(pg)pdf.addPage();pdf.addImage(t.toDataURL('image/jpeg',.92),'JPEG',dx,0,dw,hh*ps);});
@@ -3969,6 +3969,27 @@ teamRep=function(){
   var sec='<h2>Maç istatistikleri</h2><table><thead><tr><th>Sporcu</th><th>Maç</th><th>İlk 11</th><th>Dakika</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody>'+rs.map(function(r){return '<tr><td>'+esc(r.a.n)+'</td>'+mSummaryCells(r.t)+'</tr>'}).join('')+'</tbody></table>';
   var i=h.lastIndexOf('<div class="ft">');
   return i>-1?h.slice(0,i)+sec+h.slice(i):h+sec;
+};
+
+// ---- Sporcu raporu: testler gruplu ve sayfa kırılmasına dayanıklı tablo
+var _arT=athRep;
+athRep=function(a){
+  var h=_arT(a),i=h.indexOf('<h2>Testler</h2>');if(i<0)return h;
+  var j=h.indexOf('</table>',i);if(j<0)return h;j+=8;
+  var sec='<style>.r .tt{table-layout:fixed}.r .tt th:first-child{width:34%}.r .tt th,.r .tt td{padding:3px 4px;font-size:11px}.r h3.tg{font-size:13px;margin:14px 0 4px;color:#12212B}.r .keep{margin:0}</style>',first=true;
+  T.forEach(function(g){
+    var rows=g.m.map(function(k){
+      var s=series(a.id,k);if(!s.length)return '';
+      var l=s[s.length-1],pv=s.length>1?s[s.length-2]:null,dl='-',col='#5B6B75';
+      if(pv){var d=l.v-pv.v;dl=(d>0?'+':'')+d.toFixed(M[k][3]);if(Math.abs(d)>1e-9&&M[k][2]!=='none'){var gd=M[k][2]==='high'?d>0:d<0;col=gd?'#0E7A55':'#B3261E';}}
+      return '<tr><td style="text-align:left">'+esc(M[k][0])+'</td><td><b>'+fmt(k,l.v)+'</b> '+esc(M[k][1]||'')+'</td><td>'+(pv?fmt(k,pv.v):'-')+'</td><td style="color:'+col+'">'+dl+'</td><td>'+trDate(l.d)+'</td></tr>';
+    }).join('');
+    if(!rows)return;
+    sec+='<div class="keep">'+(first?'<h2>Testler</h2>':'')+'<h3 class="tg">'+esc(g.n)+'</h3><table class="tt"><thead><tr><th style="text-align:left">Ölçüm</th><th>Son değer</th><th>Önceki</th><th>Değişim</th><th>Test tarihi</th></tr></thead><tbody>'+rows+'</tbody></table></div>';
+    first=false;
+  });
+  if(first)return h;
+  return h.slice(0,i)+sec+h.slice(j);
 };
 
 // ---- Sporcuya gösterilmeyecek testler (herkes için aynı)
