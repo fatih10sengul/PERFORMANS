@@ -722,11 +722,12 @@ async function makePdf(html,filename){
     toast('PDF hazırlanıyor...');
     if(!window.html2canvas)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
     if(!window.jspdf)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
-    var box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;font-family:"IBM Plex Sans",Arial,sans-serif';box.innerHTML=html;document.body.appendChild(box);
+    var box=document.createElement('div');box.id='pdfbx';box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff;font-family:"IBM Plex Sans",Arial,sans-serif';box.innerHTML=html;document.body.appendChild(box);
     if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-    var bk=[],br=box.getBoundingClientRect();box.querySelectorAll('tr,h2,h3,.rank,.m,.ft,.keep').forEach(function(e){if(e.closest('.keep')&&!e.classList.contains('keep'))return;if(e.tagName==='TR'&&(e.parentNode.tagName==='THEAD'||!e.previousElementSibling))return;bk.push(Math.round((e.getBoundingClientRect().top-br.top)*2));});
-    var cv=await html2canvas(box,{scale:2,backgroundColor:'#ffffff'});document.body.removeChild(box);
-    var pdf=new window.jspdf.jsPDF('p','pt','a4'),pw=595.28,ph=841.89,sc=pw/cv.width,plan=pdfPlan(cv.height,ph/sc,bk),ps=sc*plan.f,dw=cv.width*ps,dx=(pw-dw)/2;
+    function pdfMeasure(root){var out=[],br=root.getBoundingClientRect();root.querySelectorAll('tr,h2,h3,.rank,.m,.ft,.keep').forEach(function(e){if(e.closest('.keep')&&!e.classList.contains('keep'))return;if(e.tagName==='TR'&&(e.parentNode.tagName==='THEAD'||!e.previousElementSibling))return;out.push(Math.round((e.getBoundingClientRect().top-br.top)*2));});return out;}
+    var bk=pdfMeasure(box);
+    var cv=await html2canvas(box,{scale:2,backgroundColor:'#ffffff',onclone:function(doc){try{var b2=doc.getElementById('pdfbx');if(b2){var m2=pdfMeasure(b2);if(m2.length&&m2.length===bk.length&&Math.abs(m2[m2.length-1]-bk[bk.length-1])<bk[bk.length-1]*0.15)bk=m2;}}catch(e){}}});document.body.removeChild(box);
+    var pdf=new window.jspdf.jsPDF('p','pt','a4'),pw=595.28,ph=841.89,sc=pw/cv.width,plan=pdfPlan(cv.height,ph/sc,bk.map(function(v){return v-6;})),ps=sc*plan.f,dw=cv.width*ps,dx=(pw-dw)/2;
     plan.pages.forEach(function(g,pg){var hh=Math.round(g.h),t=document.createElement('canvas');t.width=cv.width;t.height=hh;var cx=t.getContext('2d');cx.fillStyle='#fff';cx.fillRect(0,0,t.width,hh);cx.drawImage(cv,0,Math.round(g.y),cv.width,hh,0,0,cv.width,hh);if(pg)pdf.addPage();pdf.addImage(t.toDataURL('image/jpeg',.92),'JPEG',dx,0,dw,hh*ps);});
     await dl.save({filename:filename,data:pdf.output('blob')});
   }catch(e){if(e&&e.code==='declined')return;toast('PDF oluşturulamadı.');}
@@ -3989,7 +3990,11 @@ athRep=function(a){
     first=false;
   });
   if(first)return h;
-  return h.slice(0,i)+sec+h.slice(j);
+  var rest=h.slice(j),k=rest.indexOf('</svg></div>');
+  if(rest.indexOf('<div style="margin-top:10px">')===0&&k>-1)rest='<div class="keep">'+rest.slice(0,k+12)+'</div>'+rest.slice(k+12);
+  var r=h.slice(0,i)+sec+rest,y=r.indexOf('<h2>Yük ve risk</h2>');
+  if(y>-1){var y2=r.indexOf('</table>',y);if(y2>-1)r=r.slice(0,y)+'<div class="keep">'+r.slice(y,y2+8)+'</div>'+r.slice(y2+8);}
+  return r;
 };
 
 // ---- Sporcuya gösterilmeyecek testler (herkes için aynı)
