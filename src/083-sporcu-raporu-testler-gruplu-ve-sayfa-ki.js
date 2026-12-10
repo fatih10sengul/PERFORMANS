@@ -1,5 +1,5 @@
 // ---- Sporcu raporu: testler gruplu ve sayfa kırılmasına dayanıklı tablo
-var TAKIMK=true; // GEÇİCİ: false yapınca eski Önceki/Değişim görünümü döner
+var TAKIMK=false; // GEÇİCİ: false yapınca eski Önceki/Değişim görünümü döner
 var _arT=athRep;
 athRep=function(a){
   var h=_arT(a),i=h.indexOf('<h2>Testler</h2>');if(i<0)return h;
