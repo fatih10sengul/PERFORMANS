@@ -20,16 +20,21 @@ var svState=newSv();
 function togglePain(k){if(painSel[k]!=null)delete painSel[k];else painSel[k]=5;render();}
 function setPain(k,v){painSel[k]=parseInt(v,10);render();}
 function svSet(n,v){svState[n]=svState[n]===v?null:v;render();}
-function scale(n,a,b){var o='<div class="row" style="gap:6px">';for(var i=a;i<=b;i++)o+='<button class="btn small'+(svState[n]===i?'':' ghost')+'" style="min-width:40px;padding:6px 0" aria-pressed="'+(svState[n]===i)+'" onclick="svSet(\''+n+'\','+i+')">'+i+'</button>';return o+'</div>';}
+function scale(n,a,b){var o='<div class="svg5">';for(var i=a;i<=b;i++)o+='<button class="btn small'+(svState[n]===i?'':' ghost')+'" aria-pressed="'+(svState[n]===i)+'" onclick="svSet(\''+n+'\','+i+')">'+i+'</button>';return o+'</div>';}
 function surveyForm(a){
   var td=SV().filter(function(x){return x.a===a.id&&x.d===today()})[0],h='';
-  if(td)h+='<p class="dim" style="margin:0 0 6px">Bugünkü anketin gönderildi. Yeniden göndersen güncellenir.</p>';
-  h+='<label for="sv-s">Uyku (saat)</label><input id="sv-s" inputmode="decimal" value="'+esc(svState.sleep)+'" onchange="svState.sleep=this.value"><label>Yorgunluk (1 az, 10 çok)</label>'+scale('fat',1,10)+'<label>Genel kas ağrısı (1 az, 10 çok)</label>'+scale('sore',1,10);
-  h+='<label>Ağrı hissettiğin yerlere dokun</label><div class="row" style="margin-bottom:8px"><button class="btn small'+(painV==='F'?'':' ghost')+'" onclick="painV=\'F\';render()">Ön</button><button class="btn small'+(painV==='B'?'':' ghost')+'" onclick="painV=\'B\';render()">Arka</button></div>'+bodySvg(painV,'pick',painSel);
+  function card(t,hint,body){return '<div class="svc"><div class="svt">'+t+'</div>'+(hint?'<div class="svh">'+hint+'</div>':'')+body+'</div>';}
+  if(td)h+='<div class="svok"><b>✓ Bugünkü anketin kaydedildi</b><span>Yeniden göndersen güncellenir.</span></div>';
+  h+=card('Uyku','Dün gece kaç saat uyudun? Örn. 7,5','<input id="sv-s" inputmode="decimal" placeholder="Saat" value="'+esc(svState.sleep)+'" onchange="svState.sleep=this.value">');
+  h+=card('Yorgunluk','1 az, 10 çok',scale('fat',1,10));
+  h+=card('Genel kas ağrısı','1 az, 10 çok',scale('sore',1,10));
+  var pb='<div class="svseg"><button class="btn small'+(painV==='F'?'':' ghost')+'" onclick="painV=\'F\';render()">Ön</button><button class="btn small'+(painV==='B'?'':' ghost')+'" onclick="painV=\'B\';render()">Arka</button></div><div class="svmap">'+bodySvg(painV,'pick',painSel)+'</div>';
   var ks=Object.keys(painSel);
-  if(ks.length)h+='<div style="margin-top:10px">'+ks.map(function(k){return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span>'+esc(regLabel(k))+'</span><span class="row" style="gap:6px"><select aria-label="Ağrı şiddeti" style="width:80px;min-height:38px" onchange="setPain(\''+k+'\',this.value)">'+[1,2,3,4,5,6,7,8,9,10].map(function(i){return '<option'+(i===painSel[k]?' selected':'')+'>'+i+'</option>'}).join('')+'</select><button class="btn small ghost" onclick="togglePain(\''+k+'\')">Kaldır</button></span></div>'}).join('')+'<p class="dim" style="margin:6px 0 0">Şiddet: 1 hafif, 10 çok şiddetli.</p></div>';
-  return h+'<div class="row" style="margin-top:16px"><button class="btn" onclick="submitSurvey()">Anketi gönder</button></div>';
+  if(ks.length)pb+='<div style="margin-top:10px">'+ks.map(function(k){return '<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:8px 0"><span>'+esc(regLabel(k))+'</span><span class="row" style="gap:6px"><select aria-label="Ağrı şiddeti" style="width:80px;min-height:38px" onchange="setPain(\''+k+'\',this.value)">'+[1,2,3,4,5,6,7,8,9,10].map(function(i){return '<option'+(i===painSel[k]?' selected':'')+'>'+i+'</option>'}).join('')+'</select><button class="btn small ghost" onclick="togglePain(\''+k+'\')">Kaldır</button></span></div>'}).join('')+'<p class="dim" style="margin:6px 0 0">Şiddet: 1 hafif, 10 çok şiddetli.</p></div>';
+  h+=card('Ağrı hissettiğin yerler','Ağrılı bölgeye dokun',pb);
+  return h+'<div style="margin-top:16px"><button class="btn svsend" onclick="submitSurvey()">Anketi gönder</button></div>';
 }
+(function(){var st=document.createElement('style');st.textContent='.svc{padding:14px;margin:0 0 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}.svt{font-size:15px;font-weight:700}.svh{font-size:12px;color:var(--muted);margin:2px 0 10px}.svg5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.svg5 .btn{min-width:0;padding:10px 0}.svg5 .btn:not(.ghost){background:var(--accent);color:#fff;border-color:var(--accent)}.svseg{display:flex;gap:8px;margin-bottom:8px}.svmap{display:flex;justify-content:center}.svmap svg,.svmap>div{max-width:210px!important}.svok{display:flex;flex-direction:column;gap:2px;padding:12px 14px;margin:0 0 12px;border-radius:14px;background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35)}.svok b{color:#3ecf8e}.svok span{font-size:12px;color:var(--muted)}.svsend{width:100%;padding:14px 0;font-size:15px!important;font-weight:700!important}';document.head.appendChild(st);})();
 function submitSurvey(){
   var a=ath(selA),s=svState,dur=NaN,sl=parseFloat(String(s.sleep).replace(',','.')),pain=Object.keys(painSel).map(function(k){return {k:k,v:painSel[k]}});
   if(!isFinite(sl)&&s.fat==null&&s.sore==null&&!pain.length){toast('En az bir alanı doldur.');return;}

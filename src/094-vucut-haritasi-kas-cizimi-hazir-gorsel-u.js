@@ -5,7 +5,7 @@ var _bsOld=bodySvg;
 bodySvg=function(v,mode,data){
   var R=v==='F'?'R':'L',Lf=v==='F'?'L':'R',M=MREG[v],cx=M.cx;
   var s='<svg viewBox="0 0 512 1100" width="100%" role="img" aria-label="'+(v==='F'?'Ön':'Arka')+' kas haritası" style="display:block;max-width:250px;margin:0 auto"><image href="'+MIMG[v]+'" width="512" height="1100"/>';
-  var C={quad:[195,660],kasik:[243,650],kalca:[211,556],hamstring:[208,708],baldir:[203,865]};
+  var C={quad:[188,712],kasik:[230,630],kalca:[211,556],hamstring:[208,708],baldir:[203,865]};
   M.r.forEach(function(d){
     [0,1].forEach(function(m){
       var k=v+d[0]+'_'+(m?Lf:R),lab=regLabel(k);
