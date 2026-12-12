@@ -996,7 +996,7 @@ function scale(n,a,b){var o='<div class="svg5">';for(var i=a;i<=b;i++)o+='<butto
 function surveyForm(a){
   var td=SV().filter(function(x){return x.a===a.id&&x.d===today()})[0],h='';
   function card(t,hint,body){return '<div class="svc"><div class="svt">'+t+'</div>'+(hint?'<div class="svh">'+hint+'</div>':'')+body+'</div>';}
-  if(td)h+='<div class="svok"><b>✓ Bugünkü anketin kaydedildi</b><span>Yeniden göndersen güncellenir.</span></div>';
+  if(td)h+='<div class="svok"><i class="svck">✓</i><div><b>Teşekkürler, anketin kaydedildi</b><span>Antrenörüne iletildi. İyi antrenmanlar!</span></div></div>';
   h+=card('Uyku','Dün gece kaç saat uyudun? Örn. 7,5','<input id="sv-s" inputmode="decimal" placeholder="Saat" value="'+esc(svState.sleep)+'" onchange="svState.sleep=this.value">');
   h+=card('Yorgunluk','1 az, 10 çok',scale('fat',1,10));
   h+=card('Genel kas ağrısı','1 az, 10 çok',scale('sore',1,10));
@@ -1006,13 +1006,13 @@ function surveyForm(a){
   h+=card('Ağrı hissettiğin yerler','Ağrılı bölgeye dokun',pb);
   return h+'<div style="margin-top:16px"><button class="btn svsend" onclick="submitSurvey()">Anketi gönder</button></div>';
 }
-(function(){var st=document.createElement('style');st.textContent='.svc{padding:14px;margin:0 0 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}.svt{font-size:15px;font-weight:700}.svh{font-size:12px;color:var(--muted);margin:2px 0 10px}.svg5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.svg5 .btn{min-width:0;padding:10px 0}.svg5 .btn:not(.ghost){background:var(--accent);color:#fff;border-color:var(--accent)}.svseg{display:flex;gap:8px;margin-bottom:8px}.svmap{display:flex;justify-content:center}.svmap svg,.svmap>div{max-width:210px!important}.svok{display:flex;flex-direction:column;gap:2px;padding:12px 14px;margin:0 0 12px;border-radius:14px;background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35)}.svok b{color:#3ecf8e}.svok span{font-size:12px;color:var(--muted)}.svsend{width:100%;padding:14px 0;font-size:15px!important;font-weight:700!important}';document.head.appendChild(st);})();
+(function(){var st=document.createElement('style');st.textContent='.svc{padding:14px;margin:0 0 12px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09)}.svt{font-size:15px;font-weight:700}.svh{font-size:12px;color:var(--muted);margin:2px 0 10px}.svg5{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}.svg5 .btn{min-width:0;padding:10px 0}.svg5 .btn:not(.ghost){background:var(--accent);color:#fff;border-color:var(--accent)}.svseg{display:flex;gap:8px;margin-bottom:8px}.svmap{display:flex;justify-content:center}.svmap svg,.svmap>div{max-width:210px!important}.svok{display:flex;align-items:center;gap:14px;padding:16px;margin:0 0 12px;border-radius:14px;background:rgba(62,207,142,.12);border:1px solid rgba(62,207,142,.35)}.svck{flex:none;width:36px;height:36px;border-radius:50%;background:#3ecf8e;color:#0b1f17;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:20px;font-weight:800}.svok b{display:block;color:#3ecf8e;font-size:15px}.svok span{display:block;font-size:12px;color:var(--muted);margin-top:2px;line-height:1.4}.svsend{width:100%;padding:14px 0;font-size:15px!important;font-weight:700!important}';document.head.appendChild(st);})();
 function submitSurvey(){
   var a=ath(selA),s=svState,dur=NaN,sl=parseFloat(String(s.sleep).replace(',','.')),pain=Object.keys(painSel).map(function(k){return {k:k,v:painSel[k]}});
   if(!isFinite(sl)&&s.fat==null&&s.sore==null&&!pain.length){toast('En az bir alanı doldur.');return;}
   var rec={id:uid(),a:a.id,d:today(),ct:new Date().toISOString(),rpe:null,dur:null,sleep:isFinite(sl)?sl:null,fat:s.fat,sore:s.sore,pain:pain,seen:false};
   db.surveys=SV().filter(function(x){return !(x.a===a.id&&x.d===rec.d)});db.surveys.push(rec);
-  svState=newSv();painSel={};save();render();toast('Anket gönderildi, antrenörüne iletildi');
+  svState=newSv();painSel={};save();render();try{window.scrollTo({top:0,behavior:'smooth'});}catch(e){}toast('Anket gönderildi, antrenörüne iletildi');
 }
 
 // ---- Program (antrenör)
