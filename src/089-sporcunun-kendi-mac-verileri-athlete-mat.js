@@ -81,11 +81,14 @@ function mxMine(){
     t.m++;t.s+=q.s?1:0;t.min+=dk;t.g+=q.g||0;t.a+=q.a||0;t.y+=q.y||0;
     var title=q.h?'Fethiyespor - '+q.opp:q.opp+' - Fethiyespor',sc=q.h?q.gf+'-'+q.ga:q.ga+'-'+q.gf;
     var durum=q.s?(q.o<90?'İlk 11 ('+q.o+'\'de çıktı)':'İlk 11'):'Yedek ('+q.i+'\'de girdi)';
-    return '<tr><td>'+trDate(String(r.d).slice(0,10))+'</td><td>'+esc(title)+' <b>'+sc+'</b></td><td>'+durum+'</td><td>'+dk+'</td><td>'+(q.g||0)+'</td><td>'+(q.a||0)+'</td><td>'+(q.y||0)+'</td></tr>';
+    var dur=q.s?(q.o<90?'İlk 11 ('+q.o+'\'de çıktı)':'İlk 11'):'Yedek ('+q.i+'\'de girdi)';
+    return '<div class="mxr"><div class="mxd">'+trDate(String(r.d).slice(0,10))+'</div><div class="mxt">'+esc(title)+' <b>'+sc+'</b></div><div class="mxs2">'+dur+' · '+dk+' dk · '+(q.g||0)+' gol · '+(q.a||0)+' asist · '+(q.y||0)+' sarı</div></div>';
   }).join('');
-  return '<div class="grp"><h2>Maçlarım</h2><div class="tw"><table class="tb mxs" style="min-width:0"><thead><tr><th>Maç</th><th>İlk 11</th><th>Dakika</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody><tr><td>'+t.m+'</td><td>'+t.s+'</td><td>'+t.min+'</td><td>'+t.g+'</td><td>'+t.a+'</td><td>'+t.y+'</td></tr></tbody></table></div>'+
-    '<div class="tw" style="margin-top:12px"><table class="tb mxd" style="min-width:560px"><thead><tr><th>Tarih</th><th>Maç</th><th>Durum</th><th>Dk</th><th>Gol</th><th>Asist</th><th>Sarı</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="dim" style="margin:6px 0 0">Kaynak: TFF. Dakikalar ilk 11 ve oyuncu değişikliklerinden hesaplanır.</p></div>';
+  function box(l,v){return '<div class="mxb"><b>'+v+'</b><span>'+l+'</span></div>';}
+  return '<div class="grp"><h2>Maçlarım</h2><div class="gcd"><div class="mxg">'+box('Maç',t.m)+box('İlk 11',t.s)+box('Dakika',t.min)+box('Gol',t.g)+box('Asist',t.a)+box('Sarı kart',t.y)+'</div></div>'+
+    '<div class="gsl">Maçlar</div><div class="gcd" style="padding:4px 16px">'+rows+'</div><p class="dim" style="margin:8px 0 0">Kaynak: TFF. Dakikalar ilk 11 ve oyuncu değişikliklerinden hesaplanır.</p></div>';
 }
+(function(){var st=document.createElement('style');st.textContent='.mxg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px 8px}.mxb{display:flex;flex-direction:column;gap:2px}.mxb b{font-size:20px;font-weight:700}.mxb span{font-size:12px;font-weight:500;color:var(--muted)}.mxr{padding:12px 0;border-top:1px solid var(--line)}.mxr:first-child{border-top:0}.mxd{font-size:12px;font-weight:500;color:var(--muted)}.mxt{font-size:15px;font-weight:700;margin:2px 0 4px}.mxs2{font-size:12px;font-weight:500;color:var(--muted)}';document.head.appendChild(st);})();
 var _vmMx=vMe;
 vMe=function(){if(!MX.last&&!MX.fb){MX.fb=true;fetchMx().then(function(){MX.fb=false;});}
   var h=_vmMx();return h.indexOf('class="empty"')>-1&&h.indexOf('Sporcu kaydın')>-1?h:h+mxMine();};
