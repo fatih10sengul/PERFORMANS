@@ -109,4 +109,5 @@
 109-yumusak-sayfa-gecisleri.js
 110-uygulama-olarak-yukleme-pwa.js
 111-sporcu-menusu-gorunumu-ikon-sporcu-karti.js
-112-html.html
+112-sporcu-ekrani-tek-yazi-olcegi-baslik-28-.js
+113-html.html
