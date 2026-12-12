@@ -108,4 +108,5 @@
 108-overload-haftasi-yumusatildi-gunluk-plan.js
 109-yumusak-sayfa-gecisleri.js
 110-uygulama-olarak-yukleme-pwa.js
-111-html.html
+111-sporcu-menusu-gorunumu-ikon-sporcu-karti.js
+112-html.html

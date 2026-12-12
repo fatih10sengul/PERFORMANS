@@ -26,5 +26,3 @@ var _wasHome=false,_lastSg='';
 render=function(){try{var ap=document.getElementById('app'),ih=ROLE==='athlete'?meSec==='home':view==='home';ap.classList.toggle('homev',!!ih);ap.style.setProperty('--hc',HCOL[HCI][0]);ap.style.setProperty('--hcg','color-mix(in srgb,var(--hc) 55%,transparent)');ap.classList.toggle('hanim',!!ih&&!_wasHome);_wasHome=!!ih;var sg=ROLE==='athlete'&&!ih?meSec+'|'+athSec:'';ap.classList.toggle('sanim',!!sg&&sg!==_lastSg);_lastSg=sg;}catch(e){}
 try{document.getElementById('app').classList.toggle('me',ROLE==='athlete');}catch(e){}try{var WV2=['gps','rep','rpt','team','load','matches','flow','athletes','goals','targets','hiit','prev','gpsup'];document.getElementById('app').classList.toggle('wide',WV2.indexOf(view)>-1);}catch(e){}try{var on=ROLE==='coach'&&!STAFF&&view==='saha';document.documentElement.classList.toggle('sl-on',on);document.getElementById('app').classList.toggle('sl',on);}catch(e){}return _rdSl.apply(this,arguments);};
 
-boot();
-
