@@ -27,6 +27,18 @@ function gpsNote(){
   var N=[['Total Dist.','Seansta koştuğun toplam mesafe (metre).'],['HSR','Yüksek hızlı koşu. 20 km/sa üstünde koştuğun mesafe.'],['Sprint','25 km/sa üstünde koştuğun mesafe.'],['PL','Player load. Kaslarına binen toplam yük.'],['ACC / DEC','Ani hızlanma ve yavaşlama sayısı (3 m/sn² üstü).'],['Sprint sayısı','Seansta yaptığın sprint adedi.'],['HRV','Kalp atış değişkenliği. Toparlanma durumunu gösterir.'],['Avg HR','Seans boyunca ortalama nabzın.'],['Max Speed','Seansta ulaştığın en yüksek hız (km/sa).'],['Hafta toplamı','Mesafe ve yük değerleri toplanır. HRV ve Avg HR ortalaması alınır. Max Speed haftanın en yükseğidir.']];
   return '<div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--line)"><div class="dim" style="font-size:12px;font-weight:700;margin-bottom:6px">Tablodaki terimler</div>'+N.map(function(x){return '<div class="dim" style="font-size:12px;line-height:1.5;margin:3px 0"><b style="color:var(--ink)">'+x[0]+':</b> '+x[1]+'</div>';}).join('')+'</div>';
 }
+function progEx(a,dt,e,i){
+  var done=!!DN()[a.id+'|'+dt+'|'+e.id],sets=(e.sets||'').toString().trim(),reps=(e.reps||'').toString().trim(),note=(e.note||'').replace(/Kontrast formatında değil\.?/gi,'').trim().replace(/^[-,\s]+/,'');
+  var chips='';
+  if(reps.indexOf('→')>-1){chips='<span class="pxc pxf">'+reps.split('→').map(function(x){return esc(x.trim());}).join(' <span class="pxa">→</span> ')+'</span>';}
+  else if(sets||reps){chips='<span class="pxc pxs">'+(sets?esc(sets)+(reps?' × ':' set'):'')+(reps?esc(reps):'')+'</span>';}
+  var nh='';
+  if(note){var parts=note.split(/\s*(Kuvvet|Power):\s*/);
+    if(parts.length>2){var pre=parts[0].trim();if(pre)nh+='<div class="pxn">'+esc(pre)+'</div>';for(var k=1;k<parts.length;k+=2)nh+='<div class="pxn"><b class="pxl pxl'+(parts[k]==='Power'?'p':'k')+'">'+parts[k]+'</b> '+esc((parts[k+1]||'').trim())+'</div>';}
+    else nh='<div class="pxn">'+esc(note)+'</div>';}
+  return '<div class="rank pex'+(done?' pxd':'')+'"><div class="top pxt"><label class="chk" style="margin:0"><input type="checkbox" '+(done?'checked':'')+' onchange="toggleDone(\''+a.id+'\',\''+dt+'\',\''+e.id+'\')"><span class="pxname">'+esc(e.n)+'</span></label><div class="pxv">'+vidLink(e)+'</div></div>'+(chips?'<div class="pxr">'+chips+'</div>':'')+nh+'</div>';
+}
+(function(){var st=document.createElement('style');st.textContent='.pex{padding:14px;margin-bottom:10px;border-radius:14px}.pxt{display:block!important}.pxname{font-size:15px;font-weight:700;line-height:1.3}.pxv{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0 32px}.pxr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 0 32px}.pxc{font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}.pxs{background:rgba(214,40,57,.18);border-color:rgba(214,40,57,.4)}.pxa{color:var(--muted)}.pxf{border-radius:12px;line-height:1.5;font-weight:500}.pxn{font-size:13px;line-height:1.5;color:var(--muted);margin:8px 0 0 32px}.pxl{font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-right:4px}.pxlk{color:#e5484d}.pxlp{color:#3ecf8e}.pxd .pxname{opacity:.55;text-decoration:line-through}.pxd .pxn,.pxd .pxr{opacity:.55}';document.head.appendChild(st);})();
 function vPrev(){
   var a=ath(selA);if(!a){view='athletes';return vAthletes();}
   var p=perm(a),so=db.athletes.slice().sort(byname),h='<button class="back" onclick="go(\'profile\',\''+a.id+'\')">Profile dön</button><h1>Sporcu erişimi</h1><p class="sub">İzinleri ayarla, sporcunun ne göreceğini aşağıda izle</p>';
@@ -35,7 +47,7 @@ function vPrev(){
   h+='<div class="alert" style="border-color:var(--accent)"><b>Önizleme:</b> '+esc(a.n)+' sporcu girişinde aşağıdakini görür. Bu gerçek bir giriş değildir. Gerçek sürümde izinler veritabanı kuralı olarak uygulanır.</div>';
   var any=false,body='';
   if(p.prog){any=true;var dt=dayDate(prevDay),ex=exFor(a,prevDay),dd=P()[prevDay],dn=ex.filter(function(e){return DN()[a.id+'|'+dt+'|'+e.id]}).length;
-    body=dayTabs(prevDay,'setPV')+(dd&&dd.title?'<p class="dim" style="margin:0 0 6px">'+esc(dd.title)+'</p>':'')+(ex.length?ex.map(function(e){return '<div class="rank"><div class="top"><label class="chk" style="margin:0"><input type="checkbox" '+(DN()[a.id+'|'+dt+'|'+e.id]?'checked':'')+' onchange="toggleDone(\''+a.id+'\',\''+dt+'\',\''+e.id+'\')"><span>'+esc(e.n)+'</span></label>'+vidLink(e)+'</div><div class="dim" style="margin-left:32px">'+((e.sets?esc(e.sets)+(e.reps?' x ':''):'')+(e.reps?esc(e.reps):(e.sets?'':'-')))+(e.note?', '+esc(e.note):'')+'</div></div>'}).join('')+'<p class="dim" style="margin:8px 0 0">'+dn+' / '+ex.length+' tamamlandı</p>':'<p class="dim">'+DF[prevDay]+' için program yok.</p>');
+    body=dayTabs(prevDay,'setPV')+(ex.length?ex.map(function(e,ei){return progEx(a,dt,e,ei);}).join('')+'<p class="dim" style="margin:8px 0 0">'+dn+' / '+ex.length+' tamamlandı</p>':'<p class="dim">'+DF[prevDay]+' için program yok.</p>');
     h+=sec('Programım ('+DF[prevDay]+')',body);}
   if(p.survey){any=true;h+=sec('Günlük anket',surveyForm(a));var rr=readiness(a.id);if(rr){var rb=rdyBand(rr.score);h+=sec('Hazır-olma skorum','<div class="m" style="grid-template-columns:1fr auto"><div class="l"><span class="chip '+rb[1]+'">'+rb[0]+'</span> <span class="dim">'+trDate(rr.d)+'</span></div><div class="v"><span class="num">'+rr.score+'</span><small>/100</small></div></div>');}}
   if(p.tests){any=true;h+=sec('Testlerim',athTests(a));}
