@@ -229,7 +229,7 @@ vMe=function(){
   if(meSec==='home'){
     var sub={prog:'Bugünkü egzersizler',survey:'Anketini doldur',tests:'Son test sonuçların',gps:'Son 7 gün özeti',matches:'Maç istatistiklerin'};
     var lab={prog:'Programım',survey:'Günlük anket',tests:'Testlerim',gps:'GPS özetim',matches:'Maçlarım'};
-    return '<div class="hero" style="margin-bottom:16px"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>'+top+'<div class="hgrid hcol">'+Object.keys(lab).filter(function(k){return ok.indexOf(k)>-1;}).map(function(k){return '<button type="button" class="hcard" onclick="mnGo(\''+k+'\')"><b style="font-size:17px">'+lab[k]+'</b></button>';}).join('')+'</div>';
+    return '<div class="hero" style="margin-bottom:16px"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>'+top+motCard();
   }
   var a=ath(ME);
   var body=(secs[meSec]||'<div class="empty"><p>Bu bölüm için henüz veri yok.</p></div>').replace(/(<div class="tw"[^>]*>\s*)?<table[\s\S]*?<\/table>/g,function(m,pre){return pre?m:'<div class="tw">'+m+'</div>';});

@@ -1,4 +1,13 @@
 // ---- Sporcu ekranı
+var MOTQ=["Bugün dünden daha iyisin.","Vazgeçmek yok, devam.","Her tekrar seni güçlendirir.","Zor olan antrenman, kolay olan maçtır.","Yorulmak, gelişmenin işaretidir.","Disiplin, motivasyonun bittiği yerde başlar.","Bugün ter dök, maçta gül.","Sınırlarını sen belirlersin.","Küçük adımlar, büyük farklar yaratır.","Kendine güven, çalışmana güven.","Şampiyonlar bugün de çalışır.","Hedefin büyükse, adımların hızlı olsun.","Fark yaratan, son tekrarı yapandır.","Sahada savaş, takımla kazan.","Hazırlık, özgüvenin kaynağıdır.","Bir gün değil, her gün.","Bugün başla, yarın teşekkür et.","Canın acıyorsa, gelişiyorsun.","En iyi versiyonuna doğru koş.","Yenilgi ders, vazgeçmek son.","Güçlü kal, çalışmaya devam et.","Düşünme, çalış, kazan.","Takımın için bir adım daha at.","Emek asla boşa gitmez.","Bugünün çabası, yarının formasıdır.","Odaklan, nefes al, ver.","Hırsın varsa, yol vardır.","Sabırlı ol, sonuç gelecek.","Kendini aş, kimseyi değil.","Hazırsın, sahaya çık."];
+var MOTI=-1;
+function motCard(){
+  var _n=new Date(),_dn=Math.floor(Date.UTC(_n.getFullYear(),_n.getMonth(),_n.getDate())/864e5);MOTI=_dn%MOTQ.length; // günde bir söz: gün değişince bir sonraki
+  return '<div style="margin:6px 0 14px;padding:26px 20px;border-radius:16px;background:linear-gradient(135deg,rgba(214,40,57,.20),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.10);border-left:4px solid var(--accent,#D62839)">'+
+    '<div style="font-size:34px;line-height:1;color:var(--accent,#D62839);opacity:.9;margin-bottom:6px">“</div>'+
+    '<div style="font-size:24px;line-height:1.35;font-weight:700">'+esc(MOTQ[MOTI])+'</div></div>'+
+    '<p class="dim" style="text-align:center;margin:10px 0 0;font-size:13px">Bölümlere sol üstteki menüden ulaşabilirsin.</p>';
+}
 function vMe(){
   var a=ath(ME);
   if(!a)return '<div class="empty"><p>Sporcu kaydın bulunamadı. Antrenörünle konuş.</p></div>';
