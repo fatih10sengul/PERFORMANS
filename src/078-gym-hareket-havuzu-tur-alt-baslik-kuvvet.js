@@ -94,6 +94,8 @@ function vidChips(e){
     return '<a class="chip c-ok" href="'+esc(x)+'" target="_blank" rel="noopener noreferrer">'+lb[i]+' ↗</a>';
   }).join(' ');
 }
+var LOCALV={"1dE9g-N73pyelOFzOe_LRpP68SeUSts0e": "01", "1RKNDeLOnJvMl1IpfEnXwMRjMPusfAZxo": "02", "1goY2J1j7pou_0BvQqn2Up42u-QD0PXzu": "03", "1xHgxzAWtrrrRen2CHtual-hdzzj55MSJ": "04", "1VlFRqhxP-fzr9OZE2vGG_0ORsAljkJ_j": "05", "1CLYwZuEwhRNzwEbuqBgF47ppaoRrN2tu": "06", "10X09bD3HfQVEi8k8NFJofylIrHy1K0-6": "07", "1epnAQ_9ecU64kIqyyDgX13_tiN-dM7LF": "08", "1-a1NMbzxU9qxvUng7E7PeMlaCTjTavxY": "09", "1afi0woSp7EzBsxm7lKxTXDk4T_WQnwEj": "10", "1XMSbA-3CiWPf7WZjMyqYxqseyZrSwz8j": "11", "1aceL4qD1qL7vDq6969OQrA6j1bgnuaLx": "12", "1ttiCXFNrK9MazPDQY11f442AHZV-bQ96": "13", "16YJ_K8IekPwkddFHNg_k-iQcBVWugqXW": "14", "1fZqDGQ6tsEe4D1x2tMoPnZQQ0B7bVffF": "15", "1bhex9PYWJKDa0eKdZZgD5i04O2yN0SI2": "16", "1rYvkdtF2RsE3PK48j24so7YidzjPKZSa": "17", "1wvOjBkYxjvVx5KhZ8MDtjWv-ulea-Uq1": "18", "1_rZglrDWkyZl64vIJUDmkHCIQUV9W5s1": "19", "1S7zqlg4l6BXmUVoAigJVKltVERfKuTpY": "20", "1UtWKnG0T0B_lkujhSWfev5WlChzhGWPn": "21", "1JXiuthVSEpHLbDPN39CYOmnS5BQNpkFf": "22", "1IksIaTk68E1t5OozaDTyz9qmYcYqAJjP": "23", "1eXtuRVT7r3GNxIxTMIExkohlm1HiDtqv": "24", "170CBKx2mi4nTv3Wqytksn97mTartGHdD": "25", "1EJaF9IBYLKAU4SRWSdUEFaIFz60zfbQt": "26", "1DF2SMfU3B9I8KtEk847mRTszb3ZJ7G7i": "27", "1jyEart8GdBe3SMlqS4h3w-Ao1IJEMwhG": "28", "1DONPC9I62wM4MeOgIBTOizraRBizqkt-": "29", "1KABtfxzeCnCbumnZ4WDfSOg-CsvLLW88": "30", "1Wfhg0mbFmUG5v2iIDGQGkUVDpEHUH5Rj": "31", "1AiSaxrtkHllDF_F3y4Gd5lZ1C5ZHfHQb": "32", "145JBdhmtEBVz5aqNKysSHerxRgdphHrh": "33", "13mTZUguHQN4Vrcq1dEcVIShEYeFgA7-r": "34", "1aQSrU_Xq6ZpNi042trzsvuWMRcmQXU5_": "35", "1YQlKRLL0Mg9jwQgbKJN9vyR-0HKEyCLW": "36", "1ujaM-IwvucjbqFj2_9YhbSCgJGjglIYc": "37", "1nK9G2ctTsBE7ueTNEazQWJWBRtlVMvL9": "38", "1oEbUziJwfns9JWIqzRtNDM6Q4MkQRTeh": "39", "1u8s0pyKty9QphGjU-4jnrdW7dLMFArL3": "40", "1r864fdmMQeFK8vOrGS3DcE-BTPyw_tCQ": "41", "1htpO5VU9aCW7S_3Xtrn9mpN02YjMEnHO": "42", "1QztnZ_wFcMKBjS0q6hj5xfpL23ZcC-97": "43", "1yC8LPLC_ewagGt-m5IX-9m2Zf2007vsN": "44"};
+function vidLoc(u){var m=String(u||'').match(/drive\.google\.com\/file\/d\/([\w-]+)/)||String(u||'').match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);return m&&LOCALV[m[1]]?'v/'+LOCALV[m[1]]+'.mp4':'';}
 function vidTog(b){
   var pn=b.getAttribute('data-pn');
   if(pn){var it=poolList().filter(function(x){return x.id===pn;})[0];if(it&&it.nw){delete it.nw;save();}document.querySelectorAll('[data-pn]').forEach(function(x){if(x.getAttribute('data-pn')===pn){x.classList.remove('c-new');x.removeAttribute('data-pn');}});}
@@ -101,6 +103,11 @@ function vidTog(b){
   var nx=host.nextElementSibling;
   if(nx&&nx.classList.contains('vbox')){var same=nx.getAttribute('data-u')===u;nx.parentNode.removeChild(nx);if(same)return;}
   var box=document.createElement('div');box.className='vbox';box.setAttribute('data-u',u);
+  var loc=vidLoc(u);
+  if(loc){
+    box.innerHTML='<video controls playsinline preload="metadata" style="display:block;width:100%;max-height:75vh;background:#000;border-radius:10px" src="'+loc+'#t=0.1"></video><div class="vact"><a href="'+loc+'" target="_blank" rel="noopener noreferrer">Yeni sekmede aç</a><button type="button" onclick="this.closest(\'.vbox\').remove()">Kapat</button></div>';
+    host.parentNode.insertBefore(box,host.nextSibling);return;
+  }
   var dm=u.match(/drive\.google\.com\/file\/d\/([\w-]+)/)||u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]+)/);
   var ifr='<iframe src="'+esc(vidEmb(u))+'" allow="autoplay; encrypted-media; fullscreen; picture-in-picture" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
   box.innerHTML='<div class="vfr">'+(dm?'<video controls playsinline preload="metadata" style="position:absolute;inset:0;width:100%;height:100%;background:#000" src="https://drive.usercontent.google.com/download?id='+dm[1]+'&export=download"></video>':ifr)+'</div><div class="vact"><a href="'+esc(u)+'" target="_blank" rel="noopener noreferrer">Yeni sekmede aç</a><button type="button" onclick="this.closest(\'.vbox\').remove()">Kapat</button></div>';
