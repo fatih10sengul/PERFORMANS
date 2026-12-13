@@ -92,16 +92,33 @@ function pkPanel(){
   var L=poolList();if(!L.length)return '';
   var by={};L.forEach(function(e){var t=e.t||'Türsüz';(by[t]=by[t]||[]).push(e);});
   var ts=poolTypes().filter(function(t){return by[t];});
-  var h='<details class="pk-pn" style="margin:14px 0"><summary class="btn ghost" style="display:block;text-align:center;cursor:pointer">Havuzdan seç (GYM)</summary><div style="margin-top:8px">';
+  var h='<details class="pk-pn" style="margin:14px 0"><summary class="btn ghost" style="display:block;text-align:center;cursor:pointer">Havuzdan seç (GYM)</summary><div style="margin-top:8px"><div class="pkc"><button type="button" class="btn ghost small" id="pkc-b" onclick="pkcTog()">Kontrast: iki hareketi birleştir</button><div id="pkc-s" class="dim" style="font-size:12px;margin-top:6px;display:none"></div></div>';
   h+=ts.map(function(t){
     var l=by[t].slice().sort(function(a,b){return (a.s||'').localeCompare(b.s||'','tr')||a.n.localeCompare(b.n,'tr');});
     return '<details class="pk-t"><summary>'+esc(t)+' <span class="dim">('+l.length+')</span></summary>'+l.map(function(e){return '<div class="pk-r"><button type="button" class="pk-i" data-id="'+e.id+'" onclick="pkUse(\''+e.id+'\',this)"><span>'+esc(e.n)+'</span><small>'+esc([e.s,e.m].filter(Boolean).join(' · '))+'</small></button>'+(e.url?vidChips({url:e.url}):'')+'</div>';}).join('')+'</details>';
   }).join('');
   return h+'</div></details>';
 }
+var pkC={on:false,a:null};
+function pkcSt(t){var b=document.getElementById('pkc-b'),x=document.getElementById('pkc-s');if(b)b.textContent=pkC.on?'Birleştirmeyi iptal et':'Kontrast: iki hareketi birleştir';if(x){x.style.display=t?'block':'none';x.textContent=t||'';}}
+function pkcTog(){
+  pkC.on=!pkC.on;pkC.a=null;
+  document.querySelectorAll('.pk-i.sel').forEach(function(x){x.classList.remove('sel');});
+  pkcSt(pkC.on?'1) Önce KUVVET hareketini listeden seç.':'');
+}
 function pkUse(id,btn){
   var e=poolList().filter(function(x){return x.id===id;})[0];if(!e)return;
   var n=document.getElementById('ex-n'),u=document.getElementById('ex-u');
+  if(pkC.on){
+    if(!pkC.a){pkC.a=e;document.querySelectorAll('.pk-i.sel').forEach(function(x){x.classList.remove('sel');});if(btn)btn.classList.add('sel');pkcSt('Kuvvet: '+e.n+'. 2) Şimdi POWER hareketini seç.');return;}
+    if(pkC.a.id===e.id)return;
+    var a=pkC.a;pkC.a=null;pkC.on=false;
+    if(n)n.value=a.n+' + '+e.n;if(u)u.value=[a.url,e.url].filter(Boolean).join(' | ');
+    if(btn)btn.classList.add('sel');
+    pkcSt('Birleştirildi: '+a.n+' + '+e.n+'. Aşağıdaki forma geçip set, tekrar ve kime bilgisini yazabilirsin.');
+    var b2=document.getElementById('pkc-b');if(b2)b2.textContent='Kontrast: iki hareketi birleştir';
+    toast('Birleştirildi');return;
+  }
   if(n)n.value=e.n;if(u)u.value=e.url||'';
   document.querySelectorAll('.pk-i.sel').forEach(function(x){x.classList.remove('sel');});
   if(btn)btn.classList.add('sel');
