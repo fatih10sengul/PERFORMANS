@@ -82,7 +82,8 @@ function polMin(v){
   var m=String(v||'').match(/(\d+):(\d+):(\d+(?:[.,]\d+)?)/);return m?(+m[1])*60+(+m[2])+parseFloat(String(m[3]).replace(',','.'))/60:0;
 }
 function polIsPolar(h){var t=h.map(function(x){return String(x||'');});return t.indexOf('Oyuncu adı')>=0&&t.indexOf('Başlangıç saati')>=0&&t.some(function(x){return /^Hız alanında mesafe/.test(x);});}
-function polParse(rows){
+function polPhases(rows){var h=rows[0].map(function(x){return String(x||'').trim();}),i=h.indexOf('Aşama adı'),n=h.indexOf('Oyuncu adı'),o=[];if(i<0)return o;rows.slice(1).forEach(function(r){var v=String(r[i]||'').trim();if(v&&String(r[n]||'').trim()&&o.indexOf(v)<0)o.push(v);});return o;}
+function polParse(rows,phase){
   var h=rows[0].map(function(x){return String(x||'').trim();});
   function ix(f){for(var i=0;i<h.length;i++)if(f(h[i]))return i;return -1;}
   var c={nm:ix(function(x){return x==='Oyuncu adı';}),st:ix(function(x){return x==='Başlangıç saati';}),du:ix(function(x){return x==='Süre';}),
@@ -93,7 +94,8 @@ function polParse(rows){
   h.forEach(function(x,i){if(!/^Hızlanma sayısı/.test(x))return;var n=x.match(/-?\d+(?:\.\d+)?/g);if(!n||n.length<2)return;var lo=parseFloat(n[0]),hi=parseFloat(n[1]);if(lo>=3)ac.push(i);else if(hi<=-3)dc.push(i);});
   if(c.nm<0||c.st<0||c.du<0)return [];
   var body=rows.slice(1).filter(function(r){return String(r[c.nm]||'').trim();});
-  if(c.ph>=0){var w=body.filter(function(r){return /bütün|whole|entire|tüm/i.test(String(r[c.ph]||''));});if(w.length)body=w;}
+  if(c.ph>=0&&phase){body=body.filter(function(r){return String(r[c.ph]||'').trim()===phase;});}
+  else if(c.ph>=0){var w=body.filter(function(r){return /bütün|whole|entire|tüm/i.test(String(r[c.ph]||''));});if(w.length)body=w;}
   function nu(r,i){if(i<0)return 0;var v=r[i];if(typeof v==='number')return v;var n=pNum(v);return n==null?0:n;}
   return body.map(function(r){
     var m=polMin(r[c.du]);
@@ -284,7 +286,7 @@ function gpsMissing(){return db.athletes.filter(function(a){return gpsOn(a)&&!db
 var _vgGv=vGps;
 vGps=function(){
   var h=_vgGv();
-  h=h.replace(/<div class="row" style="margin:0 0 10px"><button class="btn small[^"]*" onclick="gpsMode=[^"]*">Seans<\/button><button class="btn small[^"]*" onclick="gpsMode=[^"]*">Küçük oyunlar<\/button><\/div>/,'');
+  h=h.replace(/<div class="row" style="margin:0 0 10px"><button class="btn small[^"]*" onclick="gpsMode=[^"]*">Seans<\/button><button class="btn small[^"]*" onclick="gpsMode=[^"]*">SSG &amp; MSG &amp; LSG<\/button><\/div>/,'');
   if(gpsMode!=='day'||h.indexOf('id="gd"')<0||!gpsDate)return h;
   h=h.replace('<label for="gd">','<div class="row" style="margin:0 0 4px"><button class="btn small" onclick="gpsPdf()">PDF indir</button></div><label for="gd">');
   var ms=gpsMissing();

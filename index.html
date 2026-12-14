@@ -1343,7 +1343,7 @@ function vSsg(){
   var h='<div class="row"><button class="btn" onclick="ssgForm=!ssgForm;render()">'+(ssgForm?'Formu kapat':'Oyun kaydı ekle')+'</button></div>';
   if(ssgForm)h+=ssgFormHtml();
   var L=DR().slice().sort(function(x,y){return x.d<y.d?1:x.d>y.d?-1:0});
-  if(!L.length)return h+'<div class="empty"><p>Henüz küçük oyun kaydı yok. Bir 4v4 ya da 8v8 oyununu kaydet, takıma yükünü maçla karşılaştır.</p></div>';
+  if(!L.length)return h+'<div class="empty"><p>Henüz kayıt yok. Bir SSG, MSG ya da LSG oyununu kaydet, takıma yükünü maçla karşılaştır.</p></div>';
   var gr={};L.forEach(function(d){var k=ssgKey(d);(gr[k]=gr[k]||[]).push(drillCalc(d))});
   h+='<h3 class="ct">Format karşılaştırması: maç ortalamasına göre dakika başına yoğunluk (%)</h3><div class="tw"><table class="tb" style="min-width:460px"><thead><tr><th>Format</th><th>Kayıt</th><th>m²/oyuncu</th><th>Total Dist.</th><th>HSR</th><th>ACC</th><th>DEC</th></tr></thead><tbody>'+Object.keys(gr).map(function(k){var g=gr[k],f=function(v){return g.map(function(c){return c.sums[v].den}).filter(function(x){return x!=null})};return '<tr><td>'+esc(k)+'</td><td>'+g.length+'</td><td>'+n0(avgOf(g.map(function(c){return c.apo}).filter(Boolean)))+'</td>'+['td','hsr','acc','dec'].map(function(v){var m=avgOf(f(v));return '<td><b>'+(m==null?'-':Math.round(m))+'</b></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div><p class="dim" style="margin:6px 0 0">100, sporcunun maçtaki dakika başına ortalamasıdır (maç '+REFMIN+' dk varsayıldı). 100 üstü maçtan daha yoğun demektir.</p>';
   if(!ssgSel||!L.some(function(d){return d.id===ssgSel}))ssgSel=L[0].id;
@@ -1354,7 +1354,7 @@ function vSsg(){
   h+='<h3 class="ct" style="margin-top:12px">Maça göre yoğunluk (dakika başına, %)</h3>'+TV.map(function(t){var s=c.sums[t[0]];if(s.den==null)return '';return '<div class="rank"><div class="top"><span>'+t[1]+'</span><b>%'+Math.round(s.den)+'</b></div><div class="bar" style="position:relative"><i style="width:'+Math.min(s.den/mxd*100,100).toFixed(1)+'%"></i><span style="position:absolute;left:'+(100/mxd*100).toFixed(1)+'%;top:0;bottom:0;width:2px;background:var(--ink)"></span></div></div>'}).join('')+'<p class="dim" style="margin:6px 0 0">Dikey çizgi: maç ortalaması (%100).</p>';
   if(dens.length){var o=TV.filter(function(t){return c.sums[t[0]].den!=null}).sort(function(x,y){return c.sums[y[0]].den-c.sums[x[0]].den});var hi=o[0],lo=o[o.length-1];h+='<p style="margin:10px 0">Bu oyun maça göre en çok <b>'+hi[1]+'</b> (%'+Math.round(c.sums[hi[0]].den)+') ve en az <b>'+lo[1]+'</b> (%'+Math.round(c.sums[lo[0]].den)+') yüklüyor.</p>';}
   h+='<div class="tw"><table class="tb" style="min-width:420px"><thead><tr><th>Değişken</th><th>Takım ort.</th><th>Dakika başına</th><th>Maç hacminin %</th></tr></thead><tbody>'+TV.map(function(t){var s=c.sums[t[0]];return '<tr><td>'+t[2]+'</td><td>'+n1(s.mean)+'</td><td>'+n1(s.pm)+'</td><td>'+(s.vol==null?'-':Math.round(s.vol)+'%')+'</td></tr>'}).join('')+'</tbody></table></div>';
-  h+='<h3 class="ct">Sporcu bazında</h3><div class="tw"><table class="tb" style="min-width:560px"><thead><tr><th>Sporcu</th>'+TV.map(function(t){return '<th>'+t[2]+'</th>'}).join('')+'<th>Total Dist. yoğ. %</th></tr></thead><tbody>'+c.rows.map(function(r){var dn=r.rf&&r.rf.td&&r.p.td!=null?(r.p.td/c.min)/(r.rf.td/REFMIN)*100:null;return '<tr><td>'+esc(r.a.n)+'</td>'+TV.map(function(t){return '<td>'+n0(r.p[t[0]])+'</td>'}).join('')+'<td>'+(dn==null?'-':Math.round(dn))+'</td></tr>'}).join('')+'</tbody></table></div>';
+  h+='<h3 class="ct">Sporcu bazında</h3><div class="tw"><table class="tb" style="min-width:560px"><thead><tr><th>Sporcu</th>'+TV.map(function(t){return '<th>'+t[2]+'</th>'}).join('')+'<th>Total Dist. yoğ. %</th></tr></thead><tbody>'+c.rows.map(function(r){var dn=r.rf&&r.rf.td&&r.p.td!=null?(r.p.td/c.min)/(r.rf.td/REFMIN)*100:null;return '<tr><td>'+esc(r.a.n)+'</td>'+TV.map(function(t){return '<td>'+n0(r.p[t[0]])+'</td>'}).join('')+'<td>'+(dn==null?'-':Math.round(dn))+'</td></tr>'}).join('')+'<tr style="font-weight:700;border-top:1.5px solid #8A9AA3;background:rgba(127,150,160,.16)"><td>Takım ort.</td>'+TV.map(function(t){return '<td>'+n0(c.sums[t[0]].mean)+'</td>'}).join('')+'<td></td></tr></tbody></table></div>';
   h+='<div class="row" style="margin-top:14px"><button class="btn small danger" onclick="delDrill(\''+dr.id+'\')">'+(pendingDel==='dr'+dr.id?'Silmeyi onayla':'Kaydı sil')+'</button></div><p class="note">Bu değerler gün içindeki bir bölümdür, günlük toplam GPS verisine ek olarak sayılmaz. Maç referansı sporcunun kendi maç kayıtlarından gelir.</p></div>';
   return h;
 }
@@ -1364,9 +1364,53 @@ function ssgFormHtml(){
   var h='<div class="form"><label for="sg-d">Tarih</label><input id="sg-d" type="date" value="'+(m.d||today())+'" onchange="ssgMeta.d=this.value"><label for="sg-f">Oyun formatı</label><select id="sg-f" onchange="ssgMeta.fmt=this.value;render()">'+FMTS.map(function(f){return '<option'+(f===m.fmt?' selected':'')+'>'+f+'</option>'}).join('')+'</select>';
   h+='<div class="two"><div><label for="sg-w">Alan eni (m)</label><input id="sg-w" inputmode="decimal" value="'+esc(m.w)+'" onchange="ssgMeta.w=this.value"></div><div><label for="sg-l">Alan boyu (m)</label><input id="sg-l" inputmode="decimal" value="'+esc(m.l)+'" onchange="ssgMeta.l=this.value"></div></div><label for="sg-g">Kale</label><select id="sg-g" onchange="ssgMeta.gk=this.value"><option value="1"'+(m.gk==='1'?' selected':'')+'>Kaleli</option><option value="0"'+(m.gk==='0'?' selected':'')+'>Kalesiz</option></select>';
   h+='<div class="two"><div><label for="sg-s">Tekrar sayısı</label><input id="sg-s" inputmode="numeric" value="'+esc(m.sets)+'" onchange="ssgMeta.sets=this.value"></div><div><label for="sg-m">Tekrar süresi (dk)</label><input id="sg-m" inputmode="decimal" value="'+esc(m.mins)+'" onchange="ssgMeta.mins=this.value"></div></div><label for="sg-n">Not (kurallar, dokunuş sınırı vb.)</label><input id="sg-n" value="'+esc(m.note)+'" onchange="ssgMeta.note=this.value">';
+  h+=ssgFileHtml();
   h+='<label>Oynayan sporcular</label><div class="row" style="margin-bottom:4px"><button class="btn small ghost" onclick="act().forEach(function(a){ssgPick[a.id]=true});render()">Hepsini seç</button><button class="btn small ghost" onclick="ssgPick={};render()">Temizle</button></div>'+so.map(function(a){return '<label class="chk"><input type="checkbox" '+(ssgPick[a.id]?'checked':'')+' onchange="ssgPick[\''+a.id+'\']=this.checked;render()">'+esc(a.n)+'</label>'}).join('');
-  if(pk.length)h+='<label>GPS değerleri (bu oyun bölümü için)</label><div class="tw"><table class="tb" style="min-width:640px"><thead><tr><th>Sporcu</th>'+TV.map(function(t){return '<th>'+t[2]+'</th>'}).join('')+'</tr></thead><tbody>'+pk.map(function(a){var v=ssgIn[a.id]||{};return '<tr><td>'+esc(a.n)+'</td>'+TV.map(function(t){return '<td><input inputmode="decimal" aria-label="'+esc(a.n)+' '+t[2]+'" value="'+esc(v[t[0]]||'')+'" style="width:78px;min-height:38px;padding:6px" onchange="ssgSetIn(\''+a.id+'\',\''+t[0]+'\',this.value)"></td>'}).join('')+'</tr>'}).join('')+'</tbody></table></div>';
+  if(pk.length)h+='<label>GPS değerleri (bu oyun bölümü için)</label><div class="tw"><table class="tb" style="min-width:640px"><thead><tr><th>Sporcu</th>'+TV.map(function(t){return '<th>'+t[2]+'</th>'}).join('')+'</tr></thead><tbody>'+pk.map(function(a){var v=ssgIn[a.id]||{};return '<tr><td>'+esc(a.n)+'</td>'+TV.map(function(t){return '<td><input inputmode="decimal" aria-label="'+esc(a.n)+' '+t[2]+'" value="'+esc(v[t[0]]||'')+'" style="width:78px;min-height:38px;padding:6px" onchange="ssgSetIn(\''+a.id+'\',\''+t[0]+'\',this.value)"></td>'}).join('')+'</tr>'}).join('')+ssgAvgRow(pk)+'</tbody></table></div>';
   return h+'<div class="row" style="margin-top:16px"><button class="btn" onclick="saveSsg()">Oyunu kaydet</button></div></div>';
+}
+var ssgFile=null;
+function ssgAvgRow(pk){
+  return '<tr style="font-weight:700;border-top:1.5px solid #8A9AA3;background:rgba(127,150,160,.16)"><td>Takım ort.</td>'+TV.map(function(t){var v=[];pk.forEach(function(a){var x=parseFloat(String((ssgIn[a.id]||{})[t[0]]||'').replace(',','.'));if(isFinite(x))v.push(x);});return '<td>'+(v.length?n0(v.reduce(function(a,b){return a+b},0)/v.length):'-')+'</td>'}).join('')+'</tr>';
+}
+function ssgFileHtml(){
+  var h='<label for="sg-x">Polar dosyası (.xls / .xlsx) yükle, değerler otomatik dolsun</label><input id="sg-x" type="file" accept=".xls,.xlsx,.xlsm" onchange="ssgRead(this)">';
+  if(ssgFile){
+    if(ssgFile.phases.length>1)h+='<label for="sg-p">Aşama</label><select id="sg-p" onchange="ssgPhase(this.value)">'+ssgFile.phases.map(function(p){return '<option'+(p===ssgFile.phase?' selected':'')+'>'+esc(p)+'</option>'}).join('')+'</select>';
+    if(ssgFile.msg)h+='<p class="dim" style="margin:6px 0">'+ssgFile.msg+'</p>';
+  }
+  return h;
+}
+async function ssgRead(inp){
+  var f=(inp.files||[])[0];if(!f)return;
+  try{
+    if(!window.XLSX)await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    var wb=XLSX.read(await f.arrayBuffer(),{type:'array'}),sh=wb.Sheets[wb.SheetNames[0]];
+    var raw=XLSX.utils.sheet_to_json(sh,{header:1,raw:true,defval:''});
+    if(raw.length<2||!polIsPolar(raw[0])){toast('Bu bir Polar dosyası gibi görünmüyor.');return;}
+    var ph=polPhases(raw),pick=ph.filter(function(x){return !/bütün|whole|entire|tüm/i.test(x)});
+    ssgFile={raw:raw,phases:ph,phase:(pick[0]||ph[0]||null),msg:''};
+    ssgApply();
+  }catch(e){toast('Dosya okunamadı. .xls ya da .xlsx dene.');}
+}
+function ssgPhase(v){if(!ssgFile)return;ssgFile.phase=v;ssgApply();}
+function ssgApply(){
+  var E=polParse(ssgFile.raw,ssgFile.phase);
+  if(!E.length){ssgFile.msg='Bu aşamada veri bulunamadı.';render();return;}
+  ssgPick={};ssgIn={};var miss=[],nod=[],dmax=0,dt=null;
+  E.forEach(function(e){
+    if(!(e.td>0)){nod.push(e.n);return;}
+    var m=guMatch(e.n);
+    if(m.t!=='ok'){miss.push(e.n);return;}
+    var a=m.a;ssgPick[a.id]=true;
+    var r=function(x){return String(Math.round(x*10)/10)};
+    ssgIn[a.id]={td:r(e.td),hsr:r(e.hsr),spr:r(e.spr),acc:r(e.acc),dec:r(e.dec),pl:r(e.pl)};
+    dmax=Math.max(dmax,e.min||0);dt=dt||e.d;
+  });
+  if(dt)ssgMeta.d=dt;
+  var n=Object.keys(ssgPick).length;
+  ssgFile.msg=n+' sporcu eşleşti'+(dt?', tarih '+dlabel(dt):'')+(dmax?'. Dosyadaki en uzun süre: '+(Math.round(dmax*10)/10).toString().replace('.',',')+' dk (tekrar sayısı ve süreyi sen gir)':'')+'.'+(miss.length?' <b>Eşleşmeyen:</b> '+miss.map(esc).join(', ')+'.':'')+(nod.length?' <b>Verisi boş (alınmadı):</b> '+nod.map(esc).join(', ')+'.':'');
+  render();
 }
 function ssgSetIn(a,k,v){(ssgIn[a]=ssgIn[a]||{})[k]=v;}
 function saveSsg(){
@@ -1375,12 +1419,12 @@ function saveSsg(){
   var p=[];act().forEach(function(a){if(!ssgPick[a.id])return;var o={a:a.id},any=false;TV.forEach(function(t){var x=parseFloat(String((ssgIn[a.id]||{})[t[0]]||'').replace(',','.'));if(isFinite(x)&&x>=0){o[t[0]]=x;any=true;}});if(any)p.push(o);});
   if(!p.length){toast('En az bir sporcu için değer gir.');return;}
   var dr={id:uid(),d:m.d||today(),fmt:m.fmt,w:w,l:l,gk:m.gk==='1',sets:sets,mins:mins,note:m.note.trim(),p:p};
-  DR().push(dr);ssgSel=dr.id;ssgPick={};ssgIn={};ssgForm=false;save();render();toast('Oyun kaydedildi');
+  DR().push(dr);ssgSel=dr.id;ssgPick={};ssgIn={};ssgFile=null;ssgForm=false;save();render();toast('Oyun kaydedildi');
 }
 var _vg9=vGps;
 vGps=function(){
-  var tog='<div class="row" style="margin:0 0 10px"><button class="btn small'+(gpsMode==='day'?'':' ghost')+'" onclick="gpsMode=\'day\';render()">Seans</button><button class="btn small'+(gpsMode==='ssg'?'':' ghost')+'" onclick="gpsMode=\'ssg\';render()">Küçük oyunlar</button></div>';
-  if(gpsMode==='ssg')return '<h1>GPS verileri</h1><p class="sub">Küçük alan ve oyun formatlarının yükü</p>'+tog+vSsg();
+  var tog='<div class="row" style="margin:0 0 10px"><button class="btn small'+(gpsMode==='day'?'':' ghost')+'" onclick="gpsMode=\'day\';render()">Seans</button><button class="btn small'+(gpsMode==='ssg'?'':' ghost')+'" onclick="gpsMode=\'ssg\';render()">SSG &amp; MSG &amp; LSG</button></div>';
+  if(gpsMode==='ssg')return '<h1>GPS verileri</h1><p class="sub">SSG, MSG ve LSG oyun formatlarının yükü</p>'+tog+vSsg();
   return _vg9().replace('<p class="sub">Günlük ham değerler, sporcu bazında</p>','<p class="sub">Günlük ham değerler, sporcu bazında</p>'+tog);
 };
 
@@ -4687,7 +4731,7 @@ function mnItems(){
     {t:'Testler',i:[['testup','Veri yükle','!'],['team','Testler','tests']]},
     {t:'GPS',i:[['gpsup','Veri yükle','!'],['rpt','Rapor','load'],['gpsday','GPS verileri','gps'],['load','ACWR','load'],['tgt','Hedefler','load']]},
     {t:'Antrenman ve takip',i:[['inbox','Gelen (anket ve ağrı)','survey'],['prog','Antrenman programı','prog'],['pool','GYM','prog'],['saha','Saha ölçüsü (SSG/MSG/LSG)','!'],['msg','Mesaj','x']]},
-    {t:'Sistem',i:[['staff','Antrenörler','!'],['invites','Davet kodları','!'],['gpsssg','Küçük oyunlar (SSG)','gps']]},
+    {t:'Sistem',i:[['staff','Antrenörler','!'],['invites','Davet kodları','!'],['gpsssg','SSG & MSG & LSG','gps']]},
     {t:'Maç verileri',i:[['matches','Maçlar','matches']]}
   ];
 }
@@ -4858,7 +4902,8 @@ function polMin(v){
   var m=String(v||'').match(/(\d+):(\d+):(\d+(?:[.,]\d+)?)/);return m?(+m[1])*60+(+m[2])+parseFloat(String(m[3]).replace(',','.'))/60:0;
 }
 function polIsPolar(h){var t=h.map(function(x){return String(x||'');});return t.indexOf('Oyuncu adı')>=0&&t.indexOf('Başlangıç saati')>=0&&t.some(function(x){return /^Hız alanında mesafe/.test(x);});}
-function polParse(rows){
+function polPhases(rows){var h=rows[0].map(function(x){return String(x||'').trim();}),i=h.indexOf('Aşama adı'),n=h.indexOf('Oyuncu adı'),o=[];if(i<0)return o;rows.slice(1).forEach(function(r){var v=String(r[i]||'').trim();if(v&&String(r[n]||'').trim()&&o.indexOf(v)<0)o.push(v);});return o;}
+function polParse(rows,phase){
   var h=rows[0].map(function(x){return String(x||'').trim();});
   function ix(f){for(var i=0;i<h.length;i++)if(f(h[i]))return i;return -1;}
   var c={nm:ix(function(x){return x==='Oyuncu adı';}),st:ix(function(x){return x==='Başlangıç saati';}),du:ix(function(x){return x==='Süre';}),
@@ -4869,7 +4914,8 @@ function polParse(rows){
   h.forEach(function(x,i){if(!/^Hızlanma sayısı/.test(x))return;var n=x.match(/-?\d+(?:\.\d+)?/g);if(!n||n.length<2)return;var lo=parseFloat(n[0]),hi=parseFloat(n[1]);if(lo>=3)ac.push(i);else if(hi<=-3)dc.push(i);});
   if(c.nm<0||c.st<0||c.du<0)return [];
   var body=rows.slice(1).filter(function(r){return String(r[c.nm]||'').trim();});
-  if(c.ph>=0){var w=body.filter(function(r){return /bütün|whole|entire|tüm/i.test(String(r[c.ph]||''));});if(w.length)body=w;}
+  if(c.ph>=0&&phase){body=body.filter(function(r){return String(r[c.ph]||'').trim()===phase;});}
+  else if(c.ph>=0){var w=body.filter(function(r){return /bütün|whole|entire|tüm/i.test(String(r[c.ph]||''));});if(w.length)body=w;}
   function nu(r,i){if(i<0)return 0;var v=r[i];if(typeof v==='number')return v;var n=pNum(v);return n==null?0:n;}
   return body.map(function(r){
     var m=polMin(r[c.du]);
@@ -5060,7 +5106,7 @@ function gpsMissing(){return db.athletes.filter(function(a){return gpsOn(a)&&!db
 var _vgGv=vGps;
 vGps=function(){
   var h=_vgGv();
-  h=h.replace(/<div class="row" style="margin:0 0 10px"><button class="btn small[^"]*" onclick="gpsMode=[^"]*">Seans<\/button><button class="btn small[^"]*" onclick="gpsMode=[^"]*">Küçük oyunlar<\/button><\/div>/,'');
+  h=h.replace(/<div class="row" style="margin:0 0 10px"><button class="btn small[^"]*" onclick="gpsMode=[^"]*">Seans<\/button><button class="btn small[^"]*" onclick="gpsMode=[^"]*">SSG &amp; MSG &amp; LSG<\/button><\/div>/,'');
   if(gpsMode!=='day'||h.indexOf('id="gd"')<0||!gpsDate)return h;
   h=h.replace('<label for="gd">','<div class="row" style="margin:0 0 4px"><button class="btn small" onclick="gpsPdf()">PDF indir</button></div><label for="gd">');
   var ms=gpsMissing();
