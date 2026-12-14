@@ -34,7 +34,7 @@ function wkTable(ws,upTo,app){
   if(!rows.length)return '';
   var actIds=act().map(function(a){return a.id}),ar=rows.filter(function(r){return actIds.indexOf(r.a.id)>-1});
   var av={};WCOL.forEach(function(k){var v=ar.filter(function(r){return r.ox[k]!=null}).map(function(r){return r.ox[k]});av[k]=v.length?v.reduce(function(a,b){return a+b},0)/v.length:null;});
-  var h='<table'+(app?' class="tb"':'')+'><thead><tr><th>Sporcu</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>PL</th><th>ACC</th><th>DEC</th><th>Sprint sayısı</th><th>HRV</th><th>Avg HR</th><th>Max Speed</th></tr></thead><tbody>';
+  var h='<table'+(app?' class="tb wkT"':'')+'>'+(app?'<colgroup><col style="width:16%"><col style="width:11%"><col style="width:8%"><col style="width:9%"><col style="width:9%"><col style="width:7%"><col style="width:7%"><col style="width:9.5%"><col style="width:7%"><col style="width:7%"><col style="width:9.5%"></colgroup>':'')+'<thead><tr><th>Sporcu</th><th>Total Dist.</th><th>HSR</th><th>Sprint</th><th>PL</th><th>ACC</th><th>DEC</th><th>Sprint sayısı</th><th>HRV</th><th>Avg HR</th><th>Max Speed</th></tr></thead><tbody>';
   h+='<tr'+(app?' class="avg"':'')+'><td'+(app?'':' style="'+WSTY+'"')+'>Takım ortalaması</td>'+WCOL.map(function(k){return '<td'+(app?'':' style="'+WSTY+'"')+'>'+wCell(k,av[k],false)+'</td>'}).join('')+'</tr>';
   rows.forEach(function(r){h+='<tr><td>'+(app?'<button class="back" style="margin:0;padding:0;color:var(--ink)" onclick="go(\'profile\',\''+r.a.id+'\')">'+esc(r.a.n)+'</button>':esc(r.a.n))+'</td>'+WCOL.map(function(k){return '<td>'+wCell(k,r.o[k],false)+'</td>'}).join('')+'</tr>';});
   return h+'</tbody></table>';
