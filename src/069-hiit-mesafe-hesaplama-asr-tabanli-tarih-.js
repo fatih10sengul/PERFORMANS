@@ -89,7 +89,7 @@ function hiitCsv(){
 }
 var _vprH=vProg;
 function pkPanel(){
-  if(!STAFF&&(poolAdd5()|poolAdd6()|poolAdd7()))save();
+  if(!STAFF&&(poolAdd5()|poolAdd6()|poolAdd7()|poolMov1()))save();
   var L=poolList();if(!L.length)return '';
   var by={};L.forEach(function(e){var t=e.t||'Türsüz';(by[t]=by[t]||[]).push(e);});
   var ts=poolTypes().filter(function(t){return by[t];});

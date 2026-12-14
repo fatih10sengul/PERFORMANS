@@ -3189,7 +3189,7 @@ function hiitCsv(){
 }
 var _vprH=vProg;
 function pkPanel(){
-  if(!STAFF&&(poolAdd5()|poolAdd6()|poolAdd7()))save();
+  if(!STAFF&&(poolAdd5()|poolAdd6()|poolAdd7()|poolMov1()))save();
   var L=poolList();if(!L.length)return '';
   var by={};L.forEach(function(e){var t=e.t||'Türsüz';(by[t]=by[t]||[]).push(e);});
   var ts=poolTypes().filter(function(t){return by[t];});
@@ -3651,6 +3651,12 @@ var POOLIMP={
 var poolOpen='',poolSub='',poolMode='tip',poolForm=null;
 function poolList(){if(!Array.isArray(db.exPool))db.exPool=[];return db.exPool;}
 function poolTypes(){var x=[];poolList().forEach(function(e){var t=e.t||'Türsüz';if(POOLT.indexOf(t)<0&&x.indexOf(t)<0)x.push(t);});return POOLT.concat(x);}
+function poolMov1(){
+  if(db.poolMov1)return false;
+  var N=["box'ta oturarak bacak uzatma","duvar destekli diz çekme","box üzerinde tek bacak diz çekme","bear crawl"];
+  poolList().forEach(function(e){if(N.indexOf((e.n||'').toLowerCase())>-1&&e.t==='Aktivasyon egzersizleri'){e.t='Mobilite';e.s='';e.m='';}});
+  db.poolMov1=1;return true;
+}
 function poolRen1(){
   if(db.poolRen1)return false;
   poolList().forEach(function(e){if(e.t==='Plyometrik / Power')e.t='Pliometrik / Power';});
@@ -3794,7 +3800,7 @@ function poolSelS(t,s){
 }
 function poolTChg(t){var w=document.getElementById('pl-sw');if(w)w.innerHTML=poolSelS(t,'');}
 function vPool(){
-  if(!STAFF){var _c1=poolSetup(),_c2=poolSeedAdd(),_c3=poolVidAdd(),_c4=poolAdd3(),_c5=poolAdd4(),_c6=poolRen1(),_c7=poolAdd5(),_c8=poolAdd6(),_c9=poolAdd7();if(_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9)save();}
+  if(!STAFF){var _c1=poolSetup(),_c2=poolSeedAdd(),_c3=poolVidAdd(),_c4=poolAdd3(),_c5=poolAdd4(),_c6=poolRen1(),_c7=poolAdd5(),_c8=poolAdd6(),_c9=poolAdd7(),_c10=poolMov1();if(_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10)save();}
   var all=poolList(),h='<h1>GYM</h1><p class="sub">Tüm hareketlerin burada durur. Günlere buradan atanır. Sporcu burayı görmez, yalnızca senin atadıklarını görür.</p>';
   poolTypes().forEach(function(T){
     var L=all.filter(function(e){return (e.t||'Türsüz')===T;}),open=poolOpen===T;
