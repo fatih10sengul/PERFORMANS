@@ -37,7 +37,7 @@ function mnItems(){
     {t:'Testler',i:[['testup','Veri yükle','!'],['team','Testler','tests']]},
     {t:'GPS',i:[['gpsup','Veri yükle','!'],['rpt','Rapor','load'],['gpsday','GPS verileri','gps'],['load','ACWR','load'],['tgt','Hedefler','load']]},
     {t:'Antrenman ve takip',i:[['inbox','Gelen (anket ve ağrı)','survey'],['prog','Antrenman programı','prog'],['pool','GYM','prog'],['saha','Saha ölçüsü (SSG/MSG/LSG)','!'],['msg','Mesaj','x']]},
-    {t:'Sistem',i:[['staff','Antrenörler','!'],['invites','Davet kodları','!'],['gpsssg','SSG & MSG & LSG','gps']]},
+    {t:'Sistem',i:[['staff','Antrenörler','!'],['invites','Davet kodları','!'],['gpsssg','SSG & MSG & LSG','gps'],['plan','Antrenman Planı','!']]},
     {t:'Maç verileri',i:[['matches','Maçlar','matches']]}
   ];
 }

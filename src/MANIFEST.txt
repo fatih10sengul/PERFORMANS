@@ -110,4 +110,5 @@
 110-uygulama-olarak-yukleme-pwa.js
 111-sporcu-menusu-gorunumu-ikon-sporcu-karti.js
 112-sporcu-ekrani-tek-yazi-olcegi-baslik-28-.js
-113-html.html
+113-antrenman-plani-musabaka-donemi-sadece-a.js
+114-html.html
