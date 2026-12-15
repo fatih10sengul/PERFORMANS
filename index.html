@@ -1601,7 +1601,7 @@ function fixKal1(){
 }
 function fixKal2(){
   if(db.kalFix2)return false;
-  var D='2026-12-12',K=[['Samet',6,12,10],['Arda Yakup',6,14,8],['Ömer',8,13,10],['Yusuf Kaya',7,10,8],['Erbay',6,7,10],['Atilla',6,10,10],['Ahmet Yasir',10,16,14],['Yusuf Efe',8,16,10],['Ali Eren',17,30,18],['Naim',10,17,14]];
+  var D='2026-12-15',K=[['Samet',6,12,10],['Arda Yakup',6,14,8],['Ömer',8,13,10],['Yusuf Kaya',7,10,8],['Erbay',6,7,10],['Atilla',6,10,10],['Ahmet Yasir',10,16,14],['Yusuf Efe',8,16,10],['Ali Eren',17,30,18],['Naim',10,17,14]];
   function fnd(n){var w=nTok(n);return db.athletes.filter(function(a){var t=nTok(a.n);return w.every(function(x){return t.indexOf(x)>-1;});});}
   var ok=0,bad=[];
   K.forEach(function(x){var r=fnd(x[0]);if(r.length!==1){bad.push(x[0]+(r.length?' (birden fazla)':' (yok)'));return;}
@@ -1609,7 +1609,7 @@ function fixKal2(){
     var v={skG:x[1],skK:x[2],skU:x[3]};v.yas=a.bd?exactAge(a.bd):(a.y?age(a.y):17);
     db.records.push({id:uid(),a:a.id,d:D,v:v});ok++;});
   db.kalFix2={ok:ok,bad:bad};
-  setTimeout(function(){toast('Kaliper (12.12): '+ok+' sporcu daha eklendi'+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},22000);
+  setTimeout(function(){toast('Kaliper (15.12): '+ok+' sporcu eklendi'+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},22000);
   return true;
 }
 function fixAcc3(){
