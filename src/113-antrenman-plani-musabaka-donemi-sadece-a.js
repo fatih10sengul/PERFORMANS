@@ -15,8 +15,22 @@ function plnFmt(d){var p=d.split('-');return (+p[2])+' '+PLN_AY[+p[1]-1];}
 function plnLines(t,gym){
   if(!t)return '<span class="pl-na">—</span>';
   return String(t).split('\n').filter(function(l){return l.trim();}).map(function(l){
-    return '<span class="'+(/^(G[12] · |SABAH$|AKŞAM$)/.test(l)?'pl-hd':'pl-b')+'">'+esc(l).replace(/ · /g,'\u00a0· ').replace(/(Taktiksel( çalışma)?)/g,'<em class="pl-gr">$1</em>')+'</span>';
+    return '<span class="'+(/^(G[12] · |SABAH$|AKŞAM$|§ )/.test(l)?'pl-hd':'pl-b')+'">'+esc(l.replace(/^§ /,'')).replace(/ · /g,'\u00a0· ').replace(/(Taktiksel( çalışma)?)/g,'<em class="pl-gr">$1</em>')+'</span>';
   }).join('');
+}
+function plnProg(d,x){
+  if(x&&(x.o||plnLab(x)==='OFF'))return '';
+  var p=(typeof P==='function')?P()[wd(d)]:null;if(!p||!p.ex||!p.ex.length)return '';
+  var pool={};try{poolList().forEach(function(e){pool[(e.n||'').toLowerCase()]=e.t||'';});}catch(er){}
+  var order=(typeof POOLT!=='undefined'?POOLT:[]).concat(['Diğer']),G={};
+  p.ex.filter(function(e){return e.n&&(!e.g||e.g==='all'||POS.indexOf(e.g)>-1);}).forEach(function(e){
+    var t=pool[e.n.toLowerCase()]||'Diğer';if(order.indexOf(t)<0)t='Diğer';
+    var m=(e.sets?e.sets+(e.reps?' x '+e.reps:''):(e.reps||''));
+    (G[t]=G[t]||[]).push(e.n+(m?' · '+m:'')+((e.g&&e.g!=='all')?' ['+e.g+']':''));
+  });
+  var ks=order.filter(function(t){return G[t];}),o=[];
+  ks.forEach(function(t){if(ks.length>1)o.push('§ '+(t==='Aktivasyon egzersizleri'?'Aktivasyon':t));G[t].forEach(function(l){o.push(l);});});
+  return o.join('\n');
 }
 function plnGo(n){plnWk=dAdd(plnWk,7*n);plnEd=null;render();}
 function plnNow(){plnWk=wkStartOf(today());plnEd=null;render();}
@@ -41,7 +55,7 @@ function plnForm(){
    +'<label for="pe-c">MD kodu</label><select id="pe-c"><option value="">—</option>'+PLN_CODES.map(function(c){return '<option'+(c===(x.c||'').trim()?' selected':'')+'>'+c+'</option>';}).join('')+'</select>'
    +'<label for="pe-l">Üstteki kutuya yazılacak yazı (boşsa koda göre gelir)</label><input id="pe-l" list="pe-ll" maxlength="24" value="'+esc(x.l||'')+'"><datalist id="pe-ll">'+PLN_LBS.concat(['Kuvvet','Dayanıklılık']).map(function(c){return '<option value="'+c+'">';}).join('')+'</datalist>'
    +'<label for="pe-k">Kutunun rengi</label><select id="pe-k">'+[['','Otomatik'],['kv','Turuncu'],['hz','Mavi'],['of','Yeşil'],['md','Kırmızı'],['gr','Gri']].map(function(c){return '<option value="'+c[0]+'"'+((x.k||'')===c[0]?' selected':'')+'>'+c[1]+'</option>';}).join('')+'</select>'
-   +ta('pe-g','GYM (her satır ayrı)',x.g)+ta('pe-s','SAHA (her satır ayrı)',x.s)+ta('pe-f','FONK. ÇALIŞMA',x.f)
+   +ta('pe-g','GYM (her satır ayrı)'+(plnProg(d,x)?' · Antrenman programında bu güne egzersiz yazılı olduğu için tabloda onlar görünür':''),x.g)+ta('pe-s','SAHA (her satır ayrı)',x.s)+ta('pe-f','FONK. ÇALIŞMA',x.f)
    +'<label for="pe-o">Maç ise rakip adı (maç yoksa boş bırak)</label><input id="pe-o" value="'+esc(x.o||'')+'">'
    +'<label for="pe-h">Ev / Deplasman</label><select id="pe-h"><option value="E"'+(x.h!=='D'?' selected':'')+'>Ev</option><option value="D"'+(x.h==='D'?' selected':'')+'>Deplasman</option></select>'
    +'<div class="row" style="gap:8px;margin-top:12px"><button class="btn" onclick="plnSave()">Kaydet</button><button class="btn ghost" onclick="plnCancel()">Vazgeç</button><button class="btn danger" onclick="plnClear()">'+(pendingDel==='plan'+d?'Emin misin?':'Günü temizle')+'</button></div></div>';
@@ -63,8 +77,8 @@ function vPlan(){
     days.forEach(function(d,i){
       var x=D[d]||{};
       if(x.o){if(ri===0)h+='<div class="pl-m" style="grid-column:'+(i+2)+';grid-row:2/5" onclick="plnOpen(\''+d+'\')"><span>'+esc(x.o)+'</span></div>';return;}
-      var off=plnLab(x)==='OFF'&&!x[r[1]];
-      h+='<div class="pl-bx'+(ri===0?' gy':ri===2?' fk':'')+(off?' off':'')+'" style="grid-column:'+(i+2)+';grid-row:'+(ri+2)+'" onclick="plnOpen(\''+d+'\')">'+(off?(ri===1?'<span class="pl-na">OFF</span>':'<span class="pl-na">—</span>'):plnLines(x[r[1]]))+'</div>';
+      var tx=x[r[1]],pg=r[1]==='g'?plnProg(d,x):'';if(pg)tx=pg;var off=plnLab(x)==='OFF'&&!tx;
+      h+='<div class="pl-bx'+(ri===0?' gy':ri===2?' fk':'')+(off?' off':'')+'" style="grid-column:'+(i+2)+';grid-row:'+(ri+2)+'" onclick="plnOpen(\''+d+'\')">'+(off?(ri===1?'<span class="pl-na">OFF</span>':'<span class="pl-na">—</span>'):plnLines(tx))+'</div>';
     });
   });
   h+='</div>';
