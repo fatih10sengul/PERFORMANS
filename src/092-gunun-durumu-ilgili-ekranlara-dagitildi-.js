@@ -97,9 +97,12 @@ function polParse(rows,phase){
   if(c.ph>=0&&phase){body=body.filter(function(r){return String(r[c.ph]||'').trim()===phase;});}
   else if(c.ph>=0){var w=body.filter(function(r){return /bütün|whole|entire|tüm/i.test(String(r[c.ph]||''));});if(w.length)body=w;}
   function nu(r,i){if(i<0)return 0;var v=r[i];if(typeof v==='number')return v;var n=pNum(v);return n==null?0:n;}
+  var hz=[];h.forEach(function(x,i){if(/^HR alanında saat/.test(x))hz.push(i);});
   return body.map(function(r){
     var m=polMin(r[c.du]);
-    return {n:String(r[c.nm]).trim(),d:polSerial(r[c.st]),min:m,td:nu(r,c.td),hsr:nu(r,c.z4)+nu(r,c.z5),spr:nu(r,c.z5),pl:nu(r,c.pl),
+    var mt=!!(hz.length&&c.ph>=0&&/devre|yarı|half/i.test(String(r[c.ph]||'')));
+    if(mt&&m>0){var ht=hz.reduce(function(s3,i){return s3+polMin(r[i]);},0);if(ht<m*0.95)m=ht;}
+    return {n:String(r[c.nm]).trim(),d:polSerial(r[c.st]),min:m,mt:mt,td:nu(r,c.td),hsr:nu(r,c.z4)+nu(r,c.z5),spr:nu(r,c.z5),pl:nu(r,c.pl),
       acc:ac.reduce(function(s2,i){return s2+nu(r,i);},0),dec:dc.reduce(function(s2,i){return s2+nu(r,i);},0),vm:nu(r,c.vm),hr:nu(r,c.hr),rs:nu(r,c.at),hrv:nu(r,c.hrv)};
   }).filter(function(x){return x.d;});
 }
@@ -107,14 +110,15 @@ function polMerge(all){
   var g={},ord=[];
   all.forEach(function(x){
     var k=x.n.toLocaleUpperCase('tr')+'|'+x.d,o=g[k];
-    if(!o){o=g[k]={n:x.n,d:x.d,min:0,td:0,hsr:0,spr:0,pl:0,acc:0,dec:0,rs:0,vm:0,hrN:0,hrvN:0,wm:0,ses:0};ord.push(k);}
+    if(!o){o=g[k]={n:x.n,d:x.d,min:0,td:0,hsr:0,spr:0,pl:0,acc:0,dec:0,rs:0,vm:0,hrN:0,hrvN:0,wm:0,ses:0,mt:false};ord.push(k);}
+    if(x.mt)o.mt=true;
     o.min+=x.min;o.td+=x.td;o.hsr+=x.hsr;o.spr+=x.spr;o.pl+=x.pl;o.acc+=x.acc;o.dec+=x.dec;o.rs+=x.rs;if(x.vm>o.vm)o.vm=x.vm;
     o.hrN+=x.hr*x.min;o.hrvN+=x.hrv*x.min;o.wm+=x.min;o.ses++;
   });
   var hd=['Oyuncu adı','Tarih','Total Distance','HSR','Sprint','Player load','ACC','DEC','HRV (rMSSD)','Avg HR','Max Speed','Süre (dakika)','Sprint sayısı'];
   var rows=[hd].concat(ord.map(function(k){var o=g[k];
     return [o.n,o.d,String(Math.round(o.td)),String(Math.round(o.hsr)),String(Math.round(o.spr)),String(Math.round(o.pl)),String(o.acc),String(o.dec),
-      String(o.wm?Math.round(o.hrvN/o.wm*10)/10:''),String(o.wm?Math.round(o.hrN/o.wm):''),String(Math.round(o.vm*100)/100),String(Math.round(o.min*100)/100),String(o.rs)];}));
+      String(o.wm?Math.round(o.hrvN/o.wm*10)/10:''),String(o.wm?Math.round(o.hrN/o.wm):''),String(Math.round(o.vm*100)/100),String(o.mt?Math.min(90,Math.ceil(o.min-0.0001)):Math.round(o.min*100)/100),String(o.rs)];}));
   return rows;
 }
 async function guRead(inp){
