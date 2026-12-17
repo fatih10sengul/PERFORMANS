@@ -6043,7 +6043,7 @@ function vMcmp(){
   if(ds.length<2)return h+'<div class="empty"><p>Karşılaştırmak için en az iki maçın GPS verisi gerekir.</p></div>';
   if(!mcB||ds.indexOf(mcB)<0)mcB=ds[0];if(!mcA||ds.indexOf(mcA)<0)mcA=ds[1];
   h+='<p class="sub">30 dk ve üstü oynayanlar 90 dk değerine çevrilir. 30 dk altı karşılaştırmaya girmez.</p>';
-  h+='<div class="row" style="margin-bottom:10px"><button class="btn small'+(mcMode==='two'?'':' ghost')+'" onclick="mcSet(\'M\',\'two\')">İki maç</button><button class="btn small'+(mcMode==='pl'?'':' ghost')+'" onclick="mcSet(\'M\',\'pl\')">Sporcu</button></div>';
+  h+='<div class="row" style="margin-bottom:10px"><button class="btn small'+(mcMode==='two'?'':' ghost')+'" onclick="mcSet(\'M\',\'two\')">İki maç</button><button class="btn small'+(mcMode==='pl'?'':' ghost')+'" onclick="mcSet(\'M\',\'pl\')">Sporcu</button><button class="btn small ghost" onclick="mcPdf()" style="margin-left:auto">PDF indir</button></div>';
   if(mcMode==='pl'){
     var al=db.athletes.slice().sort(function(x,y){return x.n.localeCompare(y.n,'tr');});
     if(!mcAth||!al.some(function(a){return a.id===mcAth;}))mcAth=al.length?al[0].id:null;
@@ -6074,6 +6074,30 @@ function vMcmp(){
   if(no.length)h+='<p class="dim" style="margin:8px 0 0"><b>Karşılaştırılamayanlar:</b> '+esc(no.join(', '))+'</p>';
   return h;
 }
+
+function mcRep(){
+  var ds=mcDates(),th=function(f){return '<thead><tr><th style="text-align:left">'+f+'</th>'+MCK.map(function(k){return '<th>'+k[1]+'</th>';}).join('')+'</tr></thead>';};
+  var h=RS+'<div class="r">',cell=function(b,a){return '<td style="text-align:right"><b>'+mcN(b)+'</b><div style="font-size:10px;color:#667">'+(a==null?'':mcN(a)+' '+mcD(a,b))+'</div></td>';};
+  if(mcMode==='pl'){
+    var at=db.athletes.find(function(x){return x.id===mcAth;});if(!at)return null;
+    h+='<h1>'+esc(at.n)+'</h1><div class="m">Maç maç GPS · 90 dk değerleri · Rapor tarihi '+trDate(today())+'</div><h2>Son maçlar</h2><table>'+th('Maç').replace('<th>Total','<th>Dk</th><th>Total')+'<tbody>';
+    var prev=null,rows='';
+    ds.slice(0,10).slice().reverse().forEach(function(d){var g=mcRec(at.id,d);if(!g)return;var ok=mcOk(g);
+      rows='<tr><td>'+esc(mcLab(d))+'</td><td style="text-align:right">'+(hasMin(g)?g.min:'-')+'</td>'+MCK.map(function(k){return ok?cell(mcV(g,k[0]),prev?prev[k[0]]:null):'<td style="text-align:right">-</td>';}).join('')+'</tr>'+rows;
+      if(ok){prev={};MCK.forEach(function(k){prev[k[0]]=mcV(g,k[0]);});}});
+    return h+rows+'</tbody></table><div class="ft">Büyük sayı o maçın 90 dk değeri, altındaki küçük sayı bir önceki karşılaştırılabilir maçtır. 30 dk altı oynanan maçlar hesaba girmez.</div></div>';
+  }
+  var rows2=[],no=[],sa={},sb={},n=0;MCK.forEach(function(k){sa[k[0]]=0;sb[k[0]]=0;});
+  db.athletes.slice().sort(function(x,y){return x.n.localeCompare(y.n,'tr');}).forEach(function(a){
+    var ga=mcRec(a.id,mcA),gb=mcRec(a.id,mcB);if(!ga&&!gb)return;
+    if(mcOk(ga)&&mcOk(gb)){rows2.push('<tr><td>'+esc(a.n)+'</td>'+MCK.map(function(k){return cell(mcV(gb,k[0]),mcV(ga,k[0]));}).join('')+'</tr>');n++;MCK.forEach(function(k){sa[k[0]]+=mcV(ga,k[0])||0;sb[k[0]]+=mcV(gb,k[0])||0;});}
+    else no.push(a.n);
+  });
+  h+='<h1>Maç karşılaştırma</h1><div class="m">Önceki: '+esc(mcLab(mcA))+' · Son: '+esc(mcLab(mcB))+' · Rapor tarihi '+trDate(today())+'</div><h2>Sporcular (90 dk değeri)</h2><table>'+th('Sporcu')+'<tbody>'+rows2.join('')+
+    (n?'<tr style="border-top:2px solid #12212B"><td><b>Takım ort. ('+n+')</b></td>'+MCK.map(function(k){return cell(sb[k[0]]/n,sa[k[0]]/n);}).join('')+'</tr>':'')+'</tbody></table>';
+  return h+'<div class="ft">Büyük sayı son maç, altındaki küçük sayı önceki maçtır. 30 dk ve üstü oynayanlar 90 dk değerine çevrilmiştir.'+(no.length?' Karşılaştırılamayanlar: '+esc(no.join(', '))+'.':'')+'</div></div>';
+}
+function mcPdf(){var h=mcRep();if(!h)return;var nm=mcMode==='pl'?((db.athletes.find(function(x){return x.id===mcAth;})||{n:'sporcu'}).n.replace(/\s+/g,'-')+'-mac-gecmisi.pdf'):('Mac-Karsilastirma-'+mcA.slice(8)+'.'+mcA.slice(5,7)+'-'+mcB.slice(8)+'.'+mcB.slice(5,7)+'.pdf');makePdf(h,nm);}
 var _rdMc=render;
 render=function(){
   if(ROLE==='coach'&&view==='mcmp'&&(!STAFF||STP.matches)){var _ap=document.getElementById('app');_ap.classList.add('wide');_ap.classList.remove('me');_ap.innerHTML=vMcmp();if(typeof setNav==='function')setNav();return;}
