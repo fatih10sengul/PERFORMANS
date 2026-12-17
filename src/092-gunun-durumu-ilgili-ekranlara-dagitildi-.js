@@ -1,5 +1,5 @@
 // ---- Günün durumu: ilgili ekranlara dağıtıldı (sadece ana antrenör)
-function rkLi(t,arr,empty){return '<p style="margin:12px 0 4px"><b>'+t+'</b></p>'+(arr.length?'<div class="dim" style="line-height:1.7">'+arr.join('<br>')+'</div>':'<p class="dim" style="margin:0">'+empty+'</p>');}
+function rkLi(t,arr,empty){return '<p style="margin:12px 0 4px"><b>'+t+'</b></p>'+(arr.length?'<div class="dim" style="line-height:1.7">'+arr.join('<br>')+'</div>':(empty?'<p class="dim" style="margin:0">'+empty+'</p>':''));}
 function riskBlock(){ // Sporcu listesi
   if(STAFF||ROLE!=='coach')return '';
   var act=db.athletes.filter(function(a){return !a.arch;});if(!act.length)return '';
@@ -26,7 +26,7 @@ function noTestBlock(){ // Testler
   var act=db.athletes.filter(function(a){return !a.arch;});if(!act.length)return '';
   var td=today(),last={};db.records.forEach(function(r){if(!last[r.a]||r.d>last[r.a])last[r.a]=r.d;});
   var old=act.filter(function(a){return !last[a.id]||dnum(td)-dnum(last[a.id])>35;}).map(function(a){return esc(a.n)+(last[a.id]?' <span class="dim">(son: '+trDate(last[a.id])+')</span>':' <span class="dim">(hiç yok)</span>');});
-  return '<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 4px">Testi girilmeyenler</h2>'+rkLi('Son 35 günde testi olmayan ('+old.length+')',old,'Herkesin yakın tarihli testi var.')+'</div>';
+  return '<div class="grp" style="margin-top:14px"><h2 style="margin:0 0 4px">Testi girilmeyenler</h2>'+rkLi('Son 35 günde testi olmayan ('+old.length+')',old,'')+'</div>';
 }
 // (Sporcular ekranındaki 'Müdahale ve izle' bloğu kaldırıldı; ana ekranda var)
 var _vtRk=vTeam;vTeam=function(){return _vtRk()+noTestBlock();};
