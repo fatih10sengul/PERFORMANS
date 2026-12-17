@@ -38,7 +38,7 @@ function mnItems(){
     {t:'GPS',i:[['gpsup','Veri yükle','!'],['rpt','Rapor','load'],['gpsday','GPS verileri','gps'],['load','ACWR','load'],['tgt','Hedefler','load']]},
     {t:'Antrenman ve takip',i:[['inbox','Gelen (anket ve ağrı)','survey'],['prog','Antrenman programı','prog'],['pool','GYM','prog'],['saha','Saha ölçüsü (SSG/MSG/LSG)','!'],['msg','Mesaj','x']]},
     {t:'Sistem',i:[['staff','Antrenörler','!'],['invites','Davet kodları','!'],['gpsssg','SSG & MSG & LSG','gps'],['plan','Antrenman Planı','plan']]},
-    {t:'Maç verileri',i:[['matches','Maçlar','matches']]}
+    {t:'Maç verileri',i:[['matches','Maçlar','matches'],['mcmp','Karşılaştırma','matches']]}
   ];
 }
 function mnLeaf(g){var o=[];g.i.forEach(function(x){if(x[3]){x[3].forEach(function(y){if(mnCan(y[2]))o.push(y);});}else if(mnCan(x[2]))o.push(x);});return o;}
