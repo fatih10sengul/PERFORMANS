@@ -190,5 +190,11 @@ render=function(){
   return _rdMc.apply(this,arguments);
 };
 
+/* Ana sayfa başlığı: harfleri sırayla gezen küçük ışık */
+function heroT(){return 'Fethiyespor'.split('').map(function(c,i){return '<i class="hl" style="--i:'+i+'">'+c+'</i>';}).join('');}
+(function(){var st=document.createElement('style');st.textContent='.hero h1 .hl{font-style:normal;display:inline-block;animation:hlit 5.2s linear infinite;animation-delay:calc(var(--i)*.2s)}'
++'@keyframes hlit{0%{color:inherit;text-shadow:none}5%{color:var(--accent);text-shadow:0 0 12px var(--accent),0 0 3px var(--accent)}14%{color:inherit;text-shadow:none}100%{color:inherit;text-shadow:none}}'
++'@media(prefers-reduced-motion:reduce){.hero h1 .hl{animation:none}}';document.head.appendChild(st);})();
+
 boot();
 
