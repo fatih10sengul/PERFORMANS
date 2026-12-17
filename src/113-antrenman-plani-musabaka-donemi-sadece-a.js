@@ -37,7 +37,7 @@ function plnGo(n){plnWk=dAdd(plnWk,7*n);plnEd=null;render();}
 function plnNow(){plnWk=wkStartOf(today());plnEd=null;render();}
 function plnTS(e){var t=e.changedTouches[0];plnX=t.clientX;plnY=t.clientY;}
 function plnTE(e){var t=e.changedTouches[0],dx=t.clientX-plnX,dy=t.clientY-plnY;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*2)plnGo(dx<0?1:-1);}
-function plnOpen(d){plnEd=d;render();var f=document.getElementById('pl-ed');if(f&&f.scrollIntoView)f.scrollIntoView({block:'center'});}
+function plnOpen(d){if(STAFF)return;plnEd=d;render();var f=document.getElementById('pl-ed');if(f&&f.scrollIntoView)f.scrollIntoView({block:'center'});}
 function plnCancel(){plnEd=null;render();}
 function plnSave(){
   var D=plnDays(),d=plnEd,x={};
@@ -66,7 +66,7 @@ function vPlan(){
   if(!plnWk)plnWk=wkStartOf(today());
   var D=plnDays(),days=[];for(var i=0;i<7;i++)days.push(dAdd(plnWk,i));
   var end=days[6],cur=wkStartOf(today())===plnWk;
-  var h='<h1>Antrenman Planı</h1><p class="sub">Müsabaka dönemi. Sadece sen görürsün. Bir güne dokununca düzenlersin; sola kaydırınca sonraki hafta açılır.</p>';
+  var h='<h1>Antrenman Planı</h1><p class="sub">Müsabaka dönemi. '+(STAFF?'Sadece görüntüleme. Sola kaydırınca sonraki hafta açılır.':'Sadece sen görürsün. Bir güne dokununca düzenlersin; sola kaydırınca sonraki hafta açılır.')+'</p>';
   h+='<div class="pl-wk"><button class="pl-nb" aria-label="Önceki hafta" onclick="plnGo(-1)">‹</button><div class="pl-wt"><b>'+plnFmt(plnWk)+' – '+plnFmt(end)+'</b>'+(cur?'<span>Bu hafta</span>':'<span><button class="pl-bk" onclick="plnNow()">Bu haftaya dön</button></span>')+'</div><button class="pl-nb" aria-label="Sonraki hafta" onclick="plnGo(1)">›</button></div>';
   h+='<div class="pl-g" ontouchstart="plnTS(event)" ontouchend="plnTE(event)"><div class="pl-c0"></div>';
   days.forEach(function(d,i){
@@ -107,7 +107,7 @@ function vPlan(){
 document.head.appendChild(st);})();
 var _rdPlan=render;
 render=function(){
-  if(ROLE==='coach'&&!STAFF&&view==='plan'){var _ap=document.getElementById('app');_ap.classList.add('wide');_ap.classList.remove('me');_ap.innerHTML=vPlan();if(typeof setNav==='function')setNav();return;}
+  if(ROLE==='coach'&&view==='plan'&&(!STAFF||STP.plan)){var _ap=document.getElementById('app');_ap.classList.add('wide');_ap.classList.remove('me');_ap.innerHTML=vPlan();if(typeof setNav==='function')setNav();return;}
   return _rdPlan.apply(this,arguments);
 };
 

@@ -1,5 +1,5 @@
 // ---- Hoca hesapları (salt okunur) ve yönetim ekranı
-var STCAT=[['tests','Testler'],['gps','GPS'],['load','Yük ve risk (ACWR)'],['survey','Anket ve wellness'],['inj','Sakatlık'],['matches','Maç verileri'],['prog','Antrenman programı']];
+var STCAT=[['tests','Testler'],['gps','GPS'],['load','Yük ve risk (ACWR)'],['survey','Anket ve wellness'],['inj','Sakatlık'],['matches','Maç verileri'],['prog','Antrenman programı'],['plan','Antrenman planı']];
 var STL=null,STLOAD=false,STERR=null;
 (function(){
   var st=document.createElement('style');
@@ -17,7 +17,7 @@ chrome=function(){
   Object.keys(h).forEach(function(k){var b=document.getElementById('n-'+k);if(b)b.style.display=(STAFF&&!STP[h[k]])?'none':'';});
   var bs=document.getElementById('n-staff');if(bs)bs.style.display=STAFF?'none':'';
 };
-var VPERM={load:'load',gps:'gps',prog:'prog',inbox:'survey',team:'tests',matches:'matches',hiit:'prog',saha:'x',pool:'prog',rep:'load',flow:'load',rpt:'load',tgt:'load',msg:'x',invites:'x',entry:'x',prev:'x',staff:'x'};
+var VPERM={load:'load',gps:'gps',prog:'prog',inbox:'survey',team:'tests',matches:'matches',hiit:'prog',saha:'x',pool:'prog',rep:'load',flow:'load',rpt:'load',tgt:'load',msg:'x',invites:'x',entry:'x',prev:'x',staff:'x',plan:'plan'};
 function stRpc(id,perms,on){return SBC.rpc('set_staff',{target:id,p:perms,enable:on});}
 async function loadStaff(){
   STLOAD=true;
