@@ -4890,7 +4890,7 @@ function noTestBlock(){ // Testler
 var _vtRk=vTeam;vTeam=function(){return _vtRk()+noTestBlock();};
 
 function vHome(){
-  var h='<div class="hero"><h1>'+heroT()+'</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>';
+  var h='<div class="hero"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>';
   var cs=[],act=db.athletes.filter(function(a){return !a.arch;});
   if(mnCan('survey')){
     var td=today(),seen={};SV().forEach(function(x){if(x.d===td)seen[x.a]=1;});
@@ -5093,7 +5093,7 @@ vMe=function(){
   if(meSec==='home'){
     var sub={prog:'Bugünkü egzersizler',survey:'Anketini doldur',tests:'Son test sonuçların',gps:'Son 7 gün özeti',matches:'Maç istatistiklerin'};
     var lab={prog:'Programım',survey:'Günlük anket',tests:'Testlerim',gps:'GPS özetim',matches:'Maçlarım'};
-    return '<div class="hero" style="margin-bottom:16px"><h1>'+heroT()+'</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>'+top+motCard();
+    return '<div class="hero" style="margin-bottom:16px"><h1>Fethiyespor</h1><p class="sub" style="margin:0">'+trDate(today())+'</p></div>'+top+motCard();
   }
   var a=ath(ME);
   var body=(secs[meSec]||'<div class="empty"><p>Bu bölüm için henüz veri yok.</p></div>').replace(/(<div class="tw"[^>]*>\s*)?<table[\s\S]*?<\/table>/g,function(m,pre){return pre?m:'<div class="tw">'+m+'</div>';});
@@ -6103,12 +6103,6 @@ render=function(){
   if(ROLE==='coach'&&view==='mcmp'&&(!STAFF||STP.matches)){var _ap=document.getElementById('app');_ap.classList.add('wide');_ap.classList.remove('me');_ap.innerHTML=vMcmp();if(typeof setNav==='function')setNav();return;}
   return _rdMc.apply(this,arguments);
 };
-
-/* Ana sayfa başlığı: harfleri sırayla gezen küçük ışık */
-function heroT(){return 'Fethiyespor'.split('').map(function(c,i){return '<i class="hl" style="--i:'+i+'">'+c+'</i>';}).join('');}
-(function(){var st=document.createElement('style');st.textContent='.hero h1 .hl{font-style:normal;display:inline-block;animation:hlit 5.2s linear infinite;animation-delay:calc(var(--i)*.2s)}'
-+'@keyframes hlit{0%{color:inherit;text-shadow:none}5%{color:var(--accent);text-shadow:0 0 12px var(--accent),0 0 3px var(--accent)}14%{color:inherit;text-shadow:none}100%{color:inherit;text-shadow:none}}'
-+'@media(prefers-reduced-motion:reduce){.hero h1 .hl{animation:none}}';document.head.appendChild(st);})();
 
 boot();
 
