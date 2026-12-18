@@ -40,6 +40,7 @@ function applyRows(T){
   db.done=mapDone(T.exercise_done);
   db.perm=mapPerm(T.permissions);
   (T.settings||[]).forEach(function(r){db[r.key]=r.value;});
+  trimpUnpack();
   db.v=6;
 }
 async function loadAll(){
@@ -61,7 +62,7 @@ async function softRefresh(){
     var before=sig();
     if(T.surveys)db.surveys=T.surveys.map(mapSurvey);
     if(T.exercise_done)db.done=mapDone(T.exercise_done);
-    if(T.gps_sessions)db.gps=T.gps_sessions.map(mapGps).filter(gpsAcik);
+    if(T.gps_sessions){db.gps=T.gps_sessions.map(mapGps).filter(gpsAcik);trimpUnpack();}
     if(T.test_records)db.records=T.test_records.map(mapRec);
     if(T.program_days&&T.program_exercises)db.prog=mapProg(T.program_days,T.program_exercises);
     if(T.permissions)db.perm=mapPerm(T.permissions);

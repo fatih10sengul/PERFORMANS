@@ -1,5 +1,8 @@
 // ---- Koleksiyon tanımları: tarayıcıdaki db nesnesi <-> Supabase tabloları
-var GK=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min','trimp'];
+var GK=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min'];
+/* TRIMP veritabanında sütun olmadığı için ayrı anahtarda (db.trimpD) saklanır: 'sporcu|tarih' -> değer */
+function trimpPack(){db.trimpD=db.trimpD||{};(db.gps||[]).forEach(function(g){if(g.trimp!=null)db.trimpD[g.a+'|'+g.d]=g.trimp;});}
+function trimpUnpack(){var m=db.trimpD;if(!m)return;(db.gps||[]).forEach(function(g){var v=m[g.a+'|'+g.d];if(g.trimp==null&&v!=null)g.trimp=v;});}
 var SETK=['targets','wkTargets','wkType','refNorm','minTh','refPos','tgAdj'];
 var PK=['prog','survey','tests','gps','load','inj'];
 function nn(v){return v==null||v===''?null:v;}
@@ -19,7 +22,7 @@ var COLS=[
     list:function(){return db.records.map(function(r){return {id:r.id,row:{id:r.id,athlete_id:r.a,d:r.d,v:r.v}}});},
     del:function(q,id){return q.eq('id',id);}},
   {name:'gps',table:'gps_sessions',conflict:'id',
-    list:function(){return db.gps.map(function(g){var o={id:g.id,athlete_id:g.a,d:g.d};GK.forEach(function(k){o[k]=g[k]==null?null:g[k]});return {id:g.id,row:o};});},
+    list:function(){trimpPack();return db.gps.map(function(g){var o={id:g.id,athlete_id:g.a,d:g.d};GK.forEach(function(k){o[k]=g[k]==null?null:g[k]});return {id:g.id,row:o};});},
     del:function(q,id){return q.eq('id',id);}},
   {name:'surveys',table:'surveys',conflict:'id',
     list:function(){return SV().map(function(s){return {id:s.id,row:{id:s.id,athlete_id:s.a,d:s.d,rpe:nn(s.rpe),dur:nn(s.dur),sleep:nn(s.sleep),fat:nn(s.fat),sore:nn(s.sore),pain:s.pain||[],seen:!!s.seen}}});},
