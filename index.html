@@ -6174,7 +6174,7 @@ function trWeekly(){
   return h+'</tbody></table></div><p class="dim" style="margin:8px 0 0">Yüzde, bir önceki haftaya göredir. Bu hafta henüz bitmediyse düşük görünebilir.</p>';
 }
 var _vlTr=vLoad;
-vLoad=function(){var h=_vlTr();if(loadMode==='acwr'&&loadKey==='trimp')h+=trWeekly();return h;};
+vLoad=function(){var h=_vlTr();if(trOK()&&loadMode==='acwr'&&loadKey==='trimp')h+=trWeekly();return h;};
 
 /* TRIMP günlük tablo (Yük ve risk, ölçü TRIMP): seçili hafta, perşembeden çarşambaya, MD kodlarıyla */
 var trOff=0;
@@ -6196,7 +6196,14 @@ function trDaily(){
   return h+'</tbody></table></div><p class="dim" style="margin:8px 0 0">Üstte MD kodu, altında tarih. Takım ortalaması sadece o gün verisi olan sporcuların ortalamasıdır. Toplam, haftanın günlerinin toplamıdır.</p>';
 }
 var _vlTr2=vLoad;
-vLoad=function(){var h=_vlTr2();if(loadMode==='acwr'&&loadKey==='trimp')h+=trDaily();return h;};
+vLoad=function(){var h=_vlTr2();if(trOK()&&loadMode==='acwr'&&loadKey==='trimp')h+=trDaily();return h;};
+
+/* TRIMP sadece antrenörde (hoca ve sporcu ekranlarında gizli) */
+var LKT=LK.trimp,GLT=GL.trimp;
+function trOK(){return ROLE==='coach'&&!STAFF;}
+function trGate(){if(trOK()){LK.trimp=LKT;GL.trimp=GLT;}else{delete LK.trimp;delete GL.trimp;if(loadKey==='trimp')loadKey='td';if(gpsKey==='trimp')gpsKey='td';}}
+var _rdTrG=render;
+render=function(){trGate();return _rdTrG.apply(this,arguments);};
 
 boot();
 
