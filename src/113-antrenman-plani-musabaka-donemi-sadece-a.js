@@ -190,5 +190,22 @@ render=function(){
   return _rdMc.apply(this,arguments);
 };
 
+/* Tek seferlik: 9 ve 16 Aralık maçlarının TRIMP değerleri (Polar nabız bölgelerinden, Edwards) */
+function fixTrim1(){
+  if(db.trimFix1)return false;
+  var T={"2026-12-16": {"NAİM DURSUN ALTUN": 166.3, "BATU BAYRAM DAŞDEMİR": 362.9, "SAMET DÖNMEZER": 337.2, "ATİLLA ERDEN": 342.6, "DENİZ EMRE EREN": 229.6, "YUSUF KAYA": 389.4, "MELİH KURT": 282.2, "İSMAİL MANAV": 181.6, "KADİR YAĞIZHAN": 367.2, "ARDA YAKUP YILMAZ": 432.2, "YUSUF İÇCAN": 432.2, "AHMET AKKAŞ": 57.8, "CELAL AKKOYUN": 137.6, "ÖMER FARUK KADİMLİ": 68.9, "YUSUF EFE ÇAĞLAR": 121.1}, "2026-12-09": {"NAİM DURSUN ALTUN": 192.8, "SAMET DÖNMEZER": 363.5, "ATİLLA ERDEN": 403.4, "ÖMER FARUK KADİMLİ": 448.5, "YUSUF KAYA": 404.0, "İSMAİL MANAV": 361.0, "KADİR YAĞIZHAN": 415.8, "ARDA YAKUP YILMAZ": 331.2, "YUSUF EFE ÇAĞLAR": 411.0, "YUSUF İÇCAN": 394.4, "BATU BAYRAM DAŞDEMİR": 73.3, "DENİZ EMRE EREN": 121.5, "MELİH KURT": 128.5, "AHMET YASİR": 24.8}},ok=0,sk=0,bad=[];
+  Object.keys(T).forEach(function(d){Object.keys(T[d]).forEach(function(n){
+    var m=guMatch(n);if(m.t!=='ok'){if(bad.indexOf(n)<0)bad.push(n);return;}
+    var g=(db.gps||[]).filter(function(x){return x.a===m.a.id&&x.d===d;})[0];
+    if(!g){sk++;return;}
+    if(g.trimp==null)g.trimp=T[d][n];
+    var mt=db.gpsMt&&db.gpsMt[g.a+'|'+d];if(mt&&mt.trimp==null)mt.trimp=T[d][n];
+    ok++;});});
+  db.trimFix1={ok:ok,sk:sk,bad:bad};
+  setTimeout(function(){toast('TRIMP: '+ok+' kayıt eklendi'+(sk?'; GPS kaydı olmayan: '+sk:'')+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},23000);
+  return true;
+}
+SETK.push('trimFix1');
+
 boot();
 
