@@ -1,5 +1,5 @@
 // ---- GPS sekmesi grafikleri
-var cycOff=0;var gpsKey='td',GL={td:'Total Distance (m)',hsr:'HSR (m)',spr:'Sprint (m)',pl:'Player load',acc:'ACC (count)',dec:'DEC (count)',rs:'Sprint sayısı',hrv:'HRV (ms)',hr:'Avg HR'};
+var cycOff=0;var gpsKey='td',GL={td:'Total Distance (m)',hsr:'HSR (m)',spr:'Sprint (m)',pl:'Player load',acc:'ACC (count)',dec:'DEC (count)',rs:'Sprint sayısı',hrv:'HRV (ms)',hr:'Avg HR',trimp:'TRIMP (nabız, Edwards)'};
 var _vg=vGps;
 vGps=function(){
   var h=_vg();if(!db.gps.length)return h;

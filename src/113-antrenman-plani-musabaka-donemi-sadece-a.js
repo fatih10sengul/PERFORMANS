@@ -238,5 +238,23 @@ function fixTrim3(){
 }
 SETK.push('trimFix3');
 
+/* TRIMP haftalık özet (Yük ve risk ekranında, ölçü TRIMP seçilince): perşembeden çarşambaya haftalık toplam */
+function trWeekly(){
+  var w0=wkStartOf(today()),ws=[];for(var i=5;i>=0;i--)ws.push(dAdd(w0,-7*i));
+  var A=act().slice().sort(function(x,y){return x.n.localeCompare(y.n,'tr');});
+  var val=function(a,w){var e=dAdd(w,6),s=0,n=0;db.gps.forEach(function(g){if(g.a===a.id&&g.d>=w&&g.d<=e&&g.trimp!=null){s+=g.trimp;n++;}});return n?s:null;};
+  var rows=A.map(function(a){return {a:a,v:ws.map(function(w){return val(a,w);})};}).filter(function(r){return r.v.some(function(x){return x!=null;});});
+  if(!rows.length)return '';
+  var avg=ws.map(function(w,i){var v=rows.map(function(r){return r.v[i];}).filter(function(x){return x!=null;});return v.length?v.reduce(function(p,q){return p+q;},0)/v.length:null;});
+  var lb=function(w,i){return '<th>'+w.slice(8)+'.'+w.slice(5,7)+(i===ws.length-1?'<div style="font-weight:400;font-size:10px">bu hafta</div>':'')+'</th>';};
+  var cell=function(v,p,i){return '<td>'+(v==null?'-':'<b>'+Math.round(v)+'</b>'+(i===ws.length-1&&p!=null?'<div style="font-size:11px">'+mcD(p,v)+'</div>':''))+'</td>';};
+  var h='<h3 class="ct" style="margin-top:22px">TRIMP haftalık toplam</h3><p class="dim" style="margin:0 0 8px">Perşembeden çarşambaya. Sütun başlığı haftanın ilk günüdür.</p><div class="tw"><table class="tb" style="min-width:420px"><thead><tr><th style="text-align:left">Sporcu</th>'+ws.map(lb).join('')+'</tr></thead><tbody>';
+  h+='<tr style="border-bottom:2px solid var(--line)"><td style="text-align:left;font-weight:700">Takım ort.</td>'+avg.map(function(v,i){return cell(v,avg[i-1],i);}).join('')+'</tr>';
+  rows.forEach(function(r){h+='<tr><td style="text-align:left">'+esc(r.a.n)+'</td>'+r.v.map(function(v,i){return cell(v,r.v[i-1],i);}).join('')+'</tr>';});
+  return h+'</tbody></table></div><p class="dim" style="margin:8px 0 0">Yüzde, bir önceki haftaya göredir. Bu hafta henüz bitmediyse düşük görünebilir.</p>';
+}
+var _vlTr=vLoad;
+vLoad=function(){var h=_vlTr();if(loadMode==='acwr'&&loadKey==='trimp')h+=trWeekly();return h;};
+
 boot();
 
