@@ -6176,6 +6176,28 @@ function trWeekly(){
 var _vlTr=vLoad;
 vLoad=function(){var h=_vlTr();if(loadMode==='acwr'&&loadKey==='trimp')h+=trWeekly();return h;};
 
+/* TRIMP günlük tablo (Yük ve risk, ölçü TRIMP): seçili hafta, perşembeden çarşambaya, MD kodlarıyla */
+var trOff=0;
+function trDaily(){
+  var w=dAdd(wkStartOf(today()),7*trOff),days=[0,1,2,3,4,5,6].map(function(i){return dAdd(w,i);});
+  var A=act().slice().sort(function(x,y){return x.n.localeCompare(y.n,'tr');});
+  var val=function(a,d){var s=0,n=0;db.gps.forEach(function(g){if(g.a===a.id&&g.d===d&&g.trimp!=null){s+=g.trimp;n++;}});return n?s:null;};
+  var rows=A.map(function(a){var v=days.map(function(d){return val(a,d);});var t=v.reduce(function(p,q){return p+(q||0);},0);return {a:a,v:v,t:v.some(function(x){return x!=null;})?t:null};}).filter(function(r){return r.t!=null;});
+  var nav='<div class="gwk" style="margin-bottom:8px"><button class="gwb" aria-label="Önceki hafta" onclick="trOff--;render()">‹</button><div class="gch"><b>'+(trOff===0?'Bu hafta':(trOff===-1?'Önceki hafta':Math.abs(trOff)+' hafta önce'))+'</b><span>'+trDate(w)+' - '+trDate(dAdd(w,6))+' (Per-Çar)</span></div><button class="gwb" aria-label="Sonraki hafta" '+(trOff>=0?'disabled':'onclick="trOff++;render()"')+'>›</button></div>';
+  var h='<h3 class="ct" style="margin-top:22px">TRIMP günlük</h3>'+nav;
+  if(!rows.length)return h+'<p class="dim" style="margin:0">Bu haftada TRIMP verisi yok.</p>';
+  var avg=days.map(function(d,i){var v=rows.map(function(r){return r.v[i];}).filter(function(x){return x!=null;});return v.length?v.reduce(function(p,q){return p+q;},0)/v.length:null;});
+  var at=rows.reduce(function(p,r){return p+r.t;},0)/rows.length;
+  var th=days.map(function(d){var lb=mdLab(d);return '<th>'+lb+'<div style="font-weight:400;font-size:10px">'+d.slice(8)+'.'+d.slice(5,7)+'</div></th>';}).join('');
+  var c=function(v){return '<td>'+(v==null?'-':Math.round(v))+'</td>';};
+  h+='<div class="tw"><table class="tb" style="min-width:440px"><thead><tr><th style="text-align:left">Sporcu</th>'+th+'<th>Toplam</th></tr></thead><tbody>';
+  h+='<tr style="border-bottom:2px solid var(--line);font-weight:700"><td style="text-align:left">Takım ort.</td>'+avg.map(c).join('')+'<td>'+Math.round(at)+'</td></tr>';
+  rows.forEach(function(r){h+='<tr><td style="text-align:left">'+esc(r.a.n)+'</td>'+r.v.map(c).join('')+'<td><b>'+Math.round(r.t)+'</b></td></tr>';});
+  return h+'</tbody></table></div><p class="dim" style="margin:8px 0 0">Üstte MD kodu, altında tarih. Takım ortalaması sadece o gün verisi olan sporcuların ortalamasıdır. Toplam, haftanın günlerinin toplamıdır.</p>';
+}
+var _vlTr2=vLoad;
+vLoad=function(){var h=_vlTr2();if(loadMode==='acwr'&&loadKey==='trimp')h+=trDaily();return h;};
+
 boot();
 
 </script>
