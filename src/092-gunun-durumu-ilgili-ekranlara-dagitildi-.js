@@ -47,7 +47,7 @@ function vHome(){
 
 // GPS: günlük veri yükleme akışı
 var gu=null;
-var GUK=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min'];
+var GUK=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min','trimp'];
 function guMatch(name){
   var tk=nTok(name);if(!tk.length)return {t:'none'};
   var l=db.athletes.filter(function(a){return nMatch(tk,nTok(a.n));});
@@ -101,8 +101,9 @@ function polParse(rows,phase){
   return body.map(function(r){
     var m=polMin(r[c.du]);
     var mt=!!(hz.length&&c.ph>=0&&/devre|yarı|half/i.test(String(r[c.ph]||'')));
+    var trv=hz.length===5?hz.reduce(function(s4,i,j){return s4+polMin(r[i])*(j+1);},0):null;
     if(mt&&m>0){var ht=hz.reduce(function(s3,i){return s3+polMin(r[i]);},0);if(ht<m*0.95)m=ht;}
-    return {n:String(r[c.nm]).trim(),d:polSerial(r[c.st]),min:m,mt:mt,td:nu(r,c.td),hsr:nu(r,c.z4)+nu(r,c.z5),spr:nu(r,c.z5),pl:nu(r,c.pl),
+    return {n:String(r[c.nm]).trim(),d:polSerial(r[c.st]),min:m,mt:mt,trimp:trv,td:nu(r,c.td),hsr:nu(r,c.z4)+nu(r,c.z5),spr:nu(r,c.z5),pl:nu(r,c.pl),
       acc:ac.reduce(function(s2,i){return s2+nu(r,i);},0),dec:dc.reduce(function(s2,i){return s2+nu(r,i);},0),vm:nu(r,c.vm),hr:nu(r,c.hr),rs:nu(r,c.at),hrv:nu(r,c.hrv)};
   }).filter(function(x){return x.d;});
 }
@@ -110,15 +111,16 @@ function polMerge(all){
   var g={},ord=[];
   all.forEach(function(x){
     var k=x.n.toLocaleUpperCase('tr')+'|'+x.d,o=g[k];
-    if(!o){o=g[k]={n:x.n,d:x.d,min:0,td:0,hsr:0,spr:0,pl:0,acc:0,dec:0,rs:0,vm:0,hrN:0,hrvN:0,wm:0,ses:0,mt:false};ord.push(k);}
+    if(!o){o=g[k]={n:x.n,d:x.d,min:0,td:0,hsr:0,spr:0,pl:0,acc:0,dec:0,rs:0,vm:0,hrN:0,hrvN:0,wm:0,ses:0,mt:false,tr:0};ord.push(k);}
+    o.tr+=x.trimp||0;
     if(x.mt)o.mt=true;
     o.min+=x.min;o.td+=x.td;o.hsr+=x.hsr;o.spr+=x.spr;o.pl+=x.pl;o.acc+=x.acc;o.dec+=x.dec;o.rs+=x.rs;if(x.vm>o.vm)o.vm=x.vm;
     o.hrN+=x.hr*x.min;o.hrvN+=x.hrv*x.min;o.wm+=x.min;o.ses++;
   });
-  var hd=['Oyuncu adı','Tarih','Total Distance','HSR','Sprint','Player load','ACC','DEC','HRV (rMSSD)','Avg HR','Max Speed','Süre (dakika)','Sprint sayısı'];
+  var hd=['Oyuncu adı','Tarih','Total Distance','HSR','Sprint','Player load','ACC','DEC','HRV (rMSSD)','Avg HR','Max Speed','Süre (dakika)','Sprint sayısı','TRIMP'];
   var rows=[hd].concat(ord.map(function(k){var o=g[k];
     return [o.n,o.d,String(Math.round(o.td)),String(Math.round(o.hsr)),String(Math.round(o.spr)),String(Math.round(o.pl)),String(o.acc),String(o.dec),
-      String(o.wm?Math.round(o.hrvN/o.wm*10)/10:''),String(o.wm?Math.round(o.hrN/o.wm):''),String(Math.round(o.vm*100)/100),String(o.mt?Math.min(90,Math.ceil(o.min-0.0001)):Math.round(o.min*100)/100),String(o.rs)];}));
+      String(o.wm?Math.round(o.hrvN/o.wm*10)/10:''),String(o.wm?Math.round(o.hrN/o.wm):''),String(Math.round(o.vm*100)/100),String(o.mt?Math.min(90,Math.ceil(o.min-0.0001)):Math.round(o.min*100)/100),String(o.rs),String(o.tr>0?Math.round(o.tr*10)/10:'')];}));
   return rows;
 }
 async function guRead(inp){
@@ -207,7 +209,7 @@ function vGpsUp(){
       (pv.amb.length?'<br>Birden fazla sporcuya benzeyen (atlanacak): '+pv.amb.map(esc).join(', '):'')+
       (pv.bad?'<br>Adı ya da tarihi eksik satır: '+pv.bad:'')+'</div>';
     h+='<details style="margin-top:10px"><summary>Sütun eşleşmesi (otomatik bulundu, gerekirse değiştir)</summary><div class="map">';
-    var N={ath:'Sporcu adı',date:'Tarih',td:'Total Distance',hsr:'HSR',spr:'Sprint',pl:'Player load',rs:'Sprint sayısı',acc:'ACC',dec:'DEC',hrv:'HRV (rMSSD)',hr:'Avg HR',vm:'Max Speed (km/h)',min:'Süre (dakika)'};
+    var N={ath:'Sporcu adı',date:'Tarih',td:'Total Distance',hsr:'HSR',spr:'Sprint',pl:'Player load',rs:'Sprint sayısı',acc:'ACC',dec:'DEC',hrv:'HRV (rMSSD)',hr:'Avg HR',vm:'Max Speed (km/h)',min:'Süre (dakika)',trimp:'TRIMP'};
     Object.keys(N).forEach(function(k){h+='<div><label for="gm-'+k+'">'+N[k]+'</label><select id="gm-'+k+'" onchange="guMap(\''+k+'\',this.value)"><option value="-1">Yok</option>'+gu.rows[0].map(function(x,i){return '<option value="'+i+'"'+(mp[k]===i?' selected':'')+'>'+esc(x)+'</option>';}).join('')+'</select></div>';});
     h+='</div></details>';
     h+='<div class="row" style="margin-top:16px"><button class="btn" onclick="guDo()"'+(pv.ok.length?'':' disabled')+'>Onayla ve yükle</button><button class="btn ghost" onclick="guCancel()">Vazgeç</button></div>';

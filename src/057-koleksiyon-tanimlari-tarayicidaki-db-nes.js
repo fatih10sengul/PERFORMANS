@@ -1,5 +1,5 @@
 // ---- Koleksiyon tanımları: tarayıcıdaki db nesnesi <-> Supabase tabloları
-var GK=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min'];
+var GK=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','min','trimp'];
 var SETK=['targets','wkTargets','wkType','refNorm','minTh','refPos','tgAdj'];
 var PK=['prog','survey','tests','gps','load','inj'];
 function nn(v){return v==null||v===''?null:v;}

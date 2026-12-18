@@ -2,7 +2,7 @@
 // ===== Faz 2: fotoğraf, GPS içe aktarma, ACWR =====
 db.gps=db.gps||[];
 var imp=null, showImp=false, loadKey='td';
-var LK={td:['Total Distance','m'],hsr:['HSR','m'],spr:['Sprint','m'],pl:['Player load','']};
+var LK={td:['Total Distance','m'],hsr:['HSR','m'],spr:['Sprint','m'],pl:['Player load',''],trimp:['TRIMP (Edwards, nabız)','']};
 function ini(n){return n.split(' ').map(function(x){return x[0]||''}).slice(0,2).join('').toUpperCase();}
 function av(a,s){s=s||44;return a.ph?'<img class="av" style="width:'+s+'px;height:'+s+'px" src="'+a.ph+'" alt="">':'<span class="av" style="width:'+s+'px;height:'+s+'px;font-size:'+Math.round(s*.38)+'px">'+esc(ini(a.n))+'</span>';}
 function setPhoto(id,inp){var f=inp.files[0];if(!f)return;var r=new FileReader();r.onload=function(){var i=new Image();i.onload=function(){var c=document.createElement('canvas');c.width=c.height=160;var m=Math.min(i.width,i.height);c.getContext('2d').drawImage(i,(i.width-m)/2,(i.height-m)/2,m,m,0,0,160,160);var a=db.athletes.find(function(x){return x.id===id});a.ph=c.toDataURL('image/jpeg',.8);save();render();};i.src=r.result;};r.readAsDataURL(f);}

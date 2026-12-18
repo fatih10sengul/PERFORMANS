@@ -7,7 +7,7 @@ function mdGap(d,dir){for(var i=1;i<=14;i++){if(isMd(dAdd(d,dir*i)))return i;}re
 function mdLab(d){if(isMd(d))return 'MD';var p=mdGap(d,-1),n=mdGap(d,1);if(p===1)return 'MD+1';if(p===2&&n>=5)return 'MD+2';return n<=4?'MD-'+n:'MD-4';}
 function isMR(g){return isMd(g.d);}
 /* Telafi: günlük kayıt (g) maç + telafi toplamıdır. Maçın tek başına değerleri db.gpsMt['sporcu|tarih'] içinde durur. */
-var GMET=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm'],GSUM=['td','hsr','spr','pl','rs','acc','dec'];
+var GMET=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','trimp'],GSUM=['td','hsr','spr','pl','rs','acc','dec','trimp'];
 function mview(g){var m=db.gpsMt&&db.gpsMt[g.a+'|'+g.d];if(!m)return g;var o={};for(var k in g)o[k]=g[k];GMET.forEach(function(k){delete o[k];if(m[k]!=null)o[k]=m[k];});return o;}
 function wkN(M){var p=mdGap(M,-1);return Math.max(1,Math.min(6,p-1));} // maç öncesi döngü: önceki maçtan sonraki gün .. maçtan 1 gün önce (en fazla 6 gün)
 /* Atilla: MAS 17 ve 30-15 IFT 20,5 eksikse yaz (tek seferlik). MSS yazılmaz, GPS'ten otomatik gelir. */
