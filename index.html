@@ -2471,7 +2471,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3(),_c26=fixTl1(),_c27=fixDenizTl1(),_c28=fixMin1(),_c29=fixKal1(),_c30=fixKal2(),_c31=fixTrim1();if(_c31||_c30||_c29||_c28||_c27||_c26||_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3(),_c26=fixTl1(),_c27=fixDenizTl1(),_c28=fixMin1(),_c29=fixKal1(),_c30=fixKal2(),_c31=fixTrim1(),_c32=fixTrim2(),_c33=fixTrim3();if(_c33||_c32||_c31||_c30||_c29||_c28||_c27||_c26||_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -6122,6 +6122,37 @@ function fixTrim1(){
   return true;
 }
 SETK.push('trimFix1');
+
+/* Tek seferlik: 4, 6, 7, 8, 13, 14 Aralık antrenmanlarının günlük TRIMP değerleri (dosyaların toplamı) */
+function fixTrim2(){
+  if(db.trimFix2)return false;
+  var T={"2026-12-04": {"AHMET AKKAŞ": 126.1, "NAİM DURSUN ALTUN": 75.2, "EGE BİLGE BAŞAK": 139.8, "BATU BAYRAM DEMİRTAŞ": 142.4, "SAMET DÖNMEZER": 130.1, "ATİLLA ERDEN": 133.8, "DENİZ EMRE EREN": 115.0, "ÖMER FARUK KADİMLİ": 131.9, "YUSUF KAYA": 123.4, "MELİH KURT": 130.4, "İSMAİL MANAV": 125.9, "AHMET YASİR": 137.8, "KADİR YAĞIZHAN": 148.1, "ARDA YAKUP YILMAZ": 156.0, "YUSUF EFE ÇAĞLAR": 98.2, "ARDA ADA ÖZKAN": 91.2, "YUSUF İÇCAN": 136.0}, "2026-12-06": {"AHMET AKKAŞ": 230.0, "NAİM DURSUN ALTUN": 130.6, "EGE BİLGE BAŞAK": 255.9, "HÜSEYİN DEMİR": 242.2, "BATU BAYRAM DEMİRTAŞ": 251.5, "SAMET DÖNMEZER": 225.9, "ATİLLA ERDEN": 180.1, "DENİZ EMRE EREN": 203.6, "ÖMER FARUK KADİMLİ": 248.9, "YUSUF KAYA": 191.2, "MELİH KURT": 245.9, "İSMAİL MANAV": 222.0, "AHMET YASİR": 230.7, "KADİR YAĞIZHAN": 235.8, "ARDA YAKUP YILMAZ": 274.8, "YUSUF EFE ÇAĞLAR": 185.0, "ARDA ADA ÖZKAN": 157.5, "YUSUF İÇCAN": 240.2}, "2026-12-07": {"AHMET AKKAŞ": 196.4, "CELAL AKKOYUN": 157.0, "NAİM DURSUN ALTUN": 97.0, "EGE BİLGE BAŞAK": 193.7, "HÜSEYİN DEMİR": 193.1, "BATU BAYRAM DEMİRTAŞ": 200.7, "SAMET DÖNMEZER": 158.1, "ATİLLA ERDEN": 189.5, "DENİZ EMRE EREN": 168.4, "ÖMER FARUK KADİMLİ": 187.6, "YUSUF KAYA": 156.2, "MELİH KURT": 194.1, "İSMAİL MANAV": 167.0, "AHMET YASİR": 189.2, "KADİR YAĞIZHAN": 186.5, "ARDA YAKUP YILMAZ": 241.4, "YUSUF EFE ÇAĞLAR": 137.2, "ARDA ADA ÖZKAN": 120.0, "YUSUF İÇCAN": 180.5}, "2026-12-08": {"AHMET AKKAŞ": 74.2, "NAİM DURSUN ALTUN": 33.0, "EGE BİLGE BAŞAK": 100.4, "BATU BAYRAM DAŞDEMİR": 73.1, "HÜSEYİN DEMİR": 57.7, "SAMET DÖNMEZER": 60.7, "ATİLLA ERDEN": 83.5, "DENİZ EMRE EREN": 62.7, "ÖMER FARUK KADİMLİ": 78.8, "YUSUF KAYA": 73.9, "MELİH KURT": 81.4, "KADİR YAĞIZHAN": 87.6, "ARDA YAKUP YILMAZ": 115.7, "YUSUF EFE ÇAĞLAR": 42.3, "ARDA ADA ÖZKAN": 30.6, "YUSUF İÇCAN": 85.1}, "2026-12-13": {"AHMET AKKAŞ": 183.0, "CELAL AKKOYUN": 199.0, "NAİM DURSUN ALTUN": 109.9, "EGE BİLGE BAŞAK": 194.2, "BATU BAYRAM DAŞDEMİR": 211.5, "HÜSEYİN DEMİR": 218.5, "SAMET DÖNMEZER": 196.3, "ATİLLA ERDEN": 178.0, "DENİZ EMRE EREN": 184.1, "YUSUF KAYA": 121.1, "MELİH KURT": 197.4, "İSMAİL MANAV": 183.9, "AHMET YASİR": 204.7, "KADİR YAĞIZHAN": 203.0, "ARDA YAKUP YILMAZ": 250.0, "ARDA ADA ÖZKAN": 118.8, "YUSUF İÇCAN": 191.2}, "2026-12-14": {"AHMET AKKAŞ": 142.5, "CELAL AKKOYUN": 153.2, "NAİM DURSUN ALTUN": 54.8, "EGE BİLGE BAŞAK": 167.1, "BATU BAYRAM DAŞDEMİR": 160.6, "HÜSEYİN DEMİR": 154.2, "SAMET DÖNMEZER": 121.8, "ATİLLA ERDEN": 135.5, "DENİZ EMRE EREN": 148.1, "ÖMER FARUK KADİMLİ": 150.7, "YUSUF KAYA": 124.3, "MELİH KURT": 155.2, "İSMAİL MANAV": 134.6, "AHMET YASİR": 138.6, "KADİR YAĞIZHAN": 152.3, "ARDA YAKUP YILMAZ": 160.8, "YUSUF EFE ÇAĞLAR": 72.5, "ARDA ADA ÖZKAN": 107.2, "YUSUF İÇCAN": 173.8}},ok=0,sk=0,bad=[];
+  Object.keys(T).forEach(function(d){Object.keys(T[d]).forEach(function(n){
+    var m=guMatch(n);if(m.t!=='ok'){if(bad.indexOf(n)<0)bad.push(n);return;}
+    var g=(db.gps||[]).filter(function(x){return x.a===m.a.id&&x.d===d;})[0];
+    if(!g){sk++;return;}
+    if(g.trimp==null)g.trimp=T[d][n];
+    ok++;});});
+  db.trimFix2={ok:ok,sk:sk,bad:bad};
+  setTimeout(function(){toast('TRIMP (antrenmanlar): '+ok+' kayıt eklendi'+(sk?'; GPS kaydı olmayan: '+sk:'')+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},25000);
+  return true;
+}
+SETK.push('trimFix2');
+
+/* Tek seferlik: 9 ve 16 Aralık telafi antrenmanlarının TRIMP'i günlük toplama eklenir (maçın tek başına değeri gpsMt'de kalır) */
+function fixTrim3(){
+  if(db.trimFix3)return false;
+  var T={"2026-12-16": {"AHMET AKKAŞ": 79.8, "CELAL AKKOYUN": 116.8, "EGE BİLGE BAŞAK": 116.9, "HÜSEYİN DEMİR": 115.9, "AHMET YASİR": 116.0, "ARDA ADA ÖZKAN": 77.4}, "2026-12-09": {"EGE BİLGE BAŞAK": 51.4, "BATU BAYRAM DAŞDEMİR": 54.8, "HÜSEYİN DEMİR": 49.9, "MELİH KURT": 47.0, "AHMET YASİR": 47.5, "ARDA ADA ÖZKAN": 38.1}},ok=0,sk=0,bad=[];
+  Object.keys(T).forEach(function(d){Object.keys(T[d]).forEach(function(n){
+    var m=guMatch(n);if(m.t!=='ok'){if(bad.indexOf(n)<0)bad.push(n);return;}
+    var g=(db.gps||[]).filter(function(x){return x.a===m.a.id&&x.d===d;})[0];
+    if(!g){sk++;return;}
+    g.trimp=Math.round(((g.trimp||0)+T[d][n])*10)/10;ok++;});});
+  db.trimFix3={ok:ok,sk:sk,bad:bad};
+  setTimeout(function(){toast('TRIMP (telafi): '+ok+' kayıt eklendi'+(sk?'; GPS kaydı olmayan: '+sk:'')+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},27000);
+  return true;
+}
+SETK.push('trimFix3');
 
 boot();
 
