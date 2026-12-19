@@ -5008,7 +5008,7 @@ async function guRead(inp){
     var pr=polMerge(polAll);
     if(pr.length<2){toast('Polar dosyalarında veri satırı bulunamadı.');return;}
     var dm=0;pr.slice(1).forEach(function(r){dm=Math.max(dm,pNum(r[11])||0);});
-    gu={rows:pr,map:{ath:0,date:1,td:2,hsr:3,spr:4,pl:5,rs:12,acc:6,dec:7,hrv:8,hr:9,hml:-1,vm:10,min:11},fdate:today(),
+    gu={rows:pr,map:{ath:0,date:1,td:2,hsr:3,spr:4,pl:5,rs:12,acc:6,dec:7,hrv:8,hr:9,hml:-1,vm:10,min:11,trimp:13},fdate:today(),
       name:nPol+' Polar dosyası (toplandı)',note:'Aynı sporcunun tüm dosyalardaki değerleri günlük tek satıra toplandı. En uzun toplam süre: '+(Math.round(dm*10)/10).toString().replace('.',',')+' dk.'};
     render();return;
   }
