@@ -285,5 +285,30 @@ function trGate(){if(trOK()){LK.trimp=LKT;GL.trimp=GLT;}else{delete LK.trimp;del
 var _rdTrG=render;
 render=function(){trGate();return _rdTrG.apply(this,arguments);};
 
+// ===== Testler: ilk -> son kıyası ve bütün değerler =====
+function tvList(aid,k,s){
+  if(k!=='vmax'||typeof _seriesBase!=='function')return s;
+  var t=_seriesBase(aid,'vmax');if(!t.length)return s;
+  var d0=t[0].d,by={};
+  vmDays(aid).filter(function(g){return g.d>d0}).forEach(function(g){var w=wkStartOf(g.d);if(!by[w]||g.vm>by[w].v)by[w]={d:g.d,v:g.vm,src:'gps'};});
+  var tds={};t.forEach(function(x){tds[x.d]=1;});
+  var o=t.slice();Object.keys(by).forEach(function(w){if(!tds[by[w].d])o.push(by[w]);});
+  return o.sort(function(x,y){return x.d<y.d?-1:x.d>y.d?1:0;});
+}
+function tvAll(aid,k,s){
+  try{
+    if(!s||!s.length)return '';
+    var L=tvList(aid,k,s),f=s[0],l=s[s.length-1],u=M[k][1]||'',h='';
+    if(s.length>1){
+      var dl=l.v-f.v,pc=f.v?dl/f.v*100:0,gd=M[k][2]==='high'?dl>0:M[k][2]==='low'?dl<0:null,cls=Math.abs(dl)<1e-9||gd===null?'flat':gd?'good':'bad';
+      h+='<div class="d '+cls+'" style="font-weight:500;font-size:12px;margin-top:-6px">İlk: '+fmt(k,f.v)+' ('+trDate(f.d)+') → Son: '+fmt(k,l.v)+' ('+trDate(l.d)+') · '+(dl>0?'+':'')+dl.toFixed(M[k][3])+' '+esc(u)+' ('+(pc>0?'+':'')+pc.toFixed(1)+'%)</div>';
+    }
+    if(L.length>1){
+      h+='<details style="grid-column:1 / -1;font-size:12px;margin-top:-4px"><summary class="dim" style="cursor:pointer;text-align:right">Bütün değerler ('+L.length+')</summary><div style="margin-top:4px">'+L.map(function(x){return '<div style="display:flex;justify-content:space-between;padding:2px 0;border-top:1px solid var(--line)"><span>'+trDate(x.d)+(x.src==='gps'?' <span class="dim">(GPS, haftalık en yüksek)</span>':'')+'</span><b>'+fmt(k,x.v)+' '+esc(u)+'</b></div>';}).join('')+'</div></details>';
+    }
+    return h;
+  }catch(e){return '';}
+}
+
 boot();
 

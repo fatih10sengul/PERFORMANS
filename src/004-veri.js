@@ -151,7 +151,7 @@ function vProfile(){
         var pc = prev.v ? dl/prev.v*100 : 0;
         dh='<div class="d '+cls+'">'+(dl>0?'+':'')+dl.toFixed(M[k][3])+' '+M[k][1]+' ('+(pc>0?'+':'')+pc.toFixed(1)+'%) önceki teste göre</div>';
       }
-      rows+='<div class="m"><div class="l">'+M[k][0]+'<br><span class="dim">'+trDate(last.d)+'</span></div><div class="v"><span class="num">'+fmt(k,last.v)+'</span><small>'+M[k][1]+'</small></div>'+sparkline(s,k)+dh+'</div>';
+      rows+='<div class="m"><div class="l">'+M[k][0]+'<br><span class="dim">'+trDate(last.d)+'</span></div><div class="v"><span class="num">'+fmt(k,last.v)+'</span><small>'+M[k][1]+'</small></div>'+sparkline(s,k)+dh+tvAll(a.id,k,s)+'</div>';
     });
     if(rows) h+='<div class="grp"><h2>'+g.n+'</h2>'+rows+'</div>';
   });
