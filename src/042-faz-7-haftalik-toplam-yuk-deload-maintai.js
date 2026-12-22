@@ -1,9 +1,9 @@
 
 // ===== Faz 7: haftalık toplam yük (Deload, Maintaining, Overload) =====
 var WT={deload:'Deload',maintain:'Maintaining',overload:'Overload'};
-var DEFW={deload:{td:[120,150],hsr:[60,100],spr:[60,100],acc:[200,200],dec:[200,200]},maintain:{td:[200,250],hsr:[100,150],spr:[100,150],acc:[300,300],dec:[300,300]},overload:{td:[250,300],hsr:[200,200],spr:[200,200],acc:[350,400],dec:[300,400]}};
+var DEFW={deload:{td:[120,150],hsr:[60,100],spr:[60,100],acc:[200,200],dec:[200,200],pl:[120,150]},maintain:{td:[200,250],hsr:[100,150],spr:[100,150],acc:[300,300],dec:[300,300],pl:[200,250]},overload:{td:[250,300],hsr:[200,200],spr:[200,200],acc:[350,400],dec:[300,400]}};
 var WV=TV.filter(function(t){return t[0]!=='hml'});
-function WG(){if(!db.wkTargets)db.wkTargets=JSON.parse(JSON.stringify(DEFW));return db.wkTargets;}
+function WG(){if(!db.wkTargets)db.wkTargets=JSON.parse(JSON.stringify(DEFW));var w=db.wkTargets;Object.keys(DEFW).forEach(function(t){if(!w[t])w[t]={};Object.keys(DEFW[t]).forEach(function(k){if(!w[t][k])w[t][k]=DEFW[t][k].slice();});});return w;}
 function wkType(m){return (db.wkType&&db.wkType[m])||'maintain';}
 function setWkType(m,t){db.wkType=db.wkType||{};db.wkType[m]=t;save();render();}
 var wkM=null,wkAth=null,wkEdit=false,wkEditT='maintain';

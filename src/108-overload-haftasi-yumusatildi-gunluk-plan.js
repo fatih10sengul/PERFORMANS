@@ -1,6 +1,6 @@
 // ---- Overload haftası yumuşatıldı, günlük Plan sekmesi
 SETK.push('ovV');SETK.push('setsV');
-var OVNEW={td:[230,260],hsr:[130,170],spr:[130,170],acc:[330,360],dec:[320,350]};
+var OVNEW={td:[230,260],hsr:[130,170],spr:[130,170],acc:[330,360],dec:[320,350],pl:[230,260]};
 DEFW.overload=JSON.parse(JSON.stringify(OVNEW));
 function migSets(){
   if(db.setsV)return false;
