@@ -344,5 +344,22 @@ function fixGps1(){
 }
 SETK.push('gpsElle1');
 
+/* Tek seferlik: 23 Aralık maçı TAHMİNİ TRIMP (sporcunun 9 ve 16 Aralık maçlarındaki dakika başına TRIMP ortalaması x süre) */
+function fixTrim4(){
+  if(db.trimEst1)return false;
+  var d='2026-12-23',T={"ARDA YAKUP YILMAZ": 337.8, "ATİLLA ERDEN": 367.5, "SAMET DÖNMEZER": 333.5, "YUSUF EFE ÇAĞLAR": 372.1, "YUSUF KAYA": 373.3, "YUSUF İÇCAN": 394.9, "CELAL AKKOYUN": 191.1, "DENİZ EMRE EREN": 187.4, "KADİR YAĞIZHAN": 395.5, "MELİH KURT": 196.8, "ÖMER FARUK KADİMLİ": 209.6, "BATU BAYRAM DEMİRTAŞ": 107.1, "HÜSEYİN DEMİR": 41.7, "NAİM DURSUN ALTUN": 72.4, "İSMAİL MANAV": 297.7};
+  var ok=0,bad=[];
+  Object.keys(T).forEach(function(n){
+    var m=guMatch(n);if(m.t!=='ok'){bad.push(n);return;}
+    var g=(db.gps||[]).filter(function(x){return x.a===m.a.id&&x.d===d;})[0];
+    if(!g){return;}
+    if(g.trimp==null){g.trimp=T[n];ok++;}
+  });
+  db.trimEst1={ok:ok,bad:bad};
+  setTimeout(function(){toast('TRIMP (tahmini, 23 Aralık): '+ok+' kayıt'+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},28000);
+  return true;
+}
+SETK.push('trimEst1');
+
 boot();
 
