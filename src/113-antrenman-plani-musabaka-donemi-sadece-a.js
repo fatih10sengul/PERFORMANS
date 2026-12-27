@@ -310,5 +310,39 @@ function tvAll(aid,k,s){
   }catch(e){return '';}
 }
 
+/* Tek seferlik: 23 Aralık maçı, elle girilen GPS verileri (15 sporcu) */
+function fixGps1(){
+  if(db.gpsElle1)return false;
+  var d='2026-12-23';
+  var T={
+   "ARDA YAKUP YILMAZ":{min:72,td:8350,hsr:458,spr:258,rs:16,pl:968,acc:32,dec:44,vm:30.4,hr:179,hrv:21},
+   "ATİLLA ERDEN":{min:90,td:10958,hsr:326,spr:152,rs:12,pl:1159,acc:21,dec:31,vm:27.4,hr:174,hrv:27},
+   "SAMET DÖNMEZER":{min:90,td:8956,hsr:268,spr:167,rs:12,pl:968,acc:24,dec:31,vm:32.1,hr:172,hrv:17},
+   "YUSUF EFE ÇAĞLAR":{min:90,td:10548,hsr:247,spr:108,rs:4,pl:1157,acc:14,dec:34,vm:28.4,hr:165,hrv:17},
+   "YUSUF KAYA":{min:90,td:9687,hsr:468,spr:184,rs:16,pl:1078,acc:18,dec:28,vm:30.7,hr:175,hrv:10},
+   "YUSUF İÇCAN":{min:90,td:8947,hsr:369,spr:170,rs:19,pl:1145,acc:18,dec:33,vm:32.4,hr:180,hrv:6},
+   "CELAL AKKOYUN":{min:45,td:4806,hsr:267,spr:109,rs:8,pl:563,acc:13,dec:17,vm:29.6,hr:186,hrv:8},
+   "DENİZ EMRE EREN":{min:45,td:5348,hsr:258,spr:146,rs:9,pl:586,acc:14,dec:21,vm:30.7,hr:179,hrv:12},
+   "KADİR YAĞIZHAN":{min:90,td:9458,hsr:347,spr:152,rs:12,pl:968,acc:23,dec:37,vm:30.9,hr:184,hrv:6},
+   "MELİH KURT":{min:45,td:5349,hsr:340,spr:130,rs:13,pl:537,acc:13,dec:19,vm:27.2,hr:184,hrv:9},
+   "ÖMER FARUK KADİMLİ":{min:45,td:4680,hsr:218,spr:80,rs:6,pl:450,acc:9,dec:13,vm:32.4,hr:186,hrv:6},
+   "BATU BAYRAM DEMİRTAŞ":{min:24,td:2406,hsr:168,spr:87,rs:4,pl:368,acc:8,dec:11,vm:29.5,hr:186,hrv:10},
+   "HÜSEYİN DEMİR":{min:10,td:1137,hsr:97,spr:54,rs:3,pl:249,acc:5,dec:8,vm:29.8,hr:189,hrv:15},
+   "NAİM DURSUN ALTUN":{min:27,td:3478,hsr:140,spr:67,rs:4,pl:463,acc:9,dec:13,vm:29.8,hr:162,hrv:4},
+   "İSMAİL MANAV":{min:66,td:8631,hsr:356,spr:157,rs:9,pl:863,acc:16,dec:24,vm:30.4,hr:186,hrv:12}};
+  var ok=0,upd=0,bad=[];
+  db.gps=db.gps||[];
+  Object.keys(T).forEach(function(n){
+    var m=guMatch(n);if(m.t!=='ok'){bad.push(n);return;}
+    var g=db.gps.filter(function(x){return x.a===m.a.id&&x.d===d;})[0];
+    if(g){Object.keys(T[n]).forEach(function(k){g[k]=T[n][k];});upd++;}
+    else{var r={id:uid(),a:m.a.id,d:d};Object.keys(T[n]).forEach(function(k){r[k]=T[n][k];});db.gps.push(r);ok++;}
+  });
+  db.gpsElle1={ok:ok,upd:upd,bad:bad};
+  setTimeout(function(){toast('23 Aralık maç verisi: '+ok+' kayıt eklendi'+(upd?', '+upd+' güncellendi':'')+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},26000);
+  return true;
+}
+SETK.push('gpsElle1');
+
 boot();
 
