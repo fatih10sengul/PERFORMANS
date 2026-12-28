@@ -361,5 +361,23 @@ function fixTrim4(){
 }
 SETK.push('trimEst1');
 
+/* Tek seferlik: 26 Aralık maçı (Bodrum), devre arası çıkarılmış düzeltilmiş Polar verisi */
+function fixGps2(){
+  if(db.gpsElle2)return false;
+  var d='2026-12-26',T={"CELAL AKKOYUN":{"min":31,"td":3293,"hsr":377,"spr":54,"rs":3,"pl":375,"acc":16,"dec":7,"vm":30.07,"hr":155,"hrv":22,"trimp":111.1},"NAİM DURSUN ALTUN":{"min":90,"td":11765,"hsr":1024,"spr":202,"rs":15,"pl":1266,"acc":24,"dec":51,"vm":30.39,"hr":147,"hrv":5,"trimp":249.9},"BATU BAYRAM DAŞDEMİR":{"min":40,"td":3476,"hsr":294,"spr":69,"rs":4,"pl":378,"acc":3,"dec":15,"vm":29.18,"hr":139,"hrv":16,"trimp":128.8},"SAMET DÖNMEZER":{"min":90,"td":8484,"hsr":398,"spr":96,"rs":9,"pl":891,"acc":31,"dec":36,"vm":27.99,"hr":163,"hrv":9.9,"trimp":354.8},"ATİLLA ERDEN":{"min":90,"td":12058,"hsr":979,"spr":192,"rs":18,"pl":1310,"acc":21,"dec":40,"vm":30.11,"hr":180,"hrv":9.1,"trimp":431.1},"DENİZ EMRE EREN":{"min":90,"td":9510,"hsr":429,"spr":105,"rs":8,"pl":1042,"acc":14,"dec":31,"vm":32.66,"hr":173,"hrv":5,"trimp":354.8},"ÖMER FARUK KADİMLİ":{"min":90,"td":8732,"hsr":548,"spr":151,"rs":7,"pl":927,"acc":24,"dec":29,"vm":30.87,"hr":181,"hrv":5,"trimp":431.1},"YUSUF KAYA":{"min":47,"td":5653,"hsr":622,"spr":212,"rs":16,"pl":614,"acc":19,"dec":26,"vm":31.51,"hr":190,"hrv":10,"trimp":202.3},"MELİH KURT":{"min":68,"td":5991,"hsr":447,"spr":111,"rs":8,"pl":577,"acc":14,"dec":16,"vm":31.16,"hr":178,"hrv":7,"trimp":254.9},"KADİR YAĞIZHAN":{"min":72,"td":7687,"hsr":280,"spr":51,"rs":8,"pl":773,"acc":25,"dec":22,"vm":29.91,"hr":182,"hrv":6,"trimp":306.5},"ARDA YAKUP YILMAZ":{"min":54,"td":5157,"hsr":607,"spr":245,"rs":15,"pl":550,"acc":21,"dec":26,"vm":32.04,"hr":175,"hrv":8,"trimp":225.5},"YUSUF EFE ÇAĞLAR":{"min":90,"td":11010,"hsr":478,"spr":27,"rs":4,"pl":1162,"acc":35,"dec":47,"vm":28.08,"hr":173,"hrv":6.9,"trimp":396.7},"ARDA ADA ÖZKAN":{"min":18,"td":2707,"hsr":241,"spr":44,"rs":2,"pl":291,"acc":3,"dec":9,"vm":29.47,"hr":105,"hrv":45,"trimp":56.1},"YUSUF İÇCAN":{"min":90,"td":8920,"hsr":294,"spr":82,"rs":6,"pl":1006,"acc":18,"dec":19,"vm":29.72,"hr":168,"hrv":11.3,"trimp":387.7}};
+  var ok=0,upd=0,bad=[];
+  db.gps=db.gps||[];
+  Object.keys(T).forEach(function(n){
+    var m=guMatch(n);if(m.t!=='ok'){bad.push(n);return;}
+    var g=db.gps.filter(function(x){return x.a===m.a.id&&x.d===d;})[0],v=T[n];
+    if(!g){g={id:uid(),a:m.a.id,d:d};db.gps.push(g);ok++;}else upd++;
+    Object.keys(v).forEach(function(k){if(v[k]!=null)g[k]=v[k];});
+  });
+  db.gpsElle2={ok:ok,upd:upd,bad:bad};
+  setTimeout(function(){toast('26 Aralık maç verisi: '+ok+' kayıt eklendi'+(upd?', '+upd+' güncellendi':'')+(bad.length?'; eşleşmeyen: '+bad.join(', '):''));},30000);
+  return true;
+}
+SETK.push('gpsElle2');
+
 boot();
 
