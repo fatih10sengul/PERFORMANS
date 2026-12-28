@@ -2017,7 +2017,7 @@ function matchCard(date){
 var _vg12=vGps;
 vGps=function(){
   var h=_vg12();
-  if(gpsMode!=='day'||!db.gps.length||!gpsDate||wd(gpsDate)!==3)return h;
+  if(gpsMode!=='day'||!db.gps.length||!gpsDate||(wd(gpsDate)!==3&&!isMd(gpsDate)))return h;
   var c=matchCard(gpsDate),m='<div class="grp"><h2>Hafta toplamı';
   return h.indexOf(m)>-1?h.replace(m,c+m):h+c;
 };
