@@ -379,5 +379,21 @@ function fixGps2(){
 }
 SETK.push('gpsElle2');
 
+/* Tek seferlik: 26 Aralık maçında oynamayanların (eski dosyadan gelen) kayıtlarını sil */
+function fixGps3(){
+  if(db.gpsElle3)return false;
+  var d='2026-12-26',keep=[],N=["CELAL AKKOYUN","NAİM DURSUN ALTUN","BATU BAYRAM DAŞDEMİR","SAMET DÖNMEZER","ATİLLA ERDEN","DENİZ EMRE EREN","ÖMER FARUK KADİMLİ","YUSUF KAYA","MELİH KURT","KADİR YAĞIZHAN","ARDA YAKUP YILMAZ","YUSUF EFE ÇAĞLAR","ARDA ADA ÖZKAN","YUSUF İÇCAN"],rm=[];
+  N.forEach(function(n){var m=guMatch(n);if(m.t==='ok')keep.push(m.a.id);});
+  if(keep.length<N.length)return false;
+  db.gps=(db.gps||[]).filter(function(g){
+    if(g.d!==d||keep.indexOf(g.a)>-1)return true;
+    rm.push(g.a);if(db.gpsMt)delete db.gpsMt[g.a+'|'+d];return false;
+  });
+  db.gpsElle3={rm:rm.length};
+  setTimeout(function(){toast('26 Aralık: oynamayan '+rm.length+' kayıt silindi');},32000);
+  return true;
+}
+SETK.push('gpsElle3');
+
 boot();
 

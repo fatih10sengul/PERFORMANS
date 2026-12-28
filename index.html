@@ -2484,7 +2484,7 @@ async function boot(){
       showClaim();return;
     }
     await loadAll();
-    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3(),_c26=fixTl1(),_c27=fixDenizTl1(),_c28=fixMin1(),_c29=fixKal1(),_c30=fixKal2(),_c31=fixTrim1(),_c32=fixTrim2(),_c33=fixTrim3(),_c34=fixGps1(),_c35=fixTrim4(),_c36=fixGps2();if(_c36||_c35||_c34||_c33||_c32||_c31||_c30||_c29||_c28||_c27||_c26||_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
+    if(ROLE==='coach'&&!STAFF){var _c1=collapseBody(),_c2=seedMatches(),_c3=seedProgram(),_c4=migHop(),_c5=seedHop(),_c6=seedJump(),_c7=seedJump2(),_c8=seedJump3(),_c9=undoMas(),_c10=migGps(),_c11=migOv(),_c12=migSets(),_c19=seedMd(),_c20=fixAtilla3(),_c22=fixRecIds(),_c23=fixKilo1(),_c24=fixBatu1(),_c25=fixAcc3(),_c26=fixTl1(),_c27=fixDenizTl1(),_c28=fixMin1(),_c29=fixKal1(),_c30=fixKal2(),_c31=fixTrim1(),_c32=fixTrim2(),_c33=fixTrim3(),_c34=fixGps1(),_c35=fixTrim4(),_c36=fixGps2(),_c37=fixGps3();if(_c37||_c36||_c35||_c34||_c33||_c32||_c31||_c30||_c29||_c28||_c27||_c26||_c25||_c24||_c23||_c22||_c20||_c19||_c12||_c1||_c2||_c3||_c4||_c5||_c6||_c7||_c8||_c9||_c10||_c11)save();}
     if(ROLE==='athlete'){ME=db.athletes[0]?db.athletes[0].id:null;selA=ME;}
     authHide();chrome();
     view=ROLE==='athlete'?'me':'home';
@@ -6313,6 +6313,22 @@ function fixGps2(){
   return true;
 }
 SETK.push('gpsElle2');
+
+/* Tek seferlik: 26 Aralık maçında oynamayanların (eski dosyadan gelen) kayıtlarını sil */
+function fixGps3(){
+  if(db.gpsElle3)return false;
+  var d='2026-12-26',keep=[],N=["CELAL AKKOYUN","NAİM DURSUN ALTUN","BATU BAYRAM DAŞDEMİR","SAMET DÖNMEZER","ATİLLA ERDEN","DENİZ EMRE EREN","ÖMER FARUK KADİMLİ","YUSUF KAYA","MELİH KURT","KADİR YAĞIZHAN","ARDA YAKUP YILMAZ","YUSUF EFE ÇAĞLAR","ARDA ADA ÖZKAN","YUSUF İÇCAN"],rm=[];
+  N.forEach(function(n){var m=guMatch(n);if(m.t==='ok')keep.push(m.a.id);});
+  if(keep.length<N.length)return false;
+  db.gps=(db.gps||[]).filter(function(g){
+    if(g.d!==d||keep.indexOf(g.a)>-1)return true;
+    rm.push(g.a);if(db.gpsMt)delete db.gpsMt[g.a+'|'+d];return false;
+  });
+  db.gpsElle3={rm:rm.length};
+  setTimeout(function(){toast('26 Aralık: oynamayan '+rm.length+' kayıt silindi');},32000);
+  return true;
+}
+SETK.push('gpsElle3');
 
 boot();
 
