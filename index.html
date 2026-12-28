@@ -1491,10 +1491,12 @@ function typeSel(m,w){return '<select aria-label="Hafta tipi" style="'+(w?'width
 // ---- Maç günü: normalde çarşamba. Farklı güne alınan haftalar db.mdExtra'ya eklenir (aynı haftadaki çarşamba maç sayılmaz).
 function mdX(){return Array.isArray(db.mdExtra)?db.mdExtra:[];}
 function mdWk(d){return dAdd(d,-((wd(d)+6)%7));}
-function isMd(d){var x=mdX();if(x.indexOf(d)>-1)return true;if(wd(d)!==3)return false;var k=mdWk(d);return !x.some(function(e){return mdWk(e)===k;});}
+function mdP(){var D=(db.plan&&db.plan.days)||{};return Object.keys(D).filter(function(k){return D[k]&&D[k].o;});}
+function izinD(d){var R=Array.isArray(db.izinR)?db.izinR:[['2026-12-27','2026-12-31']];return R.some(function(r){return d>=r[0]&&d<=r[1];});}
+function isMd(d){var x=mdX().concat(mdP());if(x.indexOf(d)>-1)return true;if(izinD(d))return false;if(wd(d)!==3)return false;var k=mdWk(d);return !x.some(function(e){return mdWk(e)===k;});}
 function mdGap(d,dir){for(var i=1;i<=14;i++){if(isMd(dAdd(d,dir*i)))return i;}return 99;}
 // MD, MD+1; MD+2 yalnızca sonraki maça 5+ gün varsa (normal hafta); diğer günler sonraki maça göre MD-n
-function mdLab(d){if(isMd(d))return 'MD';var p=mdGap(d,-1),n=mdGap(d,1);if(p===1)return 'MD+1';if(p===2&&n>=5)return 'MD+2';return n<=4?'MD-'+n:'MD-4';}
+function mdLab(d){if(isMd(d))return 'MD';if(izinD(d))return 'İzin';var p=mdGap(d,-1),n=mdGap(d,1);if(p===1)return 'MD+1';if(p===2&&n>=5)return 'MD+2';return n<=4?'MD-'+n:'MD-4';}
 function isMR(g){return isMd(g.d);}
 /* Telafi: günlük kayıt (g) maç + telafi toplamıdır. Maçın tek başına değerleri db.gpsMt['sporcu|tarih'] içinde durur. */
 var GMET=['td','hsr','spr','pl','rs','acc','dec','hrv','hr','hml','vm','trimp'],GSUM=['td','hsr','spr','pl','rs','acc','dec','trimp'];
