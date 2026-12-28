@@ -2,7 +2,14 @@
 function mdX(){return Array.isArray(db.mdExtra)?db.mdExtra:[];}
 function mdWk(d){return dAdd(d,-((wd(d)+6)%7));}
 function mdP(){var D=(db.plan&&db.plan.days)||{};return Object.keys(D).filter(function(k){return D[k]&&D[k].o;});}
-function izinD(d){var R=Array.isArray(db.izinR)?db.izinR:[['2026-12-27','2026-12-31']];return R.some(function(r){return d>=r[0]&&d<=r[1];});}
+function plOff(d){var D=(db.plan&&db.plan.days)||{},x=D[d];return !!(x&&!x.o&&typeof plnLab==='function'&&plnLab(x)==='OFF');}
+function izinD(d){
+  if(Array.isArray(db.izinR))return db.izinR.some(function(r){return d>=r[0]&&d<=r[1];});
+  if(d<'2026-12-23')return false;
+  if(plOff(d)){var n=1,i;for(i=1;i<=7&&plOff(dAdd(d,-i));i++)n++;for(i=1;i<=7&&plOff(dAdd(d,i));i++)n++;if(n>=3)return true;}
+  if(d>='2026-12-27'&&d<='2026-12-31'){var D=(db.plan&&db.plan.days)||{};return !(D[d]&&D[d].o);}
+  return false;
+}
 function isMd(d){var x=mdX().concat(mdP());if(x.indexOf(d)>-1)return true;if(izinD(d))return false;if(wd(d)!==3)return false;var k=mdWk(d);return !x.some(function(e){return mdWk(e)===k;});}
 function mdGap(d,dir){for(var i=1;i<=14;i++){if(isMd(dAdd(d,dir*i)))return i;}return 99;}
 // MD, MD+1; MD+2 yalnızca sonraki maça 5+ gün varsa (normal hafta); diğer günler sonraki maça göre MD-n
